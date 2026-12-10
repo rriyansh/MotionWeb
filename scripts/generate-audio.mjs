@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseFile } from "music-metadata";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -19,34 +20,21 @@ function resolvePythonBin() {
   throw new Error("Python not found in PATH.");
 }
 
-function getAudioDurationSeconds(filePath) {
-  const result = spawnSync(
-    "ffprobe",
-    [
-      "-v",
-      "error",
-      "-show_entries",
-      "format=duration",
-      "-of",
-      "default=noprint_wrappers=1:nokey=1",
-      filePath,
-    ],
-    { encoding: "utf-8" }
-  );
-
-  if (result.status !== 0) {
-    throw new Error(`ffprobe failed: ${result.stderr || "Ensure FFmpeg is installed."}`);
-  }
-
-  const seconds = parseFloat(result.stdout.trim());
-  if (Number.isNaN(seconds)) {
-    throw new Error(`Invalid duration parsed for ${filePath}`);
+async function getAudioDurationSeconds(filePath) {
+  const metadata = await parseFile(filePath, { duration: true });
+  const seconds = metadata.format.duration;
+  if (typeof seconds !== "number" || Number.isNaN(seconds)) {
+    throw new Error(`Could not read audio duration for ${filePath}`);
   }
   return seconds;
 }
 
-function main() {
+async function main() {
+  if (fs.existsSync(audioDir) && !fs.statSync(audioDir).isDirectory()) {
+    fs.unlinkSync(audioDir);
+  }
   fs.mkdirSync(audioDir, { recursive: true });
+
   const pythonBin = resolvePythonBin();
   const config = JSON.parse(fs.readFileSync(configPath, "utf-8"));
 
@@ -81,10 +69,10 @@ function main() {
       );
     }
 
-    const durationSec = getAudioDurationSeconds(outputFile);
+    const durationSec = await getAudioDurationSeconds(outputFile);
     const totalSec = durationSec + (config.sceneBufferSeconds ?? 0.4);
     scene.durationInFrames = Math.ceil(totalSec * config.fps);
-    // Remotion staticFile() always expects forward slashes on both macOS and Windows
+    // Remotion staticFile() expects forward slashes across macOS and Windows
     scene.audioFile = `audio/${fileName}`;
 
     console.log(
@@ -96,4 +84,7 @@ function main() {
   console.log("Updated studio/src/config.json with synced frame durations.");
 }
 
-main();
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
