@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Motion Web</title>
-  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
-  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
-  <link href="[https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,400&family=Google+Sans:wght@400;500;700&display=swap](https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,400&family=Google+Sans:wght@400;500;700&display=swap)" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,400&family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #000000;
@@ -69,7 +69,7 @@
       position: relative;
       z-index: 1;
       display: grid;
-      grid-template-columns: 420px minmax(0, 1fr);
+      grid-template-columns: 410px minmax(0, 1fr);
       gap: 14px;
       padding: 14px;
       height: 100vh;
@@ -100,13 +100,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       min-width: 0;
     }
 
@@ -121,21 +121,39 @@
       display: flex;
       flex-direction: column;
       line-height: 1.15;
+      min-width: 0;
     }
 
     .brand-name {
       font-weight: 700;
-      font-size: 15px;
+      font-size: 15.5px;
       letter-spacing: -0.02em;
     }
 
     .brand-model {
-      font-size: 10.5px;
+      font-size: 11px;
       color: var(--dim);
-      max-width: 135px;
+      max-width: 170px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .status-dot.api-on {
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
     }
 
     .header-actions {
@@ -345,7 +363,7 @@
       background: var(--glass-strong);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 7px 13px;
+      padding: 7px 14px;
       border-radius: var(--radius-pill);
       font-family: var(--font);
       font-size: 12px;
@@ -376,7 +394,7 @@
     }
 
     .btn.compact {
-      padding: 6px 10px;
+      padding: 6px 11px;
       font-size: 11.5px;
     }
 
@@ -385,24 +403,13 @@
       cursor: not-allowed;
     }
 
-    .api-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.35);
-    }
-
-    .api-dot.connected {
-      background: #ffffff;
-      box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
-    }
-
     .workspace {
       display: flex;
       flex-direction: column;
       min-width: 0;
       min-height: 0;
       overflow: hidden;
+      position: relative;
     }
 
     .toolbar {
@@ -457,7 +464,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 28px;
+      padding: 26px;
       overflow: hidden;
       background:
         radial-gradient(circle at center, rgba(255, 255, 255, 0.035) 0%, transparent 65%),
@@ -482,6 +489,146 @@
       border: none;
       transform-origin: top left;
       display: block;
+    }
+
+    /* Center-screen Real-Time Analysis & Export HUD */
+    .center-hud {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    .center-hud.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .hud-card {
+      width: 100%;
+      max-width: 540px;
+      padding: 24px 26px;
+      border-radius: var(--radius-xl);
+      background: rgba(16, 16, 18, 0.84);
+      border: 1px solid var(--border-strong);
+      box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transform: scale(0.94);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .center-hud.visible .hud-card {
+      transform: scale(1);
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hud-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .hud-model-badge {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      max-width: 210px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hud-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .hud-step {
+      padding: 7px 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      text-align: center;
+      color: var(--dim);
+      transition: all 0.2s ease;
+    }
+
+    .hud-step.active {
+      background: #ffffff;
+      color: #000000;
+      font-weight: 600;
+      border-color: #ffffff;
+    }
+
+    .hud-step.done {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border-color: var(--border-strong);
+    }
+
+    .hud-analysis-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.88);
+      white-space: pre-wrap;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .hud-metrics {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .export-progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .export-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #ffffff;
+      border-radius: 999px;
+      transition: width 0.18s ease;
     }
 
     .code-pane {
@@ -511,12 +658,12 @@
 
     .code-pane textarea:focus { border-color: var(--border-strong); }
 
-    /* macOS minimize / restore spring transition for modals */
+    /* macOS minimize / restore spring transition for Settings modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(0, 0, 0, 0.68);
+      background: rgba(0, 0, 0, 0.7);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       display: flex;
@@ -537,12 +684,12 @@
 
     .modal {
       width: 100%;
-      max-width: 560px;
-      max-height: 86vh;
+      max-width: 600px;
+      max-height: 88vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      background: rgba(18, 18, 20, 0.78);
+      background: rgba(16, 16, 18, 0.84);
       transform-origin: center center;
       transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(0.14, 0.08);
       opacity: 0;
@@ -564,11 +711,12 @@
     }
 
     .modal-header {
-      padding: 18px 22px;
+      padding: 16px 22px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
     }
 
     .modal-header h2 {
@@ -578,18 +726,52 @@
       letter-spacing: -0.02em;
     }
 
+    .settings-tabs {
+      padding: 12px 22px 0;
+      display: flex;
+      gap: 8px;
+    }
+
     .modal-body {
-      padding: 20px 22px;
+      padding: 18px 22px 22px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
 
+    .settings-section {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .settings-section.active {
+      display: flex;
+    }
+
+    .section-card {
+      padding: 15px 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
     .field {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
     }
 
     .field label {
@@ -640,11 +822,53 @@
       line-height: 1.4;
     }
 
+    .hint.error {
+      color: #fca5a5;
+    }
+
+    .model-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 170px;
+      overflow-y: auto;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border);
+    }
+
+    .model-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 12.5px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .model-option:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .model-option.selected {
+      background: #ffffff;
+      color: #000000;
+      font-weight: 600;
+    }
+
     .storage-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 210px;
+      max-height: 200px;
       overflow-y: auto;
     }
 
@@ -684,44 +908,6 @@
       gap: 6px;
       flex-shrink: 0;
     }
-
-    .model-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 185px;
-      overflow-y: auto;
-      padding: 4px;
-      border-radius: var(--radius-md);
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid var(--border);
-    }
-
-    .model-option {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text);
-      font-family: var(--font);
-      font-size: 12.5px;
-      text-align: left;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .model-option:hover {
-      background: rgba(255, 255, 255, 0.07);
-    }
-
-    .model-option.selected {
-      background: #ffffff;
-      color: #000000;
-      font-weight: 600;
-    }
   </style>
 </head>
 <body>
@@ -729,7 +915,7 @@
     <aside class="sidebar glass-panel">
       <div class="header">
         <div class="brand">
-          <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" aria-label="Motion Web Logo">
+          <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Motion Web Logo">
             <defs>
               <linearGradient id="mwPlate" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#ffffff" />
@@ -749,11 +935,10 @@
           </svg>
           <div class="brand-text">
             <span class="brand-name">Motion Web</span>
-            <span class="brand-model" id="activeModelLabel">Local • Ollama</span>
+            <span class="brand-model"><span class="status-dot" id="aiDot"></span><span id="activeModelLabel">Local • Ollama</span></span>
           </div>
         </div>
         <div class="header-actions">
-          <button class="btn compact" id="apiKeyBtn"><span class="api-dot" id="apiDot"></span>API Key</button>
           <button class="btn compact" id="settingsBtn">Settings</button>
           <button class="btn compact" id="resetBtn">Reset</button>
         </div>
@@ -784,7 +969,7 @@
       <div class="messages" id="messages">
         <div class="msg assistant">
           <div class="msg-label">Motion Web</div>
-          <div>Ready. Describe any motion graphic video or connect your API key at the top to unlock frontier models like Claude, OpenRouter, or OpenAI.</div>
+          <div>Ready. Describe any motion graphic video, or open Settings to connect your cloud API key (Claude, OpenRouter, OpenAI, Gemini, etc.).</div>
         </div>
       </div>
 
@@ -813,6 +998,46 @@
         <div class="frame-wrapper" id="frameWrapper">
           <iframe id="previewFrame" sandbox="allow-scripts"></iframe>
         </div>
+
+        <div class="center-hud" id="centerHud">
+          <div class="hud-card" id="genHudCard">
+            <div class="hud-top">
+              <div class="hud-title-row">
+                <span class="pulse-dot"></span>
+                <span id="hudStatusTitle">Analyzing prompt...</span>
+              </div>
+              <span class="hud-model-badge" id="hudModelBadge">Motion Web</span>
+            </div>
+            <div class="hud-steps">
+              <div class="hud-step active" data-step="analysis">1. Analysis</div>
+              <div class="hud-step" data-step="html">2. HTML</div>
+              <div class="hud-step" data-step="css">3. CSS</div>
+              <div class="hud-step" data-step="render">4. Preview</div>
+            </div>
+            <div class="hud-analysis-box" id="hudAnalysisBox">Directing layout, typography, glass effects, and motion choreography...</div>
+            <div class="hud-metrics">
+              <span id="hudHtmlCount">HTML: 0 lines</span>
+              <span id="hudCssCount">CSS: 0 lines</span>
+            </div>
+          </div>
+
+          <div class="hud-card" id="exportHudCard" style="display: none;">
+            <div class="hud-top">
+              <div class="hud-title-row">
+                <span class="pulse-dot"></span>
+                <span id="exportHudStage">Preparing video export...</span>
+              </div>
+              <span class="hud-model-badge" id="exportHudPercent">0%</span>
+            </div>
+            <div class="export-progress-track">
+              <div class="export-progress-fill" id="exportHudBar"></div>
+            </div>
+            <div class="hud-metrics">
+              <span id="exportHudDetail">Frame-accurate H.264 render</span>
+              <button class="btn compact" id="cancelExportBtn">Cancel</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="code-pane" id="htmlPane">
@@ -830,100 +1055,119 @@
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal glass-panel" id="settingsModalCard">
       <div class="modal-header">
-        <h2>Video &amp; Storage Settings</h2>
+        <h2>Settings</h2>
         <button class="btn" id="closeSettingsBtn">Close</button>
       </div>
-      <div class="modal-body">
-        <div class="field">
-          <label for="storageDirInput">Video Storage Folder</label>
-          <input type="text" id="storageDirInput" placeholder="~/Downloads/MotionWeb" />
-          <div class="hint">Every downloaded MP4 is permanently saved to this folder and listed below.</div>
-        </div>
 
-        <div class="field-row">
-          <div class="field">
-            <label for="resolutionSelect">Export Resolution</label>
-            <select id="resolutionSelect">
-              <option value="720p">720p (Faster)</option>
-              <option value="1080p">1080p Full HD</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="defaultFpsSelect">Default FPS</label>
-            <select id="defaultFpsSelect">
-              <option value="30">30 FPS</option>
-              <option value="60">60 FPS</option>
-              <option value="120">120 FPS</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <button class="btn primary" id="saveSettingsBtn">Save Settings</button>
-          <span class="hint" id="settingsSavedMsg" style="margin-left: 10px;"></span>
-        </div>
-
-        <div class="field">
-          <label>Saved Videos in Storage</label>
-          <div class="storage-list" id="storageList">
-            <div class="hint">No videos saved yet.</div>
-          </div>
+      <div class="settings-tabs">
+        <div class="tabs">
+          <button class="tab-btn active" data-stab="ai">AI &amp; API Key</button>
+          <button class="tab-btn" data-stab="storage">Video &amp; Storage</button>
         </div>
       </div>
-    </div>
-  </div>
 
-  <div class="modal-backdrop" id="apiKeyModal">
-    <div class="modal glass-panel" id="apiKeyModalCard">
-      <div class="modal-header">
-        <h2>API Key &amp; Model Selector</h2>
-        <button class="btn" id="closeApiKeyBtn">Close</button>
-      </div>
       <div class="modal-body">
-        <div class="field-row">
+        <div class="settings-section active" id="sectionAi">
+          <div class="section-card">
+            <div class="section-title">
+              <span>Cloud API Key (Recommended)</span>
+              <span class="hint" id="savedKeyBadge">No API key saved</span>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="providerSelect">Provider</label>
+                <select id="providerSelect">
+                  <option value="auto">Auto-Detect from Key</option>
+                  <option value="anthropic">Anthropic (Claude)</option>
+                  <option value="openrouter">OpenRouter</option>
+                  <option value="openai">OpenAI</option>
+                  <option value="gemini">Google Gemini</option>
+                  <option value="groq">Groq</option>
+                  <option value="nvidia">NVIDIA NIM</option>
+                  <option value="xai">xAI (Grok)</option>
+                  <option value="custom">Custom OpenAI-Compatible</option>
+                </select>
+              </div>
+              <div class="field" id="customBaseWrap" style="display: none;">
+                <label for="customBaseInput">Custom Base URL</label>
+                <input type="text" id="customBaseInput" placeholder="https://api.example.com/v1" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="apiKeyInput">API Key</label>
+              <div class="inline-row">
+                <input type="password" id="apiKeyInput" placeholder="Paste your real API key (sk-ant-, sk-or-, sk-, AIza...)" autocomplete="off" />
+                <button class="btn primary" id="fetchCloudModelsBtn">Fetch Models</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="modelSearchInput">Provider Models (Select model to use)</label>
+              <input type="text" id="modelSearchInput" placeholder="Search cloud models (e.g. opus, sonnet, gpt-4o, gemini)..." />
+              <div class="model-list" id="cloudModelList">
+                <div class="hint" style="padding: 8px;">Paste your API key above and click "Fetch Models" to load real models from your provider.</div>
+              </div>
+            </div>
+
+            <div class="inline-row" style="justify-content: space-between; flex-wrap: wrap;">
+              <button class="btn primary" id="saveCloudApiBtn">Save API Key &amp; Use Model</button>
+              <span class="hint" id="cloudStatusMsg"></span>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-title">
+              <span>Local Ollama Fallback (No API Key)</span>
+              <button class="btn compact" id="loadLocalModelsBtn">Refresh Local</button>
+            </div>
+            <div class="inline-row">
+              <select id="localModelSelect" style="flex: 1; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #fff; border-radius: 12px; padding: 9px 12px; font-family: var(--font); font-size: 12.5px;">
+                <option value="qwen2.5-coder:3b">qwen2.5-coder:3b</option>
+              </select>
+              <button class="btn" id="useLocalBtn">Use Local Mode</button>
+            </div>
+            <div class="hint" id="localStatusMsg">Only used when no Cloud API key is active.</div>
+          </div>
+        </div>
+
+        <div class="settings-section" id="sectionStorage">
           <div class="field">
-            <label for="providerSelect">AI Provider</label>
-            <select id="providerSelect">
-              <option value="auto">Auto-Detect from Key</option>
-              <option value="anthropic">Anthropic (Claude)</option>
-              <option value="openrouter">OpenRouter</option>
-              <option value="openai">OpenAI</option>
-              <option value="gemini">Google Gemini</option>
-              <option value="groq">Groq</option>
-              <option value="nvidia">NVIDIA NIM</option>
-              <option value="custom">Custom OpenAI-Compatible</option>
-              <option value="ollama">Local Ollama (No Key)</option>
-            </select>
+            <label for="storageDirInput">Video Storage Folder</label>
+            <input type="text" id="storageDirInput" placeholder="~/Downloads/MotionWeb" />
+            <div class="hint">Every exported MP4 is permanently saved to this folder and listed below.</div>
           </div>
-          <div class="field" id="customBaseWrap" style="display: none;">
-            <label for="customBaseInput">Custom Base URL</label>
-            <input type="text" id="customBaseInput" placeholder="[https://api.example.com/v1](https://api.example.com/v1)" />
-          </div>
-        </div>
 
-        <div class="field" id="apiKeyFieldWrap">
-          <label for="apiKeyInput">API Key <span class="hint" id="savedKeyBadge"></span></label>
-          <div class="inline-row">
-            <input type="password" id="apiKeyInput" placeholder="Paste API key (leave empty to stay on Local Ollama)" autocomplete="off" />
-            <button class="btn" id="fetchModelsBtn">Fetch Models</button>
+          <div class="field-row">
+            <div class="field">
+              <label for="resolutionSelect">Export Resolution</label>
+              <select id="resolutionSelect">
+                <option value="720p">720p (Faster)</option>
+                <option value="1080p">1080p Full HD</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="defaultFpsSelect">Default FPS</label>
+              <select id="defaultFpsSelect">
+                <option value="30">30 FPS</option>
+                <option value="60">60 FPS</option>
+                <option value="120">120 FPS</option>
+              </select>
+            </div>
           </div>
-          <div class="hint">Key is saved locally on your machine. Supports Claude, OpenRouter, OpenAI, Gemini, Groq, NVIDIA, or any OpenAI-compatible API.</div>
-        </div>
 
-        <div class="field">
-          <label for="modelSearchInput">Available Models (Select one to use)</label>
-          <input type="text" id="modelSearchInput" placeholder="Filter models (e.g. opus, sonnet, gpt, qwen)..." />
-          <div class="model-list" id="modelList">
-            <div class="hint" style="padding: 8px;">Click "Fetch Models" to load available models.</div>
+          <div>
+            <button class="btn primary" id="saveStorageBtn">Save Storage Settings</button>
+            <span class="hint" id="storageSavedMsg" style="margin-left: 10px;"></span>
           </div>
-        </div>
 
-        <div class="inline-row" style="justify-content: space-between; flex-wrap: wrap;">
-          <div class="inline-row">
-            <button class="btn primary" id="saveApiConfigBtn">Save &amp; Use Model</button>
-            <button class="btn" id="useLocalBtn">Use Local Ollama</button>
+          <div class="field">
+            <label>Saved Videos</label>
+            <div class="storage-list" id="storageList">
+              <div class="hint">No videos saved yet.</div>
+            </div>
           </div>
-          <span class="hint" id="apiStatusMsg"></span>
         </div>
       </div>
     </div>
@@ -944,10 +1188,11 @@
         hasApiKey: false,
         maskedKey: "",
       },
-      fetchedModels: [],
-      selectedModel: "",
-      resolvedProvider: "ollama",
-      resolvedBaseUrl: "",
+      cloudModels: [],
+      selectedCloudModel: "",
+      resolvedCloudProvider: "",
+      resolvedCloudBaseUrl: "",
+      exportAbort: null,
     };
 
     const messagesEl = document.getElementById("messages");
@@ -958,31 +1203,31 @@
     const settingsModal = document.getElementById("settingsModal");
     const settingsModalCard = document.getElementById("settingsModalCard");
     const closeSettingsBtn = document.getElementById("closeSettingsBtn");
-    const saveSettingsBtn = document.getElementById("saveSettingsBtn");
-    const storageDirInput = document.getElementById("storageDirInput");
-    const resolutionSelect = document.getElementById("resolutionSelect");
-    const defaultFpsSelect = document.getElementById("defaultFpsSelect");
-    const settingsSavedMsg = document.getElementById("settingsSavedMsg");
-    const storageList = document.getElementById("storageList");
 
-    const apiKeyBtn = document.getElementById("apiKeyBtn");
-    const apiDot = document.getElementById("apiDot");
+    const aiDot = document.getElementById("aiDot");
     const activeModelLabel = document.getElementById("activeModelLabel");
-    const apiKeyModal = document.getElementById("apiKeyModal");
-    const apiKeyModalCard = document.getElementById("apiKeyModalCard");
-    const closeApiKeyBtn = document.getElementById("closeApiKeyBtn");
     const providerSelect = document.getElementById("providerSelect");
     const customBaseWrap = document.getElementById("customBaseWrap");
     const customBaseInput = document.getElementById("customBaseInput");
-    const apiKeyFieldWrap = document.getElementById("apiKeyFieldWrap");
     const apiKeyInput = document.getElementById("apiKeyInput");
     const savedKeyBadge = document.getElementById("savedKeyBadge");
-    const fetchModelsBtn = document.getElementById("fetchModelsBtn");
+    const fetchCloudModelsBtn = document.getElementById("fetchCloudModelsBtn");
     const modelSearchInput = document.getElementById("modelSearchInput");
-    const modelList = document.getElementById("modelList");
-    const saveApiConfigBtn = document.getElementById("saveApiConfigBtn");
+    const cloudModelList = document.getElementById("cloudModelList");
+    const saveCloudApiBtn = document.getElementById("saveCloudApiBtn");
+    const cloudStatusMsg = document.getElementById("cloudStatusMsg");
+
+    const loadLocalModelsBtn = document.getElementById("loadLocalModelsBtn");
+    const localModelSelect = document.getElementById("localModelSelect");
     const useLocalBtn = document.getElementById("useLocalBtn");
-    const apiStatusMsg = document.getElementById("apiStatusMsg");
+    const localStatusMsg = document.getElementById("localStatusMsg");
+
+    const storageDirInput = document.getElementById("storageDirInput");
+    const resolutionSelect = document.getElementById("resolutionSelect");
+    const defaultFpsSelect = document.getElementById("defaultFpsSelect");
+    const saveStorageBtn = document.getElementById("saveStorageBtn");
+    const storageSavedMsg = document.getElementById("storageSavedMsg");
+    const storageList = document.getElementById("storageList");
 
     const replayBtn = document.getElementById("replayBtn");
     const exportBtn = document.getElementById("exportBtn");
@@ -994,27 +1239,26 @@
     const htmlEditor = document.getElementById("htmlEditor");
     const cssEditor = document.getElementById("cssEditor");
 
-    function computeModalOrigin(triggerEl, cardEl) {
-      if (!triggerEl) return;
-      const rect = triggerEl.getBoundingClientRect();
-      const btnCenterX = rect.left + rect.width / 2;
-      const btnCenterY = rect.top + rect.height / 2;
-      const tx = btnCenterX - window.innerWidth / 2;
-      const ty = btnCenterY - window.innerHeight / 2;
-      cardEl.style.setProperty("--tx", `${Math.round(tx)}px`);
-      cardEl.style.setProperty("--ty", `${Math.round(ty)}px`);
-    }
+    const centerHud = document.getElementById("centerHud");
+    const genHudCard = document.getElementById("genHudCard");
+    const exportHudCard = document.getElementById("exportHudCard");
+    const hudStatusTitle = document.getElementById("hudStatusTitle");
+    const hudModelBadge = document.getElementById("hudModelBadge");
+    const hudAnalysisBox = document.getElementById("hudAnalysisBox");
+    const hudHtmlCount = document.getElementById("hudHtmlCount");
+    const hudCssCount = document.getElementById("hudCssCount");
+    const exportHudStage = document.getElementById("exportHudStage");
+    const exportHudPercent = document.getElementById("exportHudPercent");
+    const exportHudBar = document.getElementById("exportHudBar");
+    const exportHudDetail = document.getElementById("exportHudDetail");
+    const cancelExportBtn = document.getElementById("cancelExportBtn");
 
-    function openAnimatedModal(modalEl, cardEl, triggerEl) {
-      computeModalOrigin(triggerEl, cardEl);
-      requestAnimationFrame(() => {
-        modalEl.classList.add("open");
-      });
-    }
-
-    function closeAnimatedModal(modalEl, cardEl, triggerEl) {
-      computeModalOrigin(triggerEl, cardEl);
-      modalEl.classList.remove("open");
+    function computeModalOrigin() {
+      const rect = settingsBtn.getBoundingClientRect();
+      const tx = rect.left + rect.width / 2 - window.innerWidth / 2;
+      const ty = rect.top + rect.height / 2 - window.innerHeight / 2;
+      settingsModalCard.style.setProperty("--tx", `${Math.round(tx)}px`);
+      settingsModalCard.style.setProperty("--ty", `${Math.round(ty)}px`);
     }
 
     function getLogicalDims(ratio, resolution) {
@@ -1029,9 +1273,9 @@
 <html>
 <head>
 <meta charset="UTF-8" />
-<link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
-<link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
-<link href="[https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,400&family=Google+Sans:wght@400;500;700&display=swap](https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,400&family=Google+Sans:wght@400;500;700&display=swap)" rel="stylesheet" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,400&family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden; }
@@ -1044,22 +1288,17 @@ ${css}
 
     function updateStageScale() {
       if (appState.activeTab !== "preview") return;
-
       const { width, height } = getLogicalDims(appState.aspectRatio, appState.resolution);
       const styles = getComputedStyle(previewPane);
       const padX = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
       const padY = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
       const availW = previewPane.clientWidth - padX;
       const availH = previewPane.clientHeight - padY;
-
       if (availW <= 0 || availH <= 0) return;
 
       const scale = Math.min(availW / width, availH / height);
-      const visualW = Math.max(1, Math.floor(width * scale));
-      const visualH = Math.max(1, Math.floor(height * scale));
-
-      frameWrapper.style.width = `${visualW}px`;
-      frameWrapper.style.height = `${visualH}px`;
+      frameWrapper.style.width = `${Math.max(1, Math.floor(width * scale))}px`;
+      frameWrapper.style.height = `${Math.max(1, Math.floor(height * scale))}px`;
       previewFrame.style.width = `${width}px`;
       previewFrame.style.height = `${height}px`;
       previewFrame.style.transform = `scale(${scale})`;
@@ -1080,25 +1319,50 @@ ${css}
 
     function setActiveTab(tab) {
       appState.activeTab = tab;
-      document.querySelectorAll(".tab-btn").forEach((b) => {
+      document.querySelectorAll(".toolbar .tab-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.tab === tab);
       });
       previewPane.style.display = tab === "preview" ? "flex" : "none";
       document.getElementById("htmlPane").classList.toggle("active", tab === "html");
       document.getElementById("cssPane").classList.toggle("active", tab === "css");
-      if (tab === "preview") {
-        requestAnimationFrame(updateStageScale);
-      }
+      if (tab === "preview") requestAnimationFrame(updateStageScale);
     }
 
     function updateAiHeaderBadge(ai) {
       appState.ai = ai;
       const isApi = ai.mode === "api" && ai.hasApiKey;
-      apiDot.classList.toggle("connected", isApi);
+      aiDot.classList.toggle("api-on", isApi);
       const shortModel = (ai.model || "qwen2.5-coder:3b").split("/").pop();
       activeModelLabel.textContent = isApi
         ? `${ai.provider.toUpperCase()} • ${shortModel}`
         : `Local • ${shortModel}`;
+      hudModelBadge.textContent = activeModelLabel.textContent;
+    }
+
+    function showGenHud() {
+      setActiveTab("preview");
+      genHudCard.style.display = "flex";
+      exportHudCard.style.display = "none";
+      hudStatusTitle.textContent = "Analyzing prompt...";
+      hudAnalysisBox.textContent = "Directing visual design, typography, glass UI, and motion choreography...";
+      hudHtmlCount.textContent = "HTML: 0 lines";
+      hudCssCount.textContent = "CSS: 0 lines";
+      setHudStep("analysis");
+      centerHud.classList.add("visible");
+    }
+
+    function setHudStep(activeStep) {
+      const order = ["analysis", "html", "css", "render"];
+      const idx = order.indexOf(activeStep);
+      document.querySelectorAll(".hud-step").forEach((el) => {
+        const stepIdx = order.indexOf(el.dataset.step);
+        el.classList.toggle("active", stepIdx === idx);
+        el.classList.toggle("done", stepIdx < idx);
+      });
+    }
+
+    function hideCenterHud() {
+      centerHud.classList.remove("visible");
     }
 
     function appendUserMessage(text) {
@@ -1162,6 +1426,7 @@ ${css}
 
       appendUserMessage(text);
       const bubble = createAssistantStreamBubble();
+      let hudShown = false;
 
       try {
         const res = await fetch("/api/chat/stream", {
@@ -1199,12 +1464,29 @@ ${css}
 
             if (payload.type === "status") {
               bubble.setStatus(payload.label);
+            } else if (payload.type === "phase") {
+              if (!hudShown) {
+                showGenHud();
+                hudShown = true;
+              }
+              bubble.setStatus(payload.label);
+              hudStatusTitle.textContent = payload.label;
+              setHudStep(payload.phase);
+            } else if (payload.type === "analysis") {
+              if (!hudShown) {
+                showGenHud();
+                hudShown = true;
+              }
+              hudAnalysisBox.textContent = payload.content;
+              hudAnalysisBox.scrollTop = hudAnalysisBox.scrollHeight;
             } else if (payload.type === "html") {
               appState.html = payload.content;
               htmlEditor.value = payload.content;
+              hudHtmlCount.textContent = `HTML: ${payload.lines || 0} lines`;
             } else if (payload.type === "css") {
               appState.css = payload.content;
               cssEditor.value = payload.content;
+              hudCssCount.textContent = `CSS: ${payload.lines || 0} lines`;
             } else if (payload.type === "reply_delta") {
               bubble.appendReplyDelta(payload.delta);
             } else if (payload.type === "done") {
@@ -1215,13 +1497,16 @@ ${css}
                 setActiveTab("preview");
                 renderPreview();
               }
+              hideCenterHud();
             } else if (payload.type === "error") {
               bubble.finish(`Error: ${payload.error}`);
+              hideCenterHud();
             }
           }
         }
       } catch (err) {
         bubble.finish(`Network error: ${err.message}`);
+        hideCenterHud();
       } finally {
         appState.busy = false;
         sendBtn.disabled = false;
@@ -1238,6 +1523,190 @@ ${css}
       });
       setActiveTab("preview");
       renderPreview();
+    }
+
+    function setCloudStatus(text, isError = false) {
+      cloudStatusMsg.textContent = text;
+      cloudStatusMsg.classList.toggle("error", isError);
+    }
+
+    function renderCloudModels() {
+      const query = modelSearchInput.value.trim().toLowerCase();
+      const filtered = appState.cloudModels.filter(
+        (m) =>
+          m.id.toLowerCase().includes(query) ||
+          (m.name && m.name.toLowerCase().includes(query))
+      );
+
+      cloudModelList.innerHTML = "";
+      if (filtered.length === 0) {
+        cloudModelList.innerHTML = `<div class="hint" style="padding: 8px;">No matching cloud models found.</div>`;
+        return;
+      }
+
+      for (const item of filtered.slice(0, 140)) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `model-option${appState.selectedCloudModel === item.id ? " selected" : ""}`;
+        btn.textContent = item.id;
+        btn.onclick = () => {
+          appState.selectedCloudModel = item.id;
+          renderCloudModels();
+        };
+        cloudModelList.appendChild(btn);
+      }
+    }
+
+    async function fetchCloudModels(useSavedKey = false) {
+      const enteredKey = apiKeyInput.value.trim();
+      if (!enteredKey && !useSavedKey) {
+        setCloudStatus("Paste your real API key first.", true);
+        return;
+      }
+
+      fetchCloudModelsBtn.disabled = true;
+      setCloudStatus("Connecting to provider & fetching models...");
+      cloudModelList.innerHTML = `<div class="hint" style="padding: 8px;">Fetching real models from API...</div>`;
+
+      try {
+        const res = await fetch("/api/ai/models/cloud", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            provider: providerSelect.value,
+            apiKey: enteredKey,
+            baseUrl: customBaseInput.value.trim(),
+            useSavedKey,
+          }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          setCloudStatus(data.error || "Failed to fetch models.", true);
+          cloudModelList.innerHTML = `<div class="hint error" style="padding: 8px;">${data.error || "Invalid API key or provider."}</div>`;
+          return;
+        }
+
+        appState.resolvedCloudProvider = data.provider;
+        appState.resolvedCloudBaseUrl = data.baseUrl || "";
+        appState.cloudModels = data.models || [];
+        providerSelect.value = data.provider;
+        customBaseWrap.style.display = data.provider === "custom" ? "flex" : "none";
+
+        const hasSelected = appState.cloudModels.some((m) => m.id === appState.selectedCloudModel);
+        if (!hasSelected && appState.cloudModels.length > 0) {
+          appState.selectedCloudModel = appState.cloudModels[0].id;
+        }
+
+        renderCloudModels();
+        setCloudStatus(`Loaded ${appState.cloudModels.length} models from ${data.provider.toUpperCase()}.`);
+      } catch (err) {
+        setCloudStatus(`Error: ${err.message}`, true);
+      } finally {
+        fetchCloudModelsBtn.disabled = false;
+      }
+    }
+
+    async function saveCloudApiConfig() {
+      const enteredKey = apiKeyInput.value.trim();
+      if (!enteredKey && !appState.ai.hasApiKey) {
+        setCloudStatus("Paste an API key and fetch models first.", true);
+        return;
+      }
+      if (!appState.selectedCloudModel) {
+        setCloudStatus("Select a model from the list first.", true);
+        return;
+      }
+
+      saveCloudApiBtn.disabled = true;
+      setCloudStatus("Saving API key & model...");
+
+      try {
+        const res = await fetch("/api/ai/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: "api",
+            provider: appState.resolvedCloudProvider || providerSelect.value,
+            apiKey: enteredKey || undefined,
+            baseUrl:
+              providerSelect.value === "custom"
+                ? customBaseInput.value.trim()
+                : appState.resolvedCloudBaseUrl || undefined,
+            model: appState.selectedCloudModel,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setCloudStatus(data.error || "Failed to save.", true);
+          return;
+        }
+
+        updateAiHeaderBadge(data.settings.ai);
+        savedKeyBadge.textContent = `Active Key: ${data.settings.ai.maskedKey}`;
+        apiKeyInput.value = "";
+        setCloudStatus(`Active: ${data.settings.ai.provider.toUpperCase()} • ${data.settings.ai.model}`);
+      } finally {
+        saveCloudApiBtn.disabled = false;
+      }
+    }
+
+    async function loadLocalModels() {
+      loadLocalModelsBtn.disabled = true;
+      localStatusMsg.textContent = "Checking local Ollama...";
+      try {
+        const res = await fetch("/api/ai/models/local");
+        const data = await res.json();
+        if (!res.ok) {
+          localStatusMsg.textContent = data.error || "Ollama not running.";
+          return;
+        }
+        localModelSelect.innerHTML = "";
+        const list = data.models || [];
+        if (list.length === 0) {
+          localModelSelect.innerHTML = `<option value="qwen2.5-coder:3b">qwen2.5-coder:3b (not pulled)</option>`;
+        } else {
+          for (const m of list) {
+            const opt = document.createElement("option");
+            opt.value = m.id;
+            opt.textContent = m.id;
+            if (appState.ai.mode === "local" && appState.ai.model === m.id) opt.selected = true;
+            localModelSelect.appendChild(opt);
+          }
+        }
+        localStatusMsg.textContent = `Found ${list.length} local Ollama model(s).`;
+      } catch (err) {
+        localStatusMsg.textContent = `Local Ollama unreachable: ${err.message}`;
+      } finally {
+        loadLocalModelsBtn.disabled = false;
+      }
+    }
+
+    async function switchToLocalMode() {
+      useLocalBtn.disabled = true;
+      try {
+        const res = await fetch("/api/ai/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            clearKey: true,
+            mode: "local",
+            model: localModelSelect.value || "qwen2.5-coder:3b",
+          }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          updateAiHeaderBadge(data.settings.ai);
+          savedKeyBadge.textContent = "No API key saved";
+          appState.cloudModels = [];
+          appState.selectedCloudModel = "";
+          cloudModelList.innerHTML = `<div class="hint" style="padding: 8px;">Paste your API key above and click "Fetch Models" to load real cloud models.</div>`;
+          setCloudStatus("Switched to Local Ollama.");
+          localStatusMsg.textContent = `Active Local Model: ${data.settings.ai.model}`;
+        }
+      } finally {
+        useLocalBtn.disabled = false;
+      }
     }
 
     function formatBytes(bytes) {
@@ -1290,19 +1759,38 @@ ${css}
     }
 
     async function openSettingsModal() {
-      settingsSavedMsg.textContent = "";
-      openAnimatedModal(settingsModal, settingsModalCard, settingsBtn);
+      setCloudStatus("");
+      storageSavedMsg.textContent = "";
+      computeModalOrigin();
+      requestAnimationFrame(() => settingsModal.classList.add("open"));
+
       const res = await fetch("/api/settings");
       const data = await res.json();
-      storageDirInput.value = data.settings.storageDir;
-      resolutionSelect.value = data.settings.resolution;
-      defaultFpsSelect.value = String(data.settings.defaultFps);
+      const s = data.settings;
+
+      storageDirInput.value = s.storageDir;
+      resolutionSelect.value = s.resolution;
+      defaultFpsSelect.value = String(s.defaultFps);
       renderStorageList(data.videos);
+
+      if (s.ai.mode === "api" && s.ai.hasApiKey) {
+        savedKeyBadge.textContent = `Active Key: ${s.ai.maskedKey}`;
+        providerSelect.value = s.ai.provider || "auto";
+        customBaseInput.value = s.ai.provider === "custom" ? s.ai.baseUrl || "" : "";
+        customBaseWrap.style.display = s.ai.provider === "custom" ? "flex" : "none";
+        appState.selectedCloudModel = s.ai.model || "";
+        fetchCloudModels(true);
+      } else {
+        savedKeyBadge.textContent = "No API key saved";
+        providerSelect.value = "auto";
+        customBaseWrap.style.display = "none";
+        cloudModelList.innerHTML = `<div class="hint" style="padding: 8px;">Paste your API key above and click "Fetch Models" to load real models from your provider.</div>`;
+      }
     }
 
-    async function saveSettings() {
-      saveSettingsBtn.disabled = true;
-      settingsSavedMsg.textContent = "Saving...";
+    async function saveStorageSettings() {
+      saveStorageBtn.disabled = true;
+      storageSavedMsg.textContent = "Saving...";
       try {
         const res = await fetch("/api/settings", {
           method: "POST",
@@ -1315,7 +1803,7 @@ ${css}
         });
         const data = await res.json();
         if (!res.ok) {
-          settingsSavedMsg.textContent = data.error || "Failed to save.";
+          storageSavedMsg.textContent = data.error || "Failed to save.";
           return;
         }
         appState.resolution = data.settings.resolution;
@@ -1323,178 +1811,34 @@ ${css}
         storageDirInput.value = data.settings.storageDir;
         renderStorageList(data.videos);
         updateStageScale();
-        settingsSavedMsg.textContent = "Saved.";
+        storageSavedMsg.textContent = "Saved.";
       } finally {
-        saveSettingsBtn.disabled = false;
-      }
-    }
-
-    function renderModelOptions() {
-      const query = modelSearchInput.value.trim().toLowerCase();
-      const filtered = appState.fetchedModels.filter(
-        (m) =>
-          m.id.toLowerCase().includes(query) ||
-          (m.name && m.name.toLowerCase().includes(query))
-      );
-
-      modelList.innerHTML = "";
-      if (filtered.length === 0) {
-        modelList.innerHTML = `<div class="hint" style="padding: 8px;">No matching models found.</div>`;
-        return;
-      }
-
-      for (const item of filtered.slice(0, 120)) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `model-option${appState.selectedModel === item.id ? " selected" : ""}`;
-        btn.textContent = item.id;
-        btn.onclick = () => {
-          appState.selectedModel = item.id;
-          renderModelOptions();
-        };
-        modelList.appendChild(btn);
-      }
-    }
-
-    function syncProviderFields() {
-      const val = providerSelect.value;
-      customBaseWrap.style.display = val === "custom" ? "flex" : "none";
-      apiKeyFieldWrap.style.opacity = val === "ollama" ? "0.55" : "1";
-    }
-
-    async function fetchModelsForModal(useSavedKey = false) {
-      fetchModelsBtn.disabled = true;
-      apiStatusMsg.textContent = "Fetching models...";
-      modelList.innerHTML = `<div class="hint" style="padding: 8px;">Loading available models...</div>`;
-
-      try {
-        const res = await fetch("/api/ai/models", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            provider: providerSelect.value,
-            apiKey: apiKeyInput.value.trim(),
-            baseUrl: customBaseInput.value.trim(),
-            useSavedKey,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          apiStatusMsg.textContent = data.error || "Could not fetch models.";
-          modelList.innerHTML = `<div class="hint" style="padding: 8px;">${data.error || "Fetch failed."}</div>`;
-          return;
-        }
-
-        appState.resolvedProvider = data.provider;
-        appState.resolvedBaseUrl = data.baseUrl || "";
-        appState.fetchedModels = data.models || [];
-
-        if (providerSelect.value === "auto" && data.provider) {
-          providerSelect.value = data.provider;
-          syncProviderFields();
-        }
-
-        const exists = appState.fetchedModels.some((m) => m.id === appState.selectedModel);
-        if (!exists && appState.fetchedModels.length > 0) {
-          appState.selectedModel = appState.fetchedModels[0].id;
-        }
-
-        renderModelOptions();
-        apiStatusMsg.textContent = `Loaded ${appState.fetchedModels.length} models from ${data.provider}.`;
-      } catch (err) {
-        apiStatusMsg.textContent = `Error: ${err.message}`;
-      } finally {
-        fetchModelsBtn.disabled = false;
-      }
-    }
-
-    async function openApiKeyModal() {
-      apiStatusMsg.textContent = "";
-      apiKeyInput.value = "";
-      modelSearchInput.value = "";
-
-      providerSelect.value = appState.ai.mode === "api" ? appState.ai.provider : "auto";
-      customBaseInput.value = appState.ai.provider === "custom" ? appState.ai.baseUrl || "" : "";
-      savedKeyBadge.textContent = appState.ai.hasApiKey
-        ? `(Saved: ${appState.ai.maskedKey})`
-        : "(Using Local Ollama)";
-      appState.selectedModel = appState.ai.model || "";
-      syncProviderFields();
-
-      openAnimatedModal(apiKeyModal, apiKeyModalCard, apiKeyBtn);
-      await fetchModelsForModal(appState.ai.hasApiKey);
-    }
-
-    async function saveApiConfig() {
-      saveApiConfigBtn.disabled = true;
-      apiStatusMsg.textContent = "Saving...";
-
-      try {
-        const enteredKey = apiKeyInput.value.trim();
-        const wantsLocal =
-          providerSelect.value === "ollama" || (!enteredKey && !appState.ai.hasApiKey);
-
-        const res = await fetch("/api/ai/config", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            mode: wantsLocal ? "local" : "api",
-            provider: wantsLocal ? "ollama" : appState.resolvedProvider || providerSelect.value,
-            apiKey: enteredKey || undefined,
-            baseUrl:
-              providerSelect.value === "custom"
-                ? customBaseInput.value.trim()
-                : appState.resolvedBaseUrl || undefined,
-            model: appState.selectedModel || appState.ai.model,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          apiStatusMsg.textContent = data.error || "Failed to save.";
-          return;
-        }
-        updateAiHeaderBadge(data.settings.ai);
-        savedKeyBadge.textContent = data.settings.ai.hasApiKey
-          ? `(Saved: ${data.settings.ai.maskedKey})`
-          : "(Using Local Ollama)";
-        apiKeyInput.value = "";
-        apiStatusMsg.textContent = `Active: ${data.settings.ai.model}`;
-      } finally {
-        saveApiConfigBtn.disabled = false;
-      }
-    }
-
-    async function switchToLocalOllama() {
-      useLocalBtn.disabled = true;
-      try {
-        const res = await fetch("/api/ai/config", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ clearKey: true }),
-        });
-        const data = await res.json();
-        if (res.ok) {
-          updateAiHeaderBadge(data.settings.ai);
-          providerSelect.value = "ollama";
-          apiKeyInput.value = "";
-          savedKeyBadge.textContent = "(Using Local Ollama)";
-          syncProviderFields();
-          await fetchModelsForModal(false);
-          apiStatusMsg.textContent = "Switched back to Local Ollama.";
-        }
-      } finally {
-        useLocalBtn.disabled = false;
+        saveStorageBtn.disabled = false;
       }
     }
 
     async function exportMp4() {
+      if (appState.exportAbort) return;
+
+      const controller = new AbortController();
+      appState.exportAbort = controller;
       exportBtn.disabled = true;
       exportBtn.textContent = "Exporting...";
 
+      setActiveTab("preview");
+      genHudCard.style.display = "none";
+      exportHudCard.style.display = "flex";
+      exportHudStage.textContent = "Starting frame renderer...";
+      exportHudPercent.textContent = "0%";
+      exportHudBar.style.width = "0%";
+      exportHudDetail.textContent = `${appState.aspectRatio} • ${durationInput.value}s @ ${fpsSelect.value} FPS`;
+      centerHud.classList.add("visible");
+
       try {
-        const res = await fetch("/api/export", {
+        const res = await fetch("/api/export/stream", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
           body: JSON.stringify({
             html: appState.html,
             css: appState.css,
@@ -1504,25 +1848,55 @@ ${css}
           }),
         });
 
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({ error: "Export failed" }));
-          alert(err.error || "Export failed");
-          return;
+        if (!res.ok || !res.body) {
+          throw new Error("Export stream could not start.");
         }
 
-        const savedName = res.headers.get("X-Saved-File") || `motion-web-${Date.now()}.mp4`;
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = savedName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const events = buffer.split("\n\n");
+          buffer = events.pop() || "";
+
+          for (const rawEvent of events) {
+            const line = rawEvent.trim();
+            if (!line.startsWith("data:")) continue;
+            const payload = JSON.parse(line.slice(5).trim());
+
+            if (payload.type === "progress") {
+              exportHudStage.textContent = payload.stage || "Rendering...";
+              exportHudPercent.textContent = `${payload.percent || 0}%`;
+              exportHudBar.style.width = `${payload.percent || 0}%`;
+            } else if (payload.type === "done") {
+              exportHudStage.textContent = "Saved! Downloading MP4...";
+              exportHudPercent.textContent = "100%";
+              exportHudBar.style.width = "100%";
+              const a = document.createElement("a");
+              a.href = payload.downloadUrl;
+              a.download = payload.fileName;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(hideCenterHud, 600);
+            } else if (payload.type === "error") {
+              hideCenterHud();
+              alert(`Export error: ${payload.error}`);
+            }
+          }
+        }
       } catch (err) {
-        alert(`Export error: ${err.message}`);
+        hideCenterHud();
+        if (err.name !== "AbortError") {
+          alert(`Export failed: ${err.message}`);
+        }
       } finally {
+        appState.exportAbort = null;
         exportBtn.disabled = false;
         exportBtn.textContent = "Download MP4";
       }
@@ -1536,9 +1910,7 @@ ${css}
       if (data.settings) {
         appState.resolution = data.settings.resolution || "720p";
         fpsSelect.value = String(data.settings.defaultFps || 120);
-        if (data.settings.ai) {
-          updateAiHeaderBadge(data.settings.ai);
-        }
+        if (data.settings.ai) updateAiHeaderBadge(data.settings.ai);
       }
       renderPreview();
     }
@@ -1552,8 +1924,18 @@ ${css}
       });
     });
 
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
+    document.querySelectorAll(".toolbar .tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll("[data-stab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-stab]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.stab;
+        document.getElementById("sectionAi").classList.toggle("active", tab === "ai");
+        document.getElementById("sectionStorage").classList.toggle("active", tab === "storage");
+      });
     });
 
     promptInput.addEventListener("input", () => {
@@ -1571,23 +1953,27 @@ ${css}
     sendBtn.addEventListener("click", sendChat);
     replayBtn.addEventListener("click", renderPreview);
     exportBtn.addEventListener("click", exportMp4);
+    cancelExportBtn.addEventListener("click", () => {
+      if (appState.exportAbort) appState.exportAbort.abort();
+      hideCenterHud();
+    });
 
-    // Modals close strictly via their Close buttons (no backdrop dismiss)
+    // Settings modal closes strictly via its Close button
     settingsBtn.addEventListener("click", openSettingsModal);
-    closeSettingsBtn.addEventListener("click", () =>
-      closeAnimatedModal(settingsModal, settingsModalCard, settingsBtn)
-    );
-    saveSettingsBtn.addEventListener("click", saveSettings);
+    closeSettingsBtn.addEventListener("click", () => {
+      computeModalOrigin();
+      settingsModal.classList.remove("open");
+    });
 
-    apiKeyBtn.addEventListener("click", openApiKeyModal);
-    closeApiKeyBtn.addEventListener("click", () =>
-      closeAnimatedModal(apiKeyModal, apiKeyModalCard, apiKeyBtn)
-    );
-    providerSelect.addEventListener("change", syncProviderFields);
-    fetchModelsBtn.addEventListener("click", () => fetchModelsForModal(false));
-    modelSearchInput.addEventListener("input", renderModelOptions);
-    saveApiConfigBtn.addEventListener("click", saveApiConfig);
-    useLocalBtn.addEventListener("click", switchToLocalOllama);
+    providerSelect.addEventListener("change", () => {
+      customBaseWrap.style.display = providerSelect.value === "custom" ? "flex" : "none";
+    });
+    fetchCloudModelsBtn.addEventListener("click", () => fetchCloudModels(false));
+    modelSearchInput.addEventListener("input", renderCloudModels);
+    saveCloudApiBtn.addEventListener("click", saveCloudApiConfig);
+    loadLocalModelsBtn.addEventListener("click", loadLocalModels);
+    useLocalBtn.addEventListener("click", switchToLocalMode);
+    saveStorageBtn.addEventListener("click", saveStorageSettings);
 
     document.getElementById("applyHtmlBtn").addEventListener("click", syncManualCode);
     document.getElementById("applyCssBtn").addEventListener("click", syncManualCode);
@@ -1600,7 +1986,7 @@ ${css}
       durationInput.value = "12";
       messagesEl.innerHTML = "";
       const bubble = createAssistantStreamBubble();
-      bubble.finish("Session reset to the 12s Motion Web intro.");
+      bubble.finish("Reset to the looping Motion Web intro.");
       setActiveTab("preview");
       renderPreview();
     });
