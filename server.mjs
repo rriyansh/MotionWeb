@@ -3,8 +3,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
-import { handleChat } from "./lib/ai.mjs";
+import { streamChat } from "./lib/ai.mjs";
 import { exportVideo, getDimensions } from "./lib/exporter.mjs";
+import {
+  listSavedVideos,
+  loadSettings,
+  resolveSavedVideo,
+  saveSettings,
+} from "./lib/settings.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -14,11 +20,11 @@ app.use(express.json({ limit: "5mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
 const STARTER_HTML = `<div class="stage">
-  <div class="glow"></div>
-  <div class="card">
-    <span class="badge">MOTIONWEB STUDIO</span>
-    <h1 class="title">Pure Code.<br/>Crisp Motion.</h1>
-    <p class="subtitle">Chat on the left to generate or tweak HTML &amp; CSS animations.</p>
+  <div class="ring"></div>
+  <div class="content">
+    <div class="eyebrow">MOTION WEB</div>
+    <h1 class="headline">Precision in Motion.</h1>
+    <p class="subcopy">Describe your vision in chat. Code streams straight into the canvas.</p>
   </div>
 </div>`;
 
@@ -26,72 +32,73 @@ const STARTER_CSS = `.stage {
   position: relative;
   width: 100vw;
   height: 100vh;
-  background: #09090b;
+  background: #050505;
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  color: #ffffff;
+  font-family: "Google Sans", "DM Sans", system-ui, sans-serif;
   overflow: hidden;
 }
 
-.glow {
+.ring {
   position: absolute;
-  width: 65vmin;
-  height: 65vmin;
+  width: 62vmin;
+  height: 62vmin;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.35), transparent 70%);
-  animation: pulse 5s ease-out both;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent 68%);
+  animation: breathe 5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.card {
+.content {
   position: relative;
   text-align: center;
-  max-width: 80%;
+  max-width: 82%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2.2vmin;
 }
 
-.badge {
-  font-size: 2vmin;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  color: #60a5fa;
+.eyebrow {
+  font-size: 1.8vmin;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  color: rgba(255, 255, 255, 0.72);
   padding: 1vmin 2.4vmin;
   border-radius: 999px;
-  border: 1px solid rgba(96, 165, 250, 0.35);
-  background: rgba(59, 130, 246, 0.12);
-  animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  animation: rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
 }
 
-.title {
+.headline {
   margin: 0;
-  font-size: 9vmin;
-  line-height: 1.05;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  animation: fadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
+  font-size: 8.5vmin;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+  animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
 }
 
-.subtitle {
+.subcopy {
   margin: 0;
-  font-size: 2.8vmin;
-  color: #a1a1aa;
-  max-width: 55ch;
-  animation: fadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.95s both;
+  font-size: 2.6vmin;
+  color: rgba(255, 255, 255, 0.56);
+  max-width: 48ch;
+  animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.8s both;
 }
 
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(36px); }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(3.2vmin); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes pulse {
-  0% { transform: scale(0.75); opacity: 0.4; }
-  60% { transform: scale(1.15); opacity: 1; }
-  100% { transform: scale(1.05); opacity: 0.85; }
+@keyframes breathe {
+  0% { transform: scale(0.75); opacity: 0; }
+  45% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.85; }
 }`;
 
 function createInitialState() {
@@ -105,7 +112,11 @@ function createInitialState() {
 let state = createInitialState();
 
 app.get("/api/state", (_req, res) => {
-  res.json(state);
+  res.json({
+    html: state.html,
+    css: state.css,
+    settings: loadSettings(),
+  });
 });
 
 app.post("/api/code", (req, res) => {
@@ -117,21 +128,77 @@ app.post("/api/code", (req, res) => {
 
 app.post("/api/reset", (_req, res) => {
   state = createInitialState();
-  res.json(state);
+  res.json({ html: state.html, css: state.css });
 });
 
-app.post("/api/chat", async (req, res) => {
-  try {
-    const { message, aspectRatio = "16:9", duration = 5, fps = 30 } = req.body || {};
-    if (!message || !message.trim()) {
-      return res.status(400).json({ error: "Message is required." });
-    }
+app.get("/api/settings", (_req, res) => {
+  res.json({
+    settings: loadSettings(),
+    videos: listSavedVideos(),
+  });
+});
 
-    const { width, height } = getDimensions(aspectRatio);
-    const result = await handleChat({
+app.post("/api/settings", (req, res) => {
+  try {
+    const updated = saveSettings(req.body || {});
+    res.json({
+      settings: updated,
+      videos: listSavedVideos(),
+    });
+  } catch (err) {
+    res.status(400).json({
+      error: err instanceof Error ? err.message : "Failed to save settings.",
+    });
+  }
+});
+
+app.get("/api/storage/:filename", (req, res) => {
+  const found = resolveSavedVideo(req.params.filename);
+  if (!found) {
+    return res.status(404).json({ error: "Video not found." });
+  }
+  res.download(found.fullPath, found.safeName);
+});
+
+app.delete("/api/storage/:filename", (req, res) => {
+  const found = resolveSavedVideo(req.params.filename);
+  if (!found) {
+    return res.status(404).json({ error: "Video not found." });
+  }
+  fs.unlinkSync(found.fullPath);
+  res.json({ ok: true, videos: listSavedVideos() });
+});
+
+app.post("/api/chat/stream", async (req, res) => {
+  const { message, aspectRatio = "16:9", duration = 5, fps = 120 } = req.body || {};
+  if (!message || !message.trim()) {
+    return res.status(400).json({ error: "Message is required." });
+  }
+
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+  res.flushHeaders();
+
+  const sendEvent = (payload) => {
+    res.write(`data: ${JSON.stringify(payload)}\n\n`);
+  };
+
+  try {
+    const settings = loadSettings();
+    const { width, height } = getDimensions(aspectRatio, settings.resolution);
+
+    const result = await streamChat({
       message: message.trim(),
       state,
-      config: { aspectRatio, width, height, duration: Number(duration) || 5, fps: Number(fps) || 30 },
+      config: {
+        aspectRatio,
+        width,
+        height,
+        duration: Number(duration) || 5,
+        fps: Number(fps) || 120,
+      },
+      onEvent: sendEvent,
     });
 
     state.html = result.html;
@@ -141,46 +208,49 @@ app.post("/api/chat", async (req, res) => {
       { role: "assistant", content: result.reply }
     );
 
-    res.json({
+    sendEvent({
+      type: "done",
+      intent: result.intent,
+      tier: result.tier,
       reply: result.reply,
-      analysis: result.analysis,
       html: state.html,
       css: state.css,
-      tier: result.tier,
-      intent: result.intent,
+      codeUpdated: result.codeUpdated,
     });
   } catch (err) {
-    console.error("Chat error:", err);
-    res.status(500).json({
-      error: err instanceof Error ? err.message : "Failed to process chat request.",
+    console.error("Stream error:", err);
+    sendEvent({
+      type: "error",
+      error: err instanceof Error ? err.message : "Generation failed.",
     });
+  } finally {
+    res.end();
   }
 });
 
 app.post("/api/export", async (req, res) => {
-  let filePath = null;
   try {
-    const { html, css, aspectRatio = "16:9", duration = 5, fps = 30 } = req.body || {};
-    filePath = await exportVideo({
+    const settings = loadSettings();
+    const {
+      html,
+      css,
+      aspectRatio = "16:9",
+      duration = 5,
+      fps = settings.defaultFps,
+    } = req.body || {};
+
+    const { outputPath, fileName } = await exportVideo({
       html: typeof html === "string" ? html : state.html,
       css: typeof css === "string" ? css : state.css,
       aspectRatio,
       duration,
       fps,
+      resolution: settings.resolution,
     });
 
-    res.download(filePath, `motionweb-${Date.now()}.mp4`, (err) => {
-      if (filePath && fs.existsSync(filePath)) {
-        fs.unlinkSync(filePath);
-      }
-      if (err && !res.headersSent) {
-        res.status(500).json({ error: "Failed to send video file." });
-      }
-    });
+    res.setHeader("X-Saved-File", fileName);
+    res.download(outputPath, fileName);
   } catch (err) {
-    if (filePath && fs.existsSync(filePath)) {
-      fs.unlinkSync(filePath);
-    }
     console.error("Export error:", err);
     res.status(500).json({
       error: err instanceof Error ? err.message : "Video export failed.",
@@ -189,5 +259,5 @@ app.post("/api/export", async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`MotionWeb running at http://localhost:${PORT}`);
+  console.log(`Motion Web running at http://localhost:${PORT}`);
 });
