@@ -4,31 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Motion Web</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,400&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
+  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
+  <link href="[https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,400&family=Google+Sans:wght@400;500;700&display=swap](https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,400&family=Google+Sans:wght@400;500;700&display=swap)" rel="stylesheet" />
   <style>
     :root {
       --bg: #000000;
       --glass: rgba(255, 255, 255, 0.045);
       --glass-strong: rgba(255, 255, 255, 0.085);
-      --glass-hover: rgba(255, 255, 255, 0.13);
+      --glass-hover: rgba(255, 255, 255, 0.14);
       --border: rgba(255, 255, 255, 0.12);
-      --border-strong: rgba(255, 255, 255, 0.24);
+      --border-strong: rgba(255, 255, 255, 0.25);
       --text: #ffffff;
-      --muted: rgba(255, 255, 255, 0.56);
-      --dim: rgba(255, 255, 255, 0.36);
-      --radius-xl: 24px;
+      --muted: rgba(255, 255, 255, 0.58);
+      --dim: rgba(255, 255, 255, 0.38);
+      --radius-xl: 26px;
       --radius-lg: 18px;
       --radius-md: 14px;
       --radius-pill: 999px;
       --font: "Google Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -42,23 +39,22 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Subtle monochrome ambient light so glassmorphism refracts cleanly */
     body::before,
     body::after {
       content: "";
       position: fixed;
       border-radius: 50%;
       pointer-events: none;
-      filter: blur(110px);
+      filter: blur(115px);
       z-index: 0;
     }
 
     body::before {
-      width: 520px;
-      height: 520px;
-      top: -180px;
-      left: -120px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.11), transparent 70%);
+      width: 540px;
+      height: 540px;
+      top: -190px;
+      left: -130px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.12), transparent 70%);
     }
 
     body::after {
@@ -66,14 +62,14 @@
       height: 620px;
       bottom: -240px;
       right: -140px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent 72%);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.085), transparent 72%);
     }
 
     .app {
       position: relative;
       z-index: 1;
       display: grid;
-      grid-template-columns: 410px minmax(0, 1fr);
+      grid-template-columns: 420px minmax(0, 1fr);
       gap: 14px;
       padding: 14px;
       height: 100vh;
@@ -82,13 +78,13 @@
 
     .glass-panel {
       background: var(--glass);
-      backdrop-filter: blur(26px) saturate(135%);
-      -webkit-backdrop-filter: blur(26px) saturate(135%);
+      backdrop-filter: blur(28px) saturate(135%);
+      -webkit-backdrop-filter: blur(28px) saturate(135%);
       border: 1px solid var(--border);
       border-radius: var(--radius-xl);
       box-shadow:
-        0 20px 60px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        0 24px 70px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
     }
 
     .sidebar {
@@ -99,44 +95,58 @@
     }
 
     .header {
-      padding: 16px 18px;
+      padding: 15px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 600;
-      font-size: 16px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 12px rgba(255, 255, 255, 0.16));
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 15px;
       letter-spacing: -0.02em;
     }
 
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 10px;
-      background: #ffffff;
-      color: #000000;
-      display: grid;
-      place-items: center;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: -0.04em;
+    .brand-model {
+      font-size: 10.5px;
+      color: var(--dim);
+      max-width: 135px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
     }
 
     .controls {
-      padding: 12px 16px;
+      padding: 11px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
@@ -167,9 +177,7 @@
       transition: all 0.18s ease;
     }
 
-    .ratio-btn:hover {
-      color: var(--text);
-    }
+    .ratio-btn:hover { color: var(--text); }
 
     .ratio-btn.active {
       background: #ffffff;
@@ -180,7 +188,7 @@
     .param-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .param {
@@ -204,7 +212,7 @@
       font-size: 12px;
       font-weight: 600;
       outline: none;
-      width: 44px;
+      width: 42px;
       text-align: center;
     }
 
@@ -266,9 +274,6 @@
       letter-spacing: 0.12em;
       color: var(--dim);
       margin-bottom: 5px;
-      display: flex;
-      align-items: center;
-      gap: 7px;
     }
 
     .live-indicator {
@@ -280,7 +285,7 @@
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border);
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.88);
+      color: rgba(255, 255, 255, 0.9);
     }
 
     .pulse-dot {
@@ -306,7 +311,7 @@
       align-items: flex-end;
       gap: 8px;
       padding: 8px 8px 8px 14px;
-      border-radius: 20px;
+      border-radius: 22px;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border);
       backdrop-filter: blur(20px);
@@ -316,7 +321,7 @@
 
     .composer:focus-within {
       border-color: var(--border-strong);
-      background: rgba(255, 255, 255, 0.085);
+      background: rgba(255, 255, 255, 0.09);
     }
 
     .composer textarea {
@@ -334,21 +339,22 @@
       outline: none;
     }
 
-    .composer textarea::placeholder {
-      color: var(--dim);
-    }
+    .composer textarea::placeholder { color: var(--dim); }
 
     .btn {
       background: var(--glass-strong);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: var(--radius-pill);
       font-family: var(--font);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       transition: all 0.18s ease;
       backdrop-filter: blur(14px);
     }
@@ -369,13 +375,26 @@
       background: rgba(255, 255, 255, 0.88);
     }
 
-    .btn.icon-btn {
-      padding: 7px 11px;
+    .btn.compact {
+      padding: 6px 10px;
+      font-size: 11.5px;
     }
 
     .btn:disabled {
       opacity: 0.4;
       cursor: not-allowed;
+    }
+
+    .api-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .api-dot.connected {
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
     }
 
     .workspace {
@@ -430,15 +449,6 @@
       gap: 8px;
     }
 
-    .status-pill {
-      font-size: 11.5px;
-      color: var(--muted);
-      padding: 5px 11px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-    }
-
     .stage-container {
       flex: 1;
       min-width: 0;
@@ -457,12 +467,12 @@
     .frame-wrapper {
       position: relative;
       flex-shrink: 0;
-      border-radius: 16px;
+      border-radius: 18px;
       overflow: hidden;
       border: 1px solid var(--border-strong);
       background: #000000;
       box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85);
-      transition: width 0.2s ease, height 0.2s ease;
+      transition: width 0.22s ease, height 0.22s ease;
     }
 
     .frame-wrapper iframe {
@@ -483,9 +493,7 @@
       gap: 12px;
     }
 
-    .code-pane.active {
-      display: flex;
-    }
+    .code-pane.active { display: flex; }
 
     .code-pane textarea {
       flex: 1;
@@ -501,34 +509,58 @@
       outline: none;
     }
 
-    .code-pane textarea:focus {
-      border-color: var(--border-strong);
-    }
+    .code-pane textarea:focus { border-color: var(--border-strong); }
 
+    /* macOS minimize / restore spring transition for modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(0, 0, 0, 0.72);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      display: none;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.34s ease, visibility 0.34s ease;
     }
 
     .modal-backdrop.open {
-      display: flex;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
     }
 
     .modal {
       width: 100%;
-      max-width: 540px;
-      max-height: 85vh;
+      max-width: 560px;
+      max-height: 86vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      background: rgba(18, 18, 20, 0.78);
+      transform-origin: center center;
+      transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(0.14, 0.08);
+      opacity: 0;
+      filter: blur(10px);
+      transition:
+        transform 0.44s cubic-bezier(0.55, 0.06, 0.68, 0.19),
+        opacity 0.28s ease,
+        filter 0.3s ease;
+    }
+
+    .modal-backdrop.open .modal {
+      transform: translate3d(0, 0, 0) scale(1, 1);
+      opacity: 1;
+      filter: blur(0px);
+      transition:
+        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.28s ease,
+        filter 0.32s ease;
     }
 
     .modal-header {
@@ -551,7 +583,7 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .field {
@@ -568,7 +600,7 @@
 
     .field input,
     .field select {
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: var(--radius-md);
@@ -584,7 +616,7 @@
     }
 
     .field select option {
-      background: #0c0c0c;
+      background: #0d0d0f;
       color: #ffffff;
     }
 
@@ -594,9 +626,18 @@
       gap: 12px;
     }
 
+    .inline-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .inline-row input { flex: 1; }
+
     .hint {
       font-size: 11.5px;
       color: var(--dim);
+      line-height: 1.4;
     }
 
     .storage-list {
@@ -614,7 +655,7 @@
       gap: 10px;
       padding: 10px 12px;
       border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.045);
       border: 1px solid var(--border);
       font-size: 12.5px;
     }
@@ -643,6 +684,44 @@
       gap: 6px;
       flex-shrink: 0;
     }
+
+    .model-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 185px;
+      overflow-y: auto;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+    }
+
+    .model-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 12.5px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .model-option:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .model-option.selected {
+      background: #ffffff;
+      color: #000000;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -650,12 +729,33 @@
     <aside class="sidebar glass-panel">
       <div class="header">
         <div class="brand">
-          <div class="brand-mark">MW</div>
-          <span>Motion Web</span>
+          <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" aria-label="Motion Web Logo">
+            <defs>
+              <linearGradient id="mwPlate" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="55%" stop-color="#d4d4d8" />
+                <stop offset="100%" stop-color="#71717a" />
+              </linearGradient>
+              <linearGradient id="mwInner" x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#18181b" />
+                <stop offset="100%" stop-color="#050507" />
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#mwPlate)" />
+            <rect x="4.5" y="4.5" width="55" height="55" rx="15.5" fill="url(#mwInner)" />
+            <path d="M16 42.5V21.5L28 33.5L36 25.5L48 37.5" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M40 21.5H48V29.5" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.72" />
+            <circle cx="16" cy="42.5" r="2.6" fill="#ffffff" />
+          </svg>
+          <div class="brand-text">
+            <span class="brand-name">Motion Web</span>
+            <span class="brand-model" id="activeModelLabel">Local • Ollama</span>
+          </div>
         </div>
         <div class="header-actions">
-          <button class="btn icon-btn" id="settingsBtn">Settings</button>
-          <button class="btn icon-btn" id="resetBtn">Reset</button>
+          <button class="btn compact" id="apiKeyBtn"><span class="api-dot" id="apiDot"></span>API Key</button>
+          <button class="btn compact" id="settingsBtn">Settings</button>
+          <button class="btn compact" id="resetBtn">Reset</button>
         </div>
       </div>
 
@@ -668,7 +768,7 @@
         <div class="param-group">
           <label class="param">
             Sec
-            <input type="number" id="durationInput" value="5" min="1" max="30" />
+            <input type="number" id="durationInput" value="12" min="1" max="30" />
           </label>
           <label class="param">
             FPS
@@ -684,7 +784,7 @@
       <div class="messages" id="messages">
         <div class="msg assistant">
           <div class="msg-label">Motion Web</div>
-          <div>Ready. Describe an animation or chat normally — generated HTML and CSS stream straight into the editor and Live Preview.</div>
+          <div>Ready. Describe any motion graphic video or connect your API key at the top to unlock frontier models like Claude, OpenRouter, or OpenAI.</div>
         </div>
       </div>
 
@@ -704,7 +804,6 @@
           <button class="tab-btn" data-tab="css">CSS</button>
         </div>
         <div class="actions">
-          <span class="status-pill" id="statusText">1280×720 • 5s • 120fps</span>
           <button class="btn" id="replayBtn">Replay</button>
           <button class="btn primary" id="exportBtn">Download MP4</button>
         </div>
@@ -729,7 +828,7 @@
   </div>
 
   <div class="modal-backdrop" id="settingsModal">
-    <div class="modal glass-panel">
+    <div class="modal glass-panel" id="settingsModalCard">
       <div class="modal-header">
         <h2>Video &amp; Storage Settings</h2>
         <button class="btn" id="closeSettingsBtn">Close</button>
@@ -738,7 +837,7 @@
         <div class="field">
           <label for="storageDirInput">Video Storage Folder</label>
           <input type="text" id="storageDirInput" placeholder="~/Downloads/MotionWeb" />
-          <div class="hint">Every exported MP4 is permanently saved here and downloaded to your browser.</div>
+          <div class="hint">Every downloaded MP4 is permanently saved to this folder and listed below.</div>
         </div>
 
         <div class="field-row">
@@ -767,8 +866,64 @@
         <div class="field">
           <label>Saved Videos in Storage</label>
           <div class="storage-list" id="storageList">
-            <div class="hint">No videos exported yet.</div>
+            <div class="hint">No videos saved yet.</div>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="apiKeyModal">
+    <div class="modal glass-panel" id="apiKeyModalCard">
+      <div class="modal-header">
+        <h2>API Key &amp; Model Selector</h2>
+        <button class="btn" id="closeApiKeyBtn">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-row">
+          <div class="field">
+            <label for="providerSelect">AI Provider</label>
+            <select id="providerSelect">
+              <option value="auto">Auto-Detect from Key</option>
+              <option value="anthropic">Anthropic (Claude)</option>
+              <option value="openrouter">OpenRouter</option>
+              <option value="openai">OpenAI</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="groq">Groq</option>
+              <option value="nvidia">NVIDIA NIM</option>
+              <option value="custom">Custom OpenAI-Compatible</option>
+              <option value="ollama">Local Ollama (No Key)</option>
+            </select>
+          </div>
+          <div class="field" id="customBaseWrap" style="display: none;">
+            <label for="customBaseInput">Custom Base URL</label>
+            <input type="text" id="customBaseInput" placeholder="[https://api.example.com/v1](https://api.example.com/v1)" />
+          </div>
+        </div>
+
+        <div class="field" id="apiKeyFieldWrap">
+          <label for="apiKeyInput">API Key <span class="hint" id="savedKeyBadge"></span></label>
+          <div class="inline-row">
+            <input type="password" id="apiKeyInput" placeholder="Paste API key (leave empty to stay on Local Ollama)" autocomplete="off" />
+            <button class="btn" id="fetchModelsBtn">Fetch Models</button>
+          </div>
+          <div class="hint">Key is saved locally on your machine. Supports Claude, OpenRouter, OpenAI, Gemini, Groq, NVIDIA, or any OpenAI-compatible API.</div>
+        </div>
+
+        <div class="field">
+          <label for="modelSearchInput">Available Models (Select one to use)</label>
+          <input type="text" id="modelSearchInput" placeholder="Filter models (e.g. opus, sonnet, gpt, qwen)..." />
+          <div class="model-list" id="modelList">
+            <div class="hint" style="padding: 8px;">Click "Fetch Models" to load available models.</div>
+          </div>
+        </div>
+
+        <div class="inline-row" style="justify-content: space-between; flex-wrap: wrap;">
+          <div class="inline-row">
+            <button class="btn primary" id="saveApiConfigBtn">Save &amp; Use Model</button>
+            <button class="btn" id="useLocalBtn">Use Local Ollama</button>
+          </div>
+          <span class="hint" id="apiStatusMsg"></span>
         </div>
       </div>
     </div>
@@ -782,6 +937,17 @@
       css: "",
       busy: false,
       activeTab: "preview",
+      ai: {
+        mode: "local",
+        provider: "ollama",
+        model: "qwen2.5-coder:3b",
+        hasApiKey: false,
+        maskedKey: "",
+      },
+      fetchedModels: [],
+      selectedModel: "",
+      resolvedProvider: "ollama",
+      resolvedBaseUrl: "",
     };
 
     const messagesEl = document.getElementById("messages");
@@ -790,6 +956,7 @@
     const resetBtn = document.getElementById("resetBtn");
     const settingsBtn = document.getElementById("settingsBtn");
     const settingsModal = document.getElementById("settingsModal");
+    const settingsModalCard = document.getElementById("settingsModalCard");
     const closeSettingsBtn = document.getElementById("closeSettingsBtn");
     const saveSettingsBtn = document.getElementById("saveSettingsBtn");
     const storageDirInput = document.getElementById("storageDirInput");
@@ -797,6 +964,26 @@
     const defaultFpsSelect = document.getElementById("defaultFpsSelect");
     const settingsSavedMsg = document.getElementById("settingsSavedMsg");
     const storageList = document.getElementById("storageList");
+
+    const apiKeyBtn = document.getElementById("apiKeyBtn");
+    const apiDot = document.getElementById("apiDot");
+    const activeModelLabel = document.getElementById("activeModelLabel");
+    const apiKeyModal = document.getElementById("apiKeyModal");
+    const apiKeyModalCard = document.getElementById("apiKeyModalCard");
+    const closeApiKeyBtn = document.getElementById("closeApiKeyBtn");
+    const providerSelect = document.getElementById("providerSelect");
+    const customBaseWrap = document.getElementById("customBaseWrap");
+    const customBaseInput = document.getElementById("customBaseInput");
+    const apiKeyFieldWrap = document.getElementById("apiKeyFieldWrap");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const savedKeyBadge = document.getElementById("savedKeyBadge");
+    const fetchModelsBtn = document.getElementById("fetchModelsBtn");
+    const modelSearchInput = document.getElementById("modelSearchInput");
+    const modelList = document.getElementById("modelList");
+    const saveApiConfigBtn = document.getElementById("saveApiConfigBtn");
+    const useLocalBtn = document.getElementById("useLocalBtn");
+    const apiStatusMsg = document.getElementById("apiStatusMsg");
+
     const replayBtn = document.getElementById("replayBtn");
     const exportBtn = document.getElementById("exportBtn");
     const durationInput = document.getElementById("durationInput");
@@ -806,7 +993,29 @@
     const previewFrame = document.getElementById("previewFrame");
     const htmlEditor = document.getElementById("htmlEditor");
     const cssEditor = document.getElementById("cssEditor");
-    const statusText = document.getElementById("statusText");
+
+    function computeModalOrigin(triggerEl, cardEl) {
+      if (!triggerEl) return;
+      const rect = triggerEl.getBoundingClientRect();
+      const btnCenterX = rect.left + rect.width / 2;
+      const btnCenterY = rect.top + rect.height / 2;
+      const tx = btnCenterX - window.innerWidth / 2;
+      const ty = btnCenterY - window.innerHeight / 2;
+      cardEl.style.setProperty("--tx", `${Math.round(tx)}px`);
+      cardEl.style.setProperty("--ty", `${Math.round(ty)}px`);
+    }
+
+    function openAnimatedModal(modalEl, cardEl, triggerEl) {
+      computeModalOrigin(triggerEl, cardEl);
+      requestAnimationFrame(() => {
+        modalEl.classList.add("open");
+      });
+    }
+
+    function closeAnimatedModal(modalEl, cardEl, triggerEl) {
+      computeModalOrigin(triggerEl, cardEl);
+      modalEl.classList.remove("open");
+    }
 
     function getLogicalDims(ratio, resolution) {
       const hd = resolution === "1080p";
@@ -820,7 +1029,9 @@
 <html>
 <head>
 <meta charset="UTF-8" />
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
+<link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
+<link href="[https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,400&family=Google+Sans:wght@400;500;700&display=swap](https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,400&family=Google+Sans:wght@400;500;700&display=swap)" rel="stylesheet" />
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden; }
@@ -832,11 +1043,9 @@ ${css}
     }
 
     function updateStageScale() {
-      const { width, height } = getLogicalDims(appState.aspectRatio, appState.resolution);
-      statusText.textContent = `${width}×${height} • ${durationInput.value}s • ${fpsSelect.value}fps`;
-
       if (appState.activeTab !== "preview") return;
 
+      const { width, height } = getLogicalDims(appState.aspectRatio, appState.resolution);
       const styles = getComputedStyle(previewPane);
       const padX = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
       const padY = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
@@ -880,6 +1089,16 @@ ${css}
       if (tab === "preview") {
         requestAnimationFrame(updateStageScale);
       }
+    }
+
+    function updateAiHeaderBadge(ai) {
+      appState.ai = ai;
+      const isApi = ai.mode === "api" && ai.hasApiKey;
+      apiDot.classList.toggle("connected", isApi);
+      const shortModel = (ai.model || "qwen2.5-coder:3b").split("/").pop();
+      activeModelLabel.textContent = isApi
+        ? `${ai.provider.toUpperCase()} • ${shortModel}`
+        : `Local • ${shortModel}`;
     }
 
     function appendUserMessage(text) {
@@ -951,7 +1170,7 @@ ${css}
           body: JSON.stringify({
             message: text,
             aspectRatio: appState.aspectRatio,
-            duration: Number(durationInput.value) || 5,
+            duration: Number(durationInput.value) || 12,
             fps: Number(fpsSelect.value) || 120,
           }),
         });
@@ -1045,14 +1264,14 @@ ${css}
         actions.className = "storage-actions";
 
         const dlBtn = document.createElement("button");
-        dlBtn.className = "btn";
+        dlBtn.className = "btn compact";
         dlBtn.textContent = "Download";
         dlBtn.onclick = () => {
           window.location.href = `/api/storage/${encodeURIComponent(vid.name)}`;
         };
 
         const delBtn = document.createElement("button");
-        delBtn.className = "btn";
+        delBtn.className = "btn compact";
         delBtn.textContent = "Delete";
         delBtn.onclick = async () => {
           const res = await fetch(`/api/storage/${encodeURIComponent(vid.name)}`, {
@@ -1070,15 +1289,15 @@ ${css}
       }
     }
 
-    async function openSettings() {
+    async function openSettingsModal() {
       settingsSavedMsg.textContent = "";
+      openAnimatedModal(settingsModal, settingsModalCard, settingsBtn);
       const res = await fetch("/api/settings");
       const data = await res.json();
       storageDirInput.value = data.settings.storageDir;
       resolutionSelect.value = data.settings.resolution;
       defaultFpsSelect.value = String(data.settings.defaultFps);
       renderStorageList(data.videos);
-      settingsModal.classList.add("open");
     }
 
     async function saveSettings() {
@@ -1110,6 +1329,164 @@ ${css}
       }
     }
 
+    function renderModelOptions() {
+      const query = modelSearchInput.value.trim().toLowerCase();
+      const filtered = appState.fetchedModels.filter(
+        (m) =>
+          m.id.toLowerCase().includes(query) ||
+          (m.name && m.name.toLowerCase().includes(query))
+      );
+
+      modelList.innerHTML = "";
+      if (filtered.length === 0) {
+        modelList.innerHTML = `<div class="hint" style="padding: 8px;">No matching models found.</div>`;
+        return;
+      }
+
+      for (const item of filtered.slice(0, 120)) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `model-option${appState.selectedModel === item.id ? " selected" : ""}`;
+        btn.textContent = item.id;
+        btn.onclick = () => {
+          appState.selectedModel = item.id;
+          renderModelOptions();
+        };
+        modelList.appendChild(btn);
+      }
+    }
+
+    function syncProviderFields() {
+      const val = providerSelect.value;
+      customBaseWrap.style.display = val === "custom" ? "flex" : "none";
+      apiKeyFieldWrap.style.opacity = val === "ollama" ? "0.55" : "1";
+    }
+
+    async function fetchModelsForModal(useSavedKey = false) {
+      fetchModelsBtn.disabled = true;
+      apiStatusMsg.textContent = "Fetching models...";
+      modelList.innerHTML = `<div class="hint" style="padding: 8px;">Loading available models...</div>`;
+
+      try {
+        const res = await fetch("/api/ai/models", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            provider: providerSelect.value,
+            apiKey: apiKeyInput.value.trim(),
+            baseUrl: customBaseInput.value.trim(),
+            useSavedKey,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          apiStatusMsg.textContent = data.error || "Could not fetch models.";
+          modelList.innerHTML = `<div class="hint" style="padding: 8px;">${data.error || "Fetch failed."}</div>`;
+          return;
+        }
+
+        appState.resolvedProvider = data.provider;
+        appState.resolvedBaseUrl = data.baseUrl || "";
+        appState.fetchedModels = data.models || [];
+
+        if (providerSelect.value === "auto" && data.provider) {
+          providerSelect.value = data.provider;
+          syncProviderFields();
+        }
+
+        const exists = appState.fetchedModels.some((m) => m.id === appState.selectedModel);
+        if (!exists && appState.fetchedModels.length > 0) {
+          appState.selectedModel = appState.fetchedModels[0].id;
+        }
+
+        renderModelOptions();
+        apiStatusMsg.textContent = `Loaded ${appState.fetchedModels.length} models from ${data.provider}.`;
+      } catch (err) {
+        apiStatusMsg.textContent = `Error: ${err.message}`;
+      } finally {
+        fetchModelsBtn.disabled = false;
+      }
+    }
+
+    async function openApiKeyModal() {
+      apiStatusMsg.textContent = "";
+      apiKeyInput.value = "";
+      modelSearchInput.value = "";
+
+      providerSelect.value = appState.ai.mode === "api" ? appState.ai.provider : "auto";
+      customBaseInput.value = appState.ai.provider === "custom" ? appState.ai.baseUrl || "" : "";
+      savedKeyBadge.textContent = appState.ai.hasApiKey
+        ? `(Saved: ${appState.ai.maskedKey})`
+        : "(Using Local Ollama)";
+      appState.selectedModel = appState.ai.model || "";
+      syncProviderFields();
+
+      openAnimatedModal(apiKeyModal, apiKeyModalCard, apiKeyBtn);
+      await fetchModelsForModal(appState.ai.hasApiKey);
+    }
+
+    async function saveApiConfig() {
+      saveApiConfigBtn.disabled = true;
+      apiStatusMsg.textContent = "Saving...";
+
+      try {
+        const enteredKey = apiKeyInput.value.trim();
+        const wantsLocal =
+          providerSelect.value === "ollama" || (!enteredKey && !appState.ai.hasApiKey);
+
+        const res = await fetch("/api/ai/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: wantsLocal ? "local" : "api",
+            provider: wantsLocal ? "ollama" : appState.resolvedProvider || providerSelect.value,
+            apiKey: enteredKey || undefined,
+            baseUrl:
+              providerSelect.value === "custom"
+                ? customBaseInput.value.trim()
+                : appState.resolvedBaseUrl || undefined,
+            model: appState.selectedModel || appState.ai.model,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          apiStatusMsg.textContent = data.error || "Failed to save.";
+          return;
+        }
+        updateAiHeaderBadge(data.settings.ai);
+        savedKeyBadge.textContent = data.settings.ai.hasApiKey
+          ? `(Saved: ${data.settings.ai.maskedKey})`
+          : "(Using Local Ollama)";
+        apiKeyInput.value = "";
+        apiStatusMsg.textContent = `Active: ${data.settings.ai.model}`;
+      } finally {
+        saveApiConfigBtn.disabled = false;
+      }
+    }
+
+    async function switchToLocalOllama() {
+      useLocalBtn.disabled = true;
+      try {
+        const res = await fetch("/api/ai/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ clearKey: true }),
+        });
+        const data = await res.json();
+        if (res.ok) {
+          updateAiHeaderBadge(data.settings.ai);
+          providerSelect.value = "ollama";
+          apiKeyInput.value = "";
+          savedKeyBadge.textContent = "(Using Local Ollama)";
+          syncProviderFields();
+          await fetchModelsForModal(false);
+          apiStatusMsg.textContent = "Switched back to Local Ollama.";
+        }
+      } finally {
+        useLocalBtn.disabled = false;
+      }
+    }
+
     async function exportMp4() {
       exportBtn.disabled = true;
       exportBtn.textContent = "Exporting...";
@@ -1122,7 +1499,7 @@ ${css}
             html: appState.html,
             css: appState.css,
             aspectRatio: appState.aspectRatio,
-            duration: Number(durationInput.value) || 5,
+            duration: Number(durationInput.value) || 12,
             fps: Number(fpsSelect.value) || 120,
           }),
         });
@@ -1159,6 +1536,9 @@ ${css}
       if (data.settings) {
         appState.resolution = data.settings.resolution || "720p";
         fpsSelect.value = String(data.settings.defaultFps || 120);
+        if (data.settings.ai) {
+          updateAiHeaderBadge(data.settings.ai);
+        }
       }
       renderPreview();
     }
@@ -1191,25 +1571,36 @@ ${css}
     sendBtn.addEventListener("click", sendChat);
     replayBtn.addEventListener("click", renderPreview);
     exportBtn.addEventListener("click", exportMp4);
-    settingsBtn.addEventListener("click", openSettings);
-    closeSettingsBtn.addEventListener("click", () => settingsModal.classList.remove("open"));
-    settingsModal.addEventListener("click", (e) => {
-      if (e.target === settingsModal) settingsModal.classList.remove("open");
-    });
+
+    // Modals close strictly via their Close buttons (no backdrop dismiss)
+    settingsBtn.addEventListener("click", openSettingsModal);
+    closeSettingsBtn.addEventListener("click", () =>
+      closeAnimatedModal(settingsModal, settingsModalCard, settingsBtn)
+    );
     saveSettingsBtn.addEventListener("click", saveSettings);
+
+    apiKeyBtn.addEventListener("click", openApiKeyModal);
+    closeApiKeyBtn.addEventListener("click", () =>
+      closeAnimatedModal(apiKeyModal, apiKeyModalCard, apiKeyBtn)
+    );
+    providerSelect.addEventListener("change", syncProviderFields);
+    fetchModelsBtn.addEventListener("click", () => fetchModelsForModal(false));
+    modelSearchInput.addEventListener("input", renderModelOptions);
+    saveApiConfigBtn.addEventListener("click", saveApiConfig);
+    useLocalBtn.addEventListener("click", switchToLocalOllama);
+
     document.getElementById("applyHtmlBtn").addEventListener("click", syncManualCode);
     document.getElementById("applyCssBtn").addEventListener("click", syncManualCode);
-    durationInput.addEventListener("change", updateStageScale);
-    fpsSelect.addEventListener("change", updateStageScale);
 
     resetBtn.addEventListener("click", async () => {
       const res = await fetch("/api/reset", { method: "POST" });
       const data = await res.json();
       appState.html = data.html;
       appState.css = data.css;
+      durationInput.value = "12";
       messagesEl.innerHTML = "";
       const bubble = createAssistantStreamBubble();
-      bubble.finish("Session reset. Ready for a new prompt.");
+      bubble.finish("Session reset to the 12s Motion Web intro.");
       setActiveTab("preview");
       renderPreview();
     });
