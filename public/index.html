@@ -3,66 +3,136 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MotionWeb AI Studio</title>
+  <title>Motion Web</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #09090b;
-      --panel: #111114;
-      --surface: #18181b;
-      --border: #27272a;
-      --text: #f4f4f5;
-      --muted: #a1a1aa;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
+      --bg: #000000;
+      --glass: rgba(255, 255, 255, 0.045);
+      --glass-strong: rgba(255, 255, 255, 0.085);
+      --glass-hover: rgba(255, 255, 255, 0.13);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.56);
+      --dim: rgba(255, 255, 255, 0.36);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --font: "Google Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
       height: 100%;
+      width: 100%;
       background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: var(--font);
       overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle monochrome ambient light so glassmorphism refracts cleanly */
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(110px);
+      z-index: 0;
+    }
+
+    body::before {
+      width: 520px;
+      height: 520px;
+      top: -180px;
+      left: -120px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.11), transparent 70%);
+    }
+
+    body::after {
+      width: 620px;
+      height: 620px;
+      bottom: -240px;
+      right: -140px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent 72%);
     }
 
     .app {
+      position: relative;
+      z-index: 1;
       display: grid;
-      grid-template-columns: 420px 1fr;
+      grid-template-columns: 410px minmax(0, 1fr);
+      gap: 14px;
+      padding: 14px;
       height: 100vh;
+      width: 100vw;
+    }
+
+    .glass-panel {
+      background: var(--glass);
+      backdrop-filter: blur(26px) saturate(135%);
+      -webkit-backdrop-filter: blur(26px) saturate(135%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
 
     .sidebar {
       display: flex;
       flex-direction: column;
-      background: var(--panel);
-      border-right: 1px solid var(--border);
       min-height: 0;
+      overflow: hidden;
     }
 
     .header {
-      padding: 14px 16px;
+      padding: 16px 18px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
     }
 
     .brand {
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: -0.01em;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.02em;
     }
 
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--accent);
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #000000;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .controls {
@@ -70,49 +140,82 @@
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
-      font-size: 12px;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .ratio-group {
-      display: flex;
-      background: var(--surface);
+    .pill-group {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
+      gap: 2px;
     }
 
     .ratio-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 6px 10px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font);
       font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .ratio-btn:hover {
+      color: var(--text);
     }
 
     .ratio-btn.active {
-      background: var(--accent);
-      color: #fff;
+      background: #ffffff;
+      color: #000000;
       font-weight: 600;
     }
 
-    .param {
+    .param-group {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+    }
+
+    .param {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
       color: var(--muted);
     }
 
-    .param input, .param select {
-      background: var(--surface);
-      border: 1px solid var(--border);
+    .param input,
+    .param select {
+      background: transparent;
+      border: none;
       color: var(--text);
-      border-radius: 6px;
-      padding: 5px 8px;
+      font-family: var(--font);
       font-size: 12px;
-      width: 62px;
+      font-weight: 600;
+      outline: none;
+      width: 44px;
+      text-align: center;
+    }
+
+    .param select {
+      width: auto;
+      cursor: pointer;
+    }
+
+    .param select option {
+      background: #0d0d0d;
+      color: #ffffff;
     }
 
     .messages {
@@ -122,109 +225,156 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
     }
 
     .msg {
-      padding: 10px 13px;
-      border-radius: 10px;
+      padding: 12px 15px;
+      border-radius: var(--radius-lg);
       font-size: 13.5px;
-      line-height: 1.5;
+      line-height: 1.55;
       white-space: pre-wrap;
       word-break: break-word;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
 
     .msg.user {
-      background: var(--accent);
-      color: #fff;
       align-self: flex-end;
-      max-width: 88%;
+      max-width: 86%;
+      background: rgba(255, 255, 255, 0.94);
+      color: #000000;
+      font-weight: 500;
+      border-bottom-right-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
     .msg.assistant {
-      background: var(--surface);
-      border: 1px solid var(--border);
       align-self: flex-start;
-      max-width: 95%;
+      max-width: 92%;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 6px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
 
-    .meta-tag {
-      display: inline-block;
-      font-size: 10px;
+    .msg-label {
+      font-size: 10.5px;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #93c5fd;
+      letter-spacing: 0.12em;
+      color: var(--dim);
       margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
     }
 
-    details.analysis {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
       font-size: 12px;
-      color: var(--muted);
+      color: rgba(255, 255, 255, 0.88);
     }
 
-    details.analysis summary {
-      cursor: pointer;
-      color: #d4d4d8;
-      font-weight: 600;
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ffffff;
+      animation: indicatorPulse 1.1s ease-in-out infinite;
+    }
+
+    @keyframes indicatorPulse {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .composer-wrap {
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--border);
     }
 
     .composer {
-      padding: 12px 16px;
-      border-top: 1px solid var(--border);
       display: flex;
-      gap: 8px;
       align-items: flex-end;
+      gap: 8px;
+      padding: 8px 8px 8px 14px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .composer:focus-within {
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.085);
     }
 
     .composer textarea {
       flex: 1;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: transparent;
+      border: none;
       color: var(--text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-family: inherit;
+      font-family: var(--font);
       font-size: 13.5px;
+      line-height: 1.45;
       resize: none;
-      min-height: 44px;
-      max-height: 140px;
+      min-height: 24px;
+      max-height: 128px;
+      padding: 4px 0;
       outline: none;
     }
 
-    .composer textarea:focus {
-      border-color: var(--accent);
+    .composer textarea::placeholder {
+      color: var(--dim);
     }
 
     .btn {
-      background: var(--surface);
+      background: var(--glass-strong);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 8px 13px;
-      border-radius: 8px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font);
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
+      transition: all 0.18s ease;
+      backdrop-filter: blur(14px);
     }
 
     .btn:hover:not(:disabled) {
-      border-color: #52525b;
+      background: var(--glass-hover);
+      border-color: var(--border-strong);
     }
 
     .btn.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #000000;
+      font-weight: 600;
     }
 
     .btn.primary:hover:not(:disabled) {
-      background: var(--accent-hover);
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    .btn.icon-btn {
+      padding: 7px 11px;
     }
 
     .btn:disabled {
-      opacity: 0.5;
+      opacity: 0.4;
       cursor: not-allowed;
     }
 
@@ -233,66 +383,92 @@
       flex-direction: column;
       min-width: 0;
       min-height: 0;
+      overflow: hidden;
     }
 
     .toolbar {
-      padding: 12px 18px;
+      padding: 13px 18px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
     .tabs {
-      display: flex;
-      gap: 6px;
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      gap: 2px;
     }
 
     .tab-btn {
       background: transparent;
-      border: 1px solid transparent;
+      border: none;
       color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-size: 13px;
-      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 500;
       cursor: pointer;
+      transition: all 0.18s ease;
     }
 
     .tab-btn.active {
-      background: var(--surface);
-      border-color: var(--border);
-      color: var(--text);
+      background: #ffffff;
+      color: #000000;
+      font-weight: 600;
     }
 
     .actions {
       display: flex;
-      gap: 8px;
       align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
     }
 
     .stage-container {
       flex: 1;
+      min-width: 0;
+      min-height: 0;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at center, #18181b 0%, #09090b 100%);
+      padding: 28px;
       overflow: hidden;
-      padding: 16px;
+      background:
+        radial-gradient(circle at center, rgba(255, 255, 255, 0.035) 0%, transparent 65%),
+        rgba(0, 0, 0, 0.45);
     }
 
     .frame-wrapper {
       position: relative;
-      border-radius: 10px;
+      flex-shrink: 0;
+      border-radius: 16px;
       overflow: hidden;
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
-      border: 1px solid var(--border);
-      background: #000;
+      border: 1px solid var(--border-strong);
+      background: #000000;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85);
+      transition: width 0.2s ease, height 0.2s ease;
     }
 
     .frame-wrapper iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
       border: none;
       transform-origin: top left;
       display: block;
@@ -300,11 +476,11 @@
 
     .code-pane {
       flex: 1;
+      min-height: 0;
       display: none;
       flex-direction: column;
-      padding: 16px;
-      gap: 10px;
-      min-height: 0;
+      padding: 18px;
+      gap: 12px;
     }
 
     .code-pane.active {
@@ -313,65 +489,214 @@
 
     .code-pane textarea {
       flex: 1;
-      background: #0d0d10;
+      background: rgba(0, 0, 0, 0.55);
       border: 1px solid var(--border);
-      color: #e4e4e7;
-      border-radius: 10px;
-      padding: 14px;
+      color: rgba(255, 255, 255, 0.92);
+      border-radius: var(--radius-lg);
+      padding: 16px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 13px;
-      line-height: 1.5;
+      line-height: 1.55;
       resize: none;
       outline: none;
     }
 
-    .status-bar {
+    .code-pane textarea:focus {
+      border-color: var(--border-strong);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field label {
       font-size: 12px;
+      font-weight: 500;
       color: var(--muted);
+    }
+
+    .field input,
+    .field select {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-md);
+      padding: 10px 13px;
+      font-family: var(--font);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--border-strong);
+    }
+
+    .field select option {
+      background: #0c0c0c;
+      color: #ffffff;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--dim);
+    }
+
+    .storage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .storage-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .storage-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .storage-name {
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .storage-sub {
+      font-size: 11px;
+      color: var(--dim);
+    }
+
+    .storage-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <aside class="sidebar">
+    <aside class="sidebar glass-panel">
       <div class="header">
-        <div class="brand"><span class="dot"></span> MotionWeb AI</div>
-        <button class="btn" id="resetBtn">Reset</button>
+        <div class="brand">
+          <div class="brand-mark">MW</div>
+          <span>Motion Web</span>
+        </div>
+        <div class="header-actions">
+          <button class="btn icon-btn" id="settingsBtn">Settings</button>
+          <button class="btn icon-btn" id="resetBtn">Reset</button>
+        </div>
       </div>
 
       <div class="controls">
-        <div class="ratio-group" id="ratioGroup">
+        <div class="pill-group" id="ratioGroup">
           <button class="ratio-btn active" data-ratio="16:9">16:9</button>
           <button class="ratio-btn" data-ratio="9:16">9:16</button>
           <button class="ratio-btn" data-ratio="1:1">1:1</button>
         </div>
-        <label class="param">
-          Sec
-          <input type="number" id="durationInput" value="5" min="1" max="30" />
-        </label>
-        <label class="param">
-          FPS
-          <select id="fpsSelect">
-            <option value="30" selected>30</option>
-            <option value="60">60</option>
-          </select>
-        </label>
+        <div class="param-group">
+          <label class="param">
+            Sec
+            <input type="number" id="durationInput" value="5" min="1" max="30" />
+          </label>
+          <label class="param">
+            FPS
+            <select id="fpsSelect">
+              <option value="30">30</option>
+              <option value="60">60</option>
+              <option value="120" selected>120</option>
+            </select>
+          </label>
+        </div>
       </div>
 
       <div class="messages" id="messages">
         <div class="msg assistant">
-          <span class="meta-tag">System</span><br />
-          Normal chat karo ya motion graphic prompt do (e.g. "Create a sleek 5s product launch intro for MotionWeb with neon blue glow").
+          <div class="msg-label">Motion Web</div>
+          <div>Ready. Describe an animation or chat normally — generated HTML and CSS stream straight into the editor and Live Preview.</div>
         </div>
       </div>
 
-      <div class="composer">
-        <textarea id="promptInput" rows="1" placeholder="Type a message or animation prompt..."></textarea>
-        <button class="btn primary" id="sendBtn">Send</button>
+      <div class="composer-wrap">
+        <div class="composer">
+          <textarea id="promptInput" rows="1" placeholder="Message Motion Web..."></textarea>
+          <button class="btn primary" id="sendBtn">Send</button>
+        </div>
       </div>
     </aside>
 
-    <main class="workspace">
+    <main class="workspace glass-panel">
       <div class="toolbar">
         <div class="tabs">
           <button class="tab-btn active" data-tab="preview">Live Preview</button>
@@ -379,7 +704,7 @@
           <button class="tab-btn" data-tab="css">CSS</button>
         </div>
         <div class="actions">
-          <span class="status-bar" id="statusText">1280×720</span>
+          <span class="status-pill" id="statusText">1280×720 • 5s • 120fps</span>
           <button class="btn" id="replayBtn">Replay</button>
           <button class="btn primary" id="exportBtn">Download MP4</button>
         </div>
@@ -393,34 +718,85 @@
 
       <div class="code-pane" id="htmlPane">
         <textarea id="htmlEditor" spellcheck="false"></textarea>
-        <div><button class="btn primary" id="applyHtmlBtn">Apply HTML to Preview</button></div>
+        <div><button class="btn primary" id="applyHtmlBtn">Apply HTML</button></div>
       </div>
 
       <div class="code-pane" id="cssPane">
         <textarea id="cssEditor" spellcheck="false"></textarea>
-        <div><button class="btn primary" id="applyCssBtn">Apply CSS to Preview</button></div>
+        <div><button class="btn primary" id="applyCssBtn">Apply CSS</button></div>
       </div>
     </main>
   </div>
 
-  <script>
-    const DIMS = {
-      "16:9": { width: 1280, height: 720 },
-      "9:16": { width: 720, height: 1280 },
-      "1:1": { width: 1080, height: 1080 },
-    };
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal glass-panel">
+      <div class="modal-header">
+        <h2>Video &amp; Storage Settings</h2>
+        <button class="btn" id="closeSettingsBtn">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="storageDirInput">Video Storage Folder</label>
+          <input type="text" id="storageDirInput" placeholder="~/Downloads/MotionWeb" />
+          <div class="hint">Every exported MP4 is permanently saved here and downloaded to your browser.</div>
+        </div>
 
+        <div class="field-row">
+          <div class="field">
+            <label for="resolutionSelect">Export Resolution</label>
+            <select id="resolutionSelect">
+              <option value="720p">720p (Faster)</option>
+              <option value="1080p">1080p Full HD</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="defaultFpsSelect">Default FPS</label>
+            <select id="defaultFpsSelect">
+              <option value="30">30 FPS</option>
+              <option value="60">60 FPS</option>
+              <option value="120">120 FPS</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <button class="btn primary" id="saveSettingsBtn">Save Settings</button>
+          <span class="hint" id="settingsSavedMsg" style="margin-left: 10px;"></span>
+        </div>
+
+        <div class="field">
+          <label>Saved Videos in Storage</label>
+          <div class="storage-list" id="storageList">
+            <div class="hint">No videos exported yet.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
     const appState = {
       aspectRatio: "16:9",
+      resolution: "720p",
       html: "",
       css: "",
       busy: false,
+      activeTab: "preview",
     };
 
     const messagesEl = document.getElementById("messages");
     const promptInput = document.getElementById("promptInput");
     const sendBtn = document.getElementById("sendBtn");
     const resetBtn = document.getElementById("resetBtn");
+    const settingsBtn = document.getElementById("settingsBtn");
+    const settingsModal = document.getElementById("settingsModal");
+    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+    const saveSettingsBtn = document.getElementById("saveSettingsBtn");
+    const storageDirInput = document.getElementById("storageDirInput");
+    const resolutionSelect = document.getElementById("resolutionSelect");
+    const defaultFpsSelect = document.getElementById("defaultFpsSelect");
+    const settingsSavedMsg = document.getElementById("settingsSavedMsg");
+    const storageList = document.getElementById("storageList");
     const replayBtn = document.getElementById("replayBtn");
     const exportBtn = document.getElementById("exportBtn");
     const durationInput = document.getElementById("durationInput");
@@ -432,11 +808,19 @@
     const cssEditor = document.getElementById("cssEditor");
     const statusText = document.getElementById("statusText");
 
+    function getLogicalDims(ratio, resolution) {
+      const hd = resolution === "1080p";
+      if (ratio === "9:16") return hd ? { width: 1080, height: 1920 } : { width: 720, height: 1280 };
+      if (ratio === "1:1") return { width: 1080, height: 1080 };
+      return hd ? { width: 1920, height: 1080 } : { width: 1280, height: 720 };
+    }
+
     function buildPreviewDoc(html, css) {
       return `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden; }
@@ -448,69 +832,104 @@ ${css}
     }
 
     function updateStageScale() {
-      const { width, height } = DIMS[appState.aspectRatio];
-      const rect = previewPane.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
+      const { width, height } = getLogicalDims(appState.aspectRatio, appState.resolution);
+      statusText.textContent = `${width}×${height} • ${durationInput.value}s • ${fpsSelect.value}fps`;
 
-      const scale = Math.min((rect.width - 32) / width, (rect.height - 32) / height, 1);
-      frameWrapper.style.width = `${Math.floor(width * scale)}px`;
-      frameWrapper.style.height = `${Math.floor(height * scale)}px`;
+      if (appState.activeTab !== "preview") return;
+
+      const styles = getComputedStyle(previewPane);
+      const padX = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
+      const padY = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
+      const availW = previewPane.clientWidth - padX;
+      const availH = previewPane.clientHeight - padY;
+
+      if (availW <= 0 || availH <= 0) return;
+
+      const scale = Math.min(availW / width, availH / height);
+      const visualW = Math.max(1, Math.floor(width * scale));
+      const visualH = Math.max(1, Math.floor(height * scale));
+
+      frameWrapper.style.width = `${visualW}px`;
+      frameWrapper.style.height = `${visualH}px`;
       previewFrame.style.width = `${width}px`;
       previewFrame.style.height = `${height}px`;
       previewFrame.style.transform = `scale(${scale})`;
-      statusText.textContent = `${width}×${height} • ${durationInput.value}s • ${fpsSelect.value}fps`;
     }
 
     function renderPreview() {
       htmlEditor.value = appState.html;
       cssEditor.value = appState.css;
-      updateStageScale();
-      const doc = buildPreviewDoc(appState.html, appState.css);
-      previewFrame.srcdoc = "";
       requestAnimationFrame(() => {
-        previewFrame.srcdoc = doc;
+        updateStageScale();
+        const doc = buildPreviewDoc(appState.html, appState.css);
+        previewFrame.srcdoc = "";
+        requestAnimationFrame(() => {
+          previewFrame.srcdoc = doc;
+        });
       });
     }
 
-    function addMessage(role, text, meta = null, analysis = null) {
-      const div = document.createElement("div");
-      div.className = `msg ${role}`;
-
-      if (meta) {
-        const tag = document.createElement("div");
-        tag.className = "meta-tag";
-        tag.textContent = meta;
-        div.appendChild(tag);
+    function setActiveTab(tab) {
+      appState.activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      previewPane.style.display = tab === "preview" ? "flex" : "none";
+      document.getElementById("htmlPane").classList.toggle("active", tab === "html");
+      document.getElementById("cssPane").classList.toggle("active", tab === "css");
+      if (tab === "preview") {
+        requestAnimationFrame(updateStageScale);
       }
+    }
+
+    function appendUserMessage(text) {
+      const div = document.createElement("div");
+      div.className = "msg user";
+      div.textContent = text;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function createAssistantStreamBubble() {
+      const div = document.createElement("div");
+      div.className = "msg assistant";
+
+      const label = document.createElement("div");
+      label.className = "msg-label";
+      label.textContent = "Motion Web";
+      div.appendChild(label);
+
+      const indicator = document.createElement("div");
+      indicator.className = "live-indicator";
+      indicator.innerHTML = `<span class="pulse-dot"></span><span class="indicator-text">Thinking...</span>`;
+      div.appendChild(indicator);
 
       const body = document.createElement("div");
-      body.textContent = text;
+      body.style.display = "none";
       div.appendChild(body);
-
-      if (analysis) {
-        const details = document.createElement("details");
-        details.className = "analysis";
-        const summary = document.createElement("summary");
-        summary.textContent = "Deep Analysis";
-        const content = document.createElement("div");
-        content.style.marginTop = "6px";
-        content.textContent = analysis;
-        details.appendChild(summary);
-        details.appendChild(content);
-        div.appendChild(details);
-      }
 
       messagesEl.appendChild(div);
       messagesEl.scrollTop = messagesEl.scrollHeight;
-      return div;
-    }
 
-    async function loadInitialState() {
-      const res = await fetch("/api/state");
-      const data = await res.json();
-      appState.html = data.html || "";
-      appState.css = data.css || "";
-      renderPreview();
+      return {
+        setStatus(text) {
+          indicator.style.display = "inline-flex";
+          indicator.querySelector(".indicator-text").textContent = text;
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        },
+        appendReplyDelta(delta) {
+          indicator.style.display = "none";
+          body.style.display = "block";
+          body.textContent += delta;
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        },
+        finish(finalText) {
+          indicator.remove();
+          body.style.display = "block";
+          body.textContent = finalText;
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+        },
+      };
     }
 
     async function sendChat() {
@@ -520,38 +939,70 @@ ${css}
       appState.busy = true;
       sendBtn.disabled = true;
       promptInput.value = "";
-      addMessage("user", text);
-      const thinkingEl = addMessage("assistant", "Thinking...", "Routing");
+      promptInput.style.height = "auto";
+
+      appendUserMessage(text);
+      const bubble = createAssistantStreamBubble();
 
       try {
-        const res = await fetch("/api/chat", {
+        const res = await fetch("/api/chat/stream", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             message: text,
             aspectRatio: appState.aspectRatio,
             duration: Number(durationInput.value) || 5,
-            fps: Number(fpsSelect.value) || 30,
+            fps: Number(fpsSelect.value) || 120,
           }),
         });
-        const data = await res.json();
-        thinkingEl.remove();
 
-        if (!res.ok) {
-          addMessage("assistant", `Error: ${data.error || "Request failed"}`, "Error");
+        if (!res.ok || !res.body) {
+          bubble.finish("Error: Could not connect to Motion Web backend.");
           return;
         }
 
-        addMessage("assistant", data.reply, `${data.tier} • ${data.intent}`, data.analysis);
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
 
-        if (data.intent === "code") {
-          appState.html = data.html;
-          appState.css = data.css;
-          renderPreview();
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const events = buffer.split("\n\n");
+          buffer = events.pop() || "";
+
+          for (const rawEvent of events) {
+            const line = rawEvent.trim();
+            if (!line.startsWith("data:")) continue;
+            const payload = JSON.parse(line.slice(5).trim());
+
+            if (payload.type === "status") {
+              bubble.setStatus(payload.label);
+            } else if (payload.type === "html") {
+              appState.html = payload.content;
+              htmlEditor.value = payload.content;
+            } else if (payload.type === "css") {
+              appState.css = payload.content;
+              cssEditor.value = payload.content;
+            } else if (payload.type === "reply_delta") {
+              bubble.appendReplyDelta(payload.delta);
+            } else if (payload.type === "done") {
+              bubble.finish(payload.reply);
+              if (payload.codeUpdated) {
+                appState.html = payload.html;
+                appState.css = payload.css;
+                setActiveTab("preview");
+                renderPreview();
+              }
+            } else if (payload.type === "error") {
+              bubble.finish(`Error: ${payload.error}`);
+            }
+          }
         }
       } catch (err) {
-        thinkingEl.remove();
-        addMessage("assistant", `Network error: ${err.message}`, "Error");
+        bubble.finish(`Network error: ${err.message}`);
       } finally {
         appState.busy = false;
         sendBtn.disabled = false;
@@ -566,12 +1017,102 @@ ${css}
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ html: appState.html, css: appState.css }),
       });
+      setActiveTab("preview");
       renderPreview();
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function renderStorageList(videos) {
+      storageList.innerHTML = "";
+      if (!videos || videos.length === 0) {
+        storageList.innerHTML = `<div class="hint">No videos saved in storage yet.</div>`;
+        return;
+      }
+
+      for (const vid of videos) {
+        const row = document.createElement("div");
+        row.className = "storage-item";
+
+        const meta = document.createElement("div");
+        meta.className = "storage-meta";
+        meta.innerHTML = `<div class="storage-name">${vid.name}</div><div class="storage-sub">${formatBytes(vid.sizeBytes)} • ${new Date(vid.createdAt).toLocaleString()}</div>`;
+
+        const actions = document.createElement("div");
+        actions.className = "storage-actions";
+
+        const dlBtn = document.createElement("button");
+        dlBtn.className = "btn";
+        dlBtn.textContent = "Download";
+        dlBtn.onclick = () => {
+          window.location.href = `/api/storage/${encodeURIComponent(vid.name)}`;
+        };
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn";
+        delBtn.textContent = "Delete";
+        delBtn.onclick = async () => {
+          const res = await fetch(`/api/storage/${encodeURIComponent(vid.name)}`, {
+            method: "DELETE",
+          });
+          const data = await res.json();
+          if (res.ok) renderStorageList(data.videos);
+        };
+
+        actions.appendChild(dlBtn);
+        actions.appendChild(delBtn);
+        row.appendChild(meta);
+        row.appendChild(actions);
+        storageList.appendChild(row);
+      }
+    }
+
+    async function openSettings() {
+      settingsSavedMsg.textContent = "";
+      const res = await fetch("/api/settings");
+      const data = await res.json();
+      storageDirInput.value = data.settings.storageDir;
+      resolutionSelect.value = data.settings.resolution;
+      defaultFpsSelect.value = String(data.settings.defaultFps);
+      renderStorageList(data.videos);
+      settingsModal.classList.add("open");
+    }
+
+    async function saveSettings() {
+      saveSettingsBtn.disabled = true;
+      settingsSavedMsg.textContent = "Saving...";
+      try {
+        const res = await fetch("/api/settings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            storageDir: storageDirInput.value,
+            resolution: resolutionSelect.value,
+            defaultFps: Number(defaultFpsSelect.value),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          settingsSavedMsg.textContent = data.error || "Failed to save.";
+          return;
+        }
+        appState.resolution = data.settings.resolution;
+        fpsSelect.value = String(data.settings.defaultFps);
+        storageDirInput.value = data.settings.storageDir;
+        renderStorageList(data.videos);
+        updateStageScale();
+        settingsSavedMsg.textContent = "Saved.";
+      } finally {
+        saveSettingsBtn.disabled = false;
+      }
     }
 
     async function exportMp4() {
       exportBtn.disabled = true;
-      exportBtn.textContent = "Rendering MP4...";
+      exportBtn.textContent = "Exporting...";
 
       try {
         const res = await fetch("/api/export", {
@@ -582,7 +1123,7 @@ ${css}
             css: appState.css,
             aspectRatio: appState.aspectRatio,
             duration: Number(durationInput.value) || 5,
-            fps: Number(fpsSelect.value) || 30,
+            fps: Number(fpsSelect.value) || 120,
           }),
         });
 
@@ -592,11 +1133,12 @@ ${css}
           return;
         }
 
+        const savedName = res.headers.get("X-Saved-File") || `motion-web-${Date.now()}.mp4`;
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `motionweb-${Date.now()}.mp4`;
+        a.download = savedName;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -609,6 +1151,18 @@ ${css}
       }
     }
 
+    async function loadInitialState() {
+      const res = await fetch("/api/state");
+      const data = await res.json();
+      appState.html = data.html || "";
+      appState.css = data.css || "";
+      if (data.settings) {
+        appState.resolution = data.settings.resolution || "720p";
+        fpsSelect.value = String(data.settings.defaultFps || 120);
+      }
+      renderPreview();
+    }
+
     document.querySelectorAll(".ratio-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".ratio-btn").forEach((b) => b.classList.remove("active"));
@@ -619,18 +1173,14 @@ ${css}
     });
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const tab = btn.dataset.tab;
-        previewPane.style.display = tab === "preview" ? "flex" : "none";
-        document.getElementById("htmlPane").classList.toggle("active", tab === "html");
-        document.getElementById("cssPane").classList.toggle("active", tab === "css");
-        if (tab === "preview") updateStageScale();
-      });
+      btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
     });
 
-    sendBtn.addEventListener("click", sendChat);
+    promptInput.addEventListener("input", () => {
+      promptInput.style.height = "auto";
+      promptInput.style.height = `${Math.min(promptInput.scrollHeight, 128)}px`;
+    });
+
     promptInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
@@ -638,8 +1188,15 @@ ${css}
       }
     });
 
+    sendBtn.addEventListener("click", sendChat);
     replayBtn.addEventListener("click", renderPreview);
     exportBtn.addEventListener("click", exportMp4);
+    settingsBtn.addEventListener("click", openSettings);
+    closeSettingsBtn.addEventListener("click", () => settingsModal.classList.remove("open"));
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) settingsModal.classList.remove("open");
+    });
+    saveSettingsBtn.addEventListener("click", saveSettings);
     document.getElementById("applyHtmlBtn").addEventListener("click", syncManualCode);
     document.getElementById("applyCssBtn").addEventListener("click", syncManualCode);
     durationInput.addEventListener("change", updateStageScale);
@@ -651,11 +1208,14 @@ ${css}
       appState.html = data.html;
       appState.css = data.css;
       messagesEl.innerHTML = "";
-      addMessage("assistant", "Session reset. Ready for a new animation.", "System");
+      const bubble = createAssistantStreamBubble();
+      bubble.finish("Session reset. Ready for a new prompt.");
+      setActiveTab("preview");
       renderPreview();
     });
 
     new ResizeObserver(updateStageScale).observe(previewPane);
+    window.addEventListener("resize", updateStageScale);
     loadInitialState();
   </script>
 </body>
