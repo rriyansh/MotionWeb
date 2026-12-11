@@ -69,7 +69,7 @@
       position: relative;
       z-index: 1;
       display: grid;
-      grid-template-columns: 410px minmax(0, 1fr);
+      grid-template-columns: 416px minmax(0, 1fr);
       gap: 14px;
       padding: 14px;
       height: 100vh;
@@ -133,7 +133,7 @@
     .brand-model {
       font-size: 11px;
       color: var(--dim);
-      max-width: 170px;
+      max-width: 175px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -166,6 +166,12 @@
     .controls {
       padding: 11px 16px;
       border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .controls-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -206,14 +212,14 @@
     .param-group {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
     }
 
     .param {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
+      gap: 4px;
+      padding: 4px 9px;
       border-radius: var(--radius-pill);
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
@@ -230,19 +236,51 @@
       font-size: 12px;
       font-weight: 600;
       outline: none;
-      width: 42px;
+      width: 38px;
       text-align: center;
     }
 
-    .param select {
-      width: auto;
-      cursor: pointer;
+    .param select { width: auto; cursor: pointer; }
+    .param select option { background: #0d0d0d; color: #ffffff; }
+
+    .voice-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
     }
 
-    .param select option {
-      background: #0d0d0d;
-      color: #ffffff;
+    .voice-drawer.open { display: flex; }
+
+    .voice-drawer textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: var(--font);
+      font-size: 12px;
+      resize: none;
+      min-height: 50px;
+      outline: none;
     }
+
+    .voice-drawer select {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-family: var(--font);
+      font-size: 11.5px;
+      outline: none;
+    }
+
+    .voice-drawer select option { background: #0d0d0f; color: #ffffff; }
 
     .messages {
       flex: 1;
@@ -320,15 +358,39 @@
     }
 
     .composer-wrap {
-      padding: 12px 14px 14px;
+      padding: 10px 14px 14px;
       border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ref-chip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-strong);
+      font-size: 11.5px;
+      color: var(--text);
+    }
+
+    .ref-chip.visible { display: flex; }
+
+    .ref-chip span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .composer {
       display: flex;
       align-items: flex-end;
-      gap: 8px;
-      padding: 8px 8px 8px 14px;
+      gap: 7px;
+      padding: 8px 8px 8px 10px;
       border-radius: 22px;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border);
@@ -389,19 +451,18 @@
       font-weight: 600;
     }
 
-    .btn.primary:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.88);
+    .btn.primary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.88); }
+
+    .btn.compact { padding: 6px 11px; font-size: 11.5px; }
+
+    .btn.active-toggle {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      font-weight: 600;
     }
 
-    .btn.compact {
-      padding: 6px 11px;
-      font-size: 11.5px;
-    }
-
-    .btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
     .workspace {
       display: flex;
@@ -450,10 +511,15 @@
       font-weight: 600;
     }
 
-    .actions {
+    .actions { display: flex; align-items: center; gap: 8px; }
+
+    .preview-shell {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
       display: flex;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      position: relative;
     }
 
     .stage-container {
@@ -464,7 +530,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 26px;
+      padding: 22px 26px 14px;
       overflow: hidden;
       background:
         radial-gradient(circle at center, rgba(255, 255, 255, 0.035) 0%, transparent 65%),
@@ -491,7 +557,45 @@
       display: block;
     }
 
-    /* Center-screen Real-Time Analysis & Export HUD */
+    .timeline-bar {
+      padding: 10px 20px 14px;
+      border-top: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.36);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .timeline-time {
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      min-width: 86px;
+      text-align: right;
+    }
+
+    .timeline-slider {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .timeline-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+    }
+
     .center-hud {
       position: absolute;
       inset: 0;
@@ -509,18 +613,14 @@
       transition: opacity 0.28s ease, visibility 0.28s ease;
     }
 
-    .center-hud.visible {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-    }
+    .center-hud.visible { opacity: 1; visibility: visible; pointer-events: auto; }
 
     .hud-card {
       width: 100%;
       max-width: 540px;
       padding: 24px 26px;
       border-radius: var(--radius-xl);
-      background: rgba(16, 16, 18, 0.84);
+      background: rgba(16, 16, 18, 0.88);
       border: 1px solid var(--border-strong);
       box-shadow:
         0 30px 90px rgba(0, 0, 0, 0.85),
@@ -532,24 +632,10 @@
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .center-hud.visible .hud-card {
-      transform: scale(1);
-    }
+    .center-hud.visible .hud-card { transform: scale(1); }
 
-    .hud-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .hud-title-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 15px;
-      font-weight: 600;
-    }
+    .hud-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .hud-title-row { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
 
     .hud-model-badge {
       font-size: 11px;
@@ -564,11 +650,7 @@
       white-space: nowrap;
     }
 
-    .hud-steps {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
+    .hud-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 
     .hud-step {
       padding: 7px 8px;
@@ -581,18 +663,8 @@
       transition: all 0.2s ease;
     }
 
-    .hud-step.active {
-      background: #ffffff;
-      color: #000000;
-      font-weight: 600;
-      border-color: #ffffff;
-    }
-
-    .hud-step.done {
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      border-color: var(--border-strong);
-    }
+    .hud-step.active { background: #ffffff; color: #000000; font-weight: 600; border-color: #ffffff; }
+    .hud-step.done { background: rgba(255, 255, 255, 0.12); color: #ffffff; border-color: var(--border-strong); }
 
     .hud-analysis-box {
       padding: 14px 16px;
@@ -607,13 +679,7 @@
       overflow-y: auto;
     }
 
-    .hud-metrics {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .hud-metrics { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); }
 
     .export-progress-track {
       width: 100%;
@@ -658,7 +724,6 @@
 
     .code-pane textarea:focus { border-color: var(--border-strong); }
 
-    /* macOS minimize / restore spring transition for Settings modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -676,20 +741,16 @@
       transition: opacity 0.34s ease, visibility 0.34s ease;
     }
 
-    .modal-backdrop.open {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-    }
+    .modal-backdrop.open { opacity: 1; visibility: visible; pointer-events: auto; }
 
     .modal {
       width: 100%;
-      max-width: 600px;
+      max-width: 640px;
       max-height: 88vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      background: rgba(16, 16, 18, 0.84);
+      background: rgba(16, 16, 18, 0.88);
       transform-origin: center center;
       transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(0.14, 0.08);
       opacity: 0;
@@ -719,18 +780,9 @@
       gap: 12px;
     }
 
-    .modal-header h2 {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-    }
+    .modal-header h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
 
-    .settings-tabs {
-      padding: 12px 22px 0;
-      display: flex;
-      gap: 8px;
-    }
+    .settings-tabs { padding: 12px 22px 0; display: flex; gap: 8px; flex-wrap: wrap; }
 
     .modal-body {
       padding: 18px 22px 22px;
@@ -740,15 +792,8 @@
       gap: 16px;
     }
 
-    .settings-section {
-      display: none;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .settings-section.active {
-      display: flex;
-    }
+    .settings-section { display: none; flex-direction: column; gap: 16px; }
+    .settings-section.active { display: flex; }
 
     .section-card {
       padding: 15px 16px;
@@ -768,20 +813,12 @@
       justify-content: space-between;
     }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .field label {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--muted);
-    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 12px; font-weight: 500; color: var(--muted); }
 
     .field input,
-    .field select {
+    .field select,
+    .field textarea {
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border);
       color: var(--text);
@@ -792,45 +829,22 @@
       outline: none;
     }
 
-    .field input:focus,
-    .field select:focus {
-      border-color: var(--border-strong);
-    }
+    .field textarea { min-height: 170px; resize: vertical; line-height: 1.55; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--border-strong); }
+    .field select option { background: #0d0d0f; color: #ffffff; }
 
-    .field select option {
-      background: #0d0d0f;
-      color: #ffffff;
-    }
-
-    .field-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .inline-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .inline-row { display: flex; gap: 8px; align-items: center; }
     .inline-row input { flex: 1; }
 
-    .hint {
-      font-size: 11.5px;
-      color: var(--dim);
-      line-height: 1.4;
-    }
-
-    .hint.error {
-      color: #fca5a5;
-    }
+    .hint { font-size: 11.5px; color: var(--dim); line-height: 1.4; }
+    .hint.error { color: #fca5a5; }
 
     .model-list {
       display: flex;
       flex-direction: column;
       gap: 5px;
-      max-height: 170px;
+      max-height: 165px;
       overflow-y: auto;
       padding: 4px;
       border-radius: var(--radius-md);
@@ -854,23 +868,10 @@
       transition: all 0.15s ease;
     }
 
-    .model-option:hover {
-      background: rgba(255, 255, 255, 0.08);
-    }
+    .model-option:hover { background: rgba(255, 255, 255, 0.08); }
+    .model-option.selected { background: #ffffff; color: #000000; font-weight: 600; }
 
-    .model-option.selected {
-      background: #ffffff;
-      color: #000000;
-      font-weight: 600;
-    }
-
-    .storage-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 200px;
-      overflow-y: auto;
-    }
+    .storage-list { display: flex; flex-direction: column; gap: 8px; max-height: 210px; overflow-y: auto; }
 
     .storage-item {
       display: flex;
@@ -884,30 +885,11 @@
       font-size: 12.5px;
     }
 
-    .storage-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .storage-name {
-      font-weight: 500;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .storage-sub {
-      font-size: 11px;
-      color: var(--dim);
-    }
-
-    .storage-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+    .storage-item.active-row { border-color: var(--border-strong); background: rgba(255, 255, 255, 0.09); }
+    .storage-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .storage-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .storage-sub { font-size: 11px; color: var(--dim); }
+    .storage-actions { display: flex; gap: 6px; flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -945,36 +927,49 @@
       </div>
 
       <div class="controls">
-        <div class="pill-group" id="ratioGroup">
-          <button class="ratio-btn active" data-ratio="16:9">16:9</button>
-          <button class="ratio-btn" data-ratio="9:16">9:16</button>
-          <button class="ratio-btn" data-ratio="1:1">1:1</button>
+        <div class="controls-row">
+          <div class="pill-group" id="ratioGroup">
+            <button class="ratio-btn active" data-ratio="16:9">16:9</button>
+            <button class="ratio-btn" data-ratio="9:16">9:16</button>
+            <button class="ratio-btn" data-ratio="1:1">1:1</button>
+          </div>
+          <div class="param-group">
+            <label class="param">
+              Sec
+              <input type="number" id="durationInput" value="12" min="1" max="30" />
+            </label>
+            <label class="param">
+              FPS
+              <select id="fpsSelect">
+                <option value="30">30</option>
+                <option value="60">60</option>
+                <option value="120" selected>120</option>
+              </select>
+            </label>
+            <button class="btn compact" id="voiceToggleBtn">Audio</button>
+          </div>
         </div>
-        <div class="param-group">
-          <label class="param">
-            Sec
-            <input type="number" id="durationInput" value="12" min="1" max="30" />
-          </label>
-          <label class="param">
-            FPS
-            <select id="fpsSelect">
-              <option value="30">30</option>
-              <option value="60">60</option>
-              <option value="120" selected>120</option>
-            </select>
-          </label>
+
+        <div class="voice-drawer" id="voiceDrawer">
+          <div class="inline-row" style="justify-content: space-between;">
+            <select id="voiceSelect"></select>
+            <button class="btn compact" id="previewVoiceBtn">Test Voice</button>
+          </div>
+          <textarea id="voiceoverInput" placeholder="Optional neural voiceover script (muxed automatically on MP4 export)..."></textarea>
+          <audio id="voiceAudioEl" controls style="display: none; width: 100%; height: 30px;"></audio>
         </div>
       </div>
 
-      <div class="messages" id="messages">
-        <div class="msg assistant">
-          <div class="msg-label">Motion Web</div>
-          <div>Ready. Describe any motion graphic video, or open Settings to connect your cloud API key (Claude, OpenRouter, OpenAI, Gemini, etc.).</div>
-        </div>
-      </div>
+      <div class="messages" id="messages"></div>
 
       <div class="composer-wrap">
+        <div class="ref-chip" id="refChip">
+          <span id="refChipName">Reference attached</span>
+          <button class="btn compact" id="clearRefBtn" style="padding: 3px 9px;">Remove</button>
+        </div>
         <div class="composer">
+          <input type="file" id="refFileInput" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm" style="display: none;" />
+          <button class="btn compact" id="attachRefBtn" title="Attach reference image or video">Ref</button>
           <textarea id="promptInput" rows="1" placeholder="Message Motion Web..."></textarea>
           <button class="btn primary" id="sendBtn">Send</button>
         </div>
@@ -989,14 +984,24 @@
           <button class="tab-btn" data-tab="css">CSS</button>
         </div>
         <div class="actions">
+          <button class="btn compact" id="undoBtn" disabled>Undo</button>
+          <button class="btn compact" id="redoBtn" disabled>Redo</button>
           <button class="btn" id="replayBtn">Replay</button>
           <button class="btn primary" id="exportBtn">Download MP4</button>
         </div>
       </div>
 
-      <div class="stage-container" id="previewPane">
-        <div class="frame-wrapper" id="frameWrapper">
-          <iframe id="previewFrame" sandbox="allow-scripts"></iframe>
+      <div class="preview-shell" id="previewPane">
+        <div class="stage-container" id="stageContainer">
+          <div class="frame-wrapper" id="frameWrapper">
+            <iframe id="previewFrame" sandbox="allow-scripts"></iframe>
+          </div>
+        </div>
+
+        <div class="timeline-bar">
+          <button class="btn compact" id="playPauseBtn">Pause</button>
+          <input type="range" class="timeline-slider" id="timelineSlider" min="0" max="12000" value="0" step="10" />
+          <span class="timeline-time" id="timelineTime">0.00s / 12.0s</span>
         </div>
 
         <div class="center-hud" id="centerHud">
@@ -1014,10 +1019,11 @@
               <div class="hud-step" data-step="css">3. CSS</div>
               <div class="hud-step" data-step="render">4. Preview</div>
             </div>
-            <div class="hud-analysis-box" id="hudAnalysisBox">Directing layout, typography, glass effects, and motion choreography...</div>
+            <div class="hud-analysis-box" id="hudAnalysisBox">Directing layout, typography, glass UI, and motion choreography...</div>
             <div class="hud-metrics">
               <span id="hudHtmlCount">HTML: 0 lines</span>
               <span id="hudCssCount">CSS: 0 lines</span>
+              <button class="btn compact" id="hudStopBtn">Stop</button>
             </div>
           </div>
 
@@ -1042,12 +1048,18 @@
 
       <div class="code-pane" id="htmlPane">
         <textarea id="htmlEditor" spellcheck="false"></textarea>
-        <div><button class="btn primary" id="applyHtmlBtn">Apply HTML</button></div>
+        <div class="inline-row">
+          <button class="btn primary" id="applyHtmlBtn">Apply HTML</button>
+          <button class="btn" id="copyHtmlBtn">Copy HTML</button>
+        </div>
       </div>
 
       <div class="code-pane" id="cssPane">
         <textarea id="cssEditor" spellcheck="false"></textarea>
-        <div><button class="btn primary" id="applyCssBtn">Apply CSS</button></div>
+        <div class="inline-row">
+          <button class="btn primary" id="applyCssBtn">Apply CSS</button>
+          <button class="btn" id="copyCssBtn">Copy CSS</button>
+        </div>
       </div>
     </main>
   </div>
@@ -1063,6 +1075,8 @@
         <div class="tabs">
           <button class="tab-btn active" data-stab="ai">AI &amp; API Key</button>
           <button class="tab-btn" data-stab="storage">Video &amp; Storage</button>
+          <button class="tab-btn" data-stab="projects">Projects</button>
+          <button class="tab-btn" data-stab="memory">AI Memory</button>
         </div>
       </div>
 
@@ -1104,8 +1118,8 @@
             </div>
 
             <div class="field">
-              <label for="modelSearchInput">Provider Models (Select model to use)</label>
-              <input type="text" id="modelSearchInput" placeholder="Search cloud models (e.g. opus, sonnet, gpt-4o, gemini)..." />
+              <label for="modelSearchInput">Provider Models (Flagship models ranked first)</label>
+              <input type="text" id="modelSearchInput" placeholder="Filter models or type exact model ID..." />
               <div class="model-list" id="cloudModelList">
                 <div class="hint" style="padding: 8px;">Paste your API key above and click "Fetch Models" to load real models from your provider.</div>
               </div>
@@ -1169,18 +1183,57 @@
             </div>
           </div>
         </div>
+
+        <div class="settings-section" id="sectionProjects">
+          <div class="section-card">
+            <div class="section-title"><span>Create New Project</span></div>
+            <div class="field-row">
+              <div class="field">
+                <label for="newProjectName">Project Name</label>
+                <input type="text" id="newProjectName" placeholder="e.g. SaaS Launch Promo" />
+              </div>
+              <div class="field">
+                <label for="newProjectTemplate">Starter Template</label>
+                <select id="newProjectTemplate"></select>
+              </div>
+            </div>
+            <div><button class="btn primary" id="createProjectBtn">Create &amp; Open Project</button></div>
+          </div>
+
+          <div class="field">
+            <label>Saved Projects (Persisted on Disk)</label>
+            <div class="storage-list" id="projectList"></div>
+          </div>
+        </div>
+
+        <div class="settings-section" id="sectionMemory">
+          <div class="field">
+            <label for="memoryRulesInput">Learned Taste &amp; Design Rules (memory/rules.md)</label>
+            <textarea id="memoryRulesInput" placeholder="- Always use crisp typography..."></textarea>
+            <div class="hint">Motion Web injects these rules into every prompt so it adapts to your style automatically.</div>
+          </div>
+          <div>
+            <button class="btn primary" id="saveMemoryBtn">Save Memory Rules</button>
+            <span class="hint" id="memorySavedMsg" style="margin-left: 10px;"></span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
     const appState = {
+      projectId: "",
       aspectRatio: "16:9",
       resolution: "720p",
       html: "",
       css: "",
+      voiceover: "",
       busy: false,
+      playing: true,
+      scrubbing: false,
       activeTab: "preview",
+      reference: null,
       ai: {
         mode: "local",
         provider: "ollama",
@@ -1192,6 +1245,7 @@
       selectedCloudModel: "",
       resolvedCloudProvider: "",
       resolvedCloudBaseUrl: "",
+      chatAbort: null,
       exportAbort: null,
     };
 
@@ -1229,15 +1283,44 @@
     const storageSavedMsg = document.getElementById("storageSavedMsg");
     const storageList = document.getElementById("storageList");
 
+    const newProjectName = document.getElementById("newProjectName");
+    const newProjectTemplate = document.getElementById("newProjectTemplate");
+    const createProjectBtn = document.getElementById("createProjectBtn");
+    const projectList = document.getElementById("projectList");
+
+    const memoryRulesInput = document.getElementById("memoryRulesInput");
+    const saveMemoryBtn = document.getElementById("saveMemoryBtn");
+    const memorySavedMsg = document.getElementById("memorySavedMsg");
+
+    const voiceToggleBtn = document.getElementById("voiceToggleBtn");
+    const voiceDrawer = document.getElementById("voiceDrawer");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const voiceoverInput = document.getElementById("voiceoverInput");
+    const previewVoiceBtn = document.getElementById("previewVoiceBtn");
+    const voiceAudioEl = document.getElementById("voiceAudioEl");
+
+    const refFileInput = document.getElementById("refFileInput");
+    const attachRefBtn = document.getElementById("attachRefBtn");
+    const refChip = document.getElementById("refChip");
+    const refChipName = document.getElementById("refChipName");
+    const clearRefBtn = document.getElementById("clearRefBtn");
+
+    const undoBtn = document.getElementById("undoBtn");
+    const redoBtn = document.getElementById("redoBtn");
     const replayBtn = document.getElementById("replayBtn");
     const exportBtn = document.getElementById("exportBtn");
     const durationInput = document.getElementById("durationInput");
     const fpsSelect = document.getElementById("fpsSelect");
     const previewPane = document.getElementById("previewPane");
+    const stageContainer = document.getElementById("stageContainer");
     const frameWrapper = document.getElementById("frameWrapper");
     const previewFrame = document.getElementById("previewFrame");
     const htmlEditor = document.getElementById("htmlEditor");
     const cssEditor = document.getElementById("cssEditor");
+
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const timelineSlider = document.getElementById("timelineSlider");
+    const timelineTime = document.getElementById("timelineTime");
 
     const centerHud = document.getElementById("centerHud");
     const genHudCard = document.getElementById("genHudCard");
@@ -1247,6 +1330,7 @@
     const hudAnalysisBox = document.getElementById("hudAnalysisBox");
     const hudHtmlCount = document.getElementById("hudHtmlCount");
     const hudCssCount = document.getElementById("hudCssCount");
+    const hudStopBtn = document.getElementById("hudStopBtn");
     const exportHudStage = document.getElementById("exportHudStage");
     const exportHudPercent = document.getElementById("exportHudPercent");
     const exportHudBar = document.getElementById("exportHudBar");
@@ -1268,7 +1352,75 @@
       return hd ? { width: 1920, height: 1080 } : { width: 1280, height: 720 };
     }
 
-    function buildPreviewDoc(html, css) {
+    function getDurationMs() {
+      return Math.max(1000, Math.min(30000, (Number(durationInput.value) || 12) * 1000));
+    }
+
+    function updateTimelineDisplay(ms) {
+      const totalMs = getDurationMs();
+      timelineSlider.max = String(totalMs);
+      if (!appState.scrubbing) {
+        timelineSlider.value = String(Math.min(totalMs, Math.max(0, Math.round(ms))));
+      }
+      timelineTime.textContent = `${(ms / 1000).toFixed(2)}s / ${(totalMs / 1000).toFixed(1)}s`;
+    }
+
+    function buildPreviewDoc(html, css, totalMs) {
+      const bridgeScript = `(function(){
+        var TOTAL_MS = ${totalMs};
+        var playing = true;
+        var currentMs = 0;
+        var lastTick = performance.now();
+        var tracked = new Set();
+
+        function syncAnims(ms, pause) {
+          var list = document.getAnimations({ subtree: true });
+          for (var i = 0; i < list.length; i++) tracked.add(list[i]);
+          tracked.forEach(function(a) {
+            try {
+              if (pause) a.pause();
+              else if (a.playState !== "running") a.play();
+              if (ms !== null) a.currentTime = ms;
+            } catch (e) {}
+          });
+        }
+
+        function tick(now) {
+          if (playing) {
+            var next = currentMs + (now - lastTick);
+            if (next >= TOTAL_MS) {
+              currentMs = 0;
+              syncAnims(0, false);
+            } else {
+              currentMs = next;
+            }
+            window.parent.postMessage({ type: "mw_time", ms: currentMs }, "*");
+          }
+          lastTick = now;
+          requestAnimationFrame(tick);
+        }
+
+        window.addEventListener("message", function(e) {
+          var msg = e.data || {};
+          if (msg.type === "mw_seek") {
+            playing = false;
+            currentMs = Math.max(0, Math.min(TOTAL_MS, Number(msg.ms) || 0));
+            syncAnims(currentMs, true);
+            window.parent.postMessage({ type: "mw_time", ms: currentMs }, "*");
+          } else if (msg.type === "mw_toggle") {
+            playing = Boolean(msg.playing);
+            lastTick = performance.now();
+            syncAnims(currentMs, !playing);
+          }
+        });
+
+        requestAnimationFrame(function() {
+          syncAnims(null, false);
+          lastTick = performance.now();
+          requestAnimationFrame(tick);
+        });
+      })();`;
+
       return `<!DOCTYPE html>
 <html>
 <head>
@@ -1282,18 +1434,18 @@ html, body { margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidde
 ${css}
 </style>
 </head>
-<body>${html}</body>
+<body>${html}<script>${bridgeScript}<\/script></body>
 </html>`;
     }
 
     function updateStageScale() {
       if (appState.activeTab !== "preview") return;
       const { width, height } = getLogicalDims(appState.aspectRatio, appState.resolution);
-      const styles = getComputedStyle(previewPane);
+      const styles = getComputedStyle(stageContainer);
       const padX = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
       const padY = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
-      const availW = previewPane.clientWidth - padX;
-      const availH = previewPane.clientHeight - padY;
+      const availW = stageContainer.clientWidth - padX;
+      const availH = stageContainer.clientHeight - padY;
       if (availW <= 0 || availH <= 0) return;
 
       const scale = Math.min(availW / width, availH / height);
@@ -1307,14 +1459,56 @@ ${css}
     function renderPreview() {
       htmlEditor.value = appState.html;
       cssEditor.value = appState.css;
+      appState.playing = true;
+      playPauseBtn.textContent = "Pause";
+      updateTimelineDisplay(0);
+
       requestAnimationFrame(() => {
         updateStageScale();
-        const doc = buildPreviewDoc(appState.html, appState.css);
+        const doc = buildPreviewDoc(appState.html, appState.css, getDurationMs());
         previewFrame.srcdoc = "";
         requestAnimationFrame(() => {
           previewFrame.srcdoc = doc;
         });
       });
+    }
+
+    function renderChatHistory(history) {
+      messagesEl.innerHTML = "";
+      if (!history || history.length === 0) {
+        const div = document.createElement("div");
+        div.className = "msg assistant";
+        div.innerHTML = `<div class="msg-label">Motion Web</div><div>Ready. Describe any motion graphic video, attach a reference image/video, or open Settings to connect your cloud API key.</div>`;
+        messagesEl.appendChild(div);
+        return;
+      }
+      for (const item of history) {
+        if (item.role === "user") {
+          appendUserMessage(item.content);
+        } else {
+          const b = createAssistantStreamBubble();
+          b.finish(item.content);
+        }
+      }
+    }
+
+    function hydrateProject(project) {
+      appState.projectId = project.id;
+      appState.aspectRatio = project.aspectRatio || "16:9";
+      appState.html = project.html || "";
+      appState.css = project.css || "";
+      appState.voiceover = project.voiceover || "";
+      durationInput.value = String(project.duration || 12);
+      voiceoverInput.value = appState.voiceover;
+
+      document.querySelectorAll(".ratio-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.ratio === appState.aspectRatio);
+      });
+
+      undoBtn.disabled = !project.canUndo;
+      redoBtn.disabled = !project.canRedo;
+      renderChatHistory(project.history);
+      renderPreview();
     }
 
     function setActiveTab(tab) {
@@ -1415,16 +1609,38 @@ ${css}
       };
     }
 
-    async function sendChat() {
-      const text = promptInput.value.trim();
-      if (!text || appState.busy) return;
+    function clearReference() {
+      appState.reference = null;
+      refFileInput.value = "";
+      refChip.classList.remove("visible");
+    }
 
+    function stopGeneration() {
+      if (appState.chatAbort) {
+        appState.chatAbort.abort();
+      }
+    }
+
+    async function sendChat() {
+      if (appState.busy) {
+        stopGeneration();
+        return;
+      }
+
+      const text = promptInput.value.trim();
+      if (!text) return;
+
+      const controller = new AbortController();
+      appState.chatAbort = controller;
       appState.busy = true;
-      sendBtn.disabled = true;
+      sendBtn.textContent = "Stop";
       promptInput.value = "";
       promptInput.style.height = "auto";
 
-      appendUserMessage(text);
+      const attachedRef = appState.reference;
+      clearReference();
+
+      appendUserMessage(attachedRef ? `[Ref: ${attachedRef.fileName}]\n${text}` : text);
       const bubble = createAssistantStreamBubble();
       let hudShown = false;
 
@@ -1432,11 +1648,13 @@ ${css}
         const res = await fetch("/api/chat/stream", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
           body: JSON.stringify({
             message: text,
             aspectRatio: appState.aspectRatio,
             duration: Number(durationInput.value) || 12,
             fps: Number(fpsSelect.value) || 120,
+            reference: attachedRef,
           }),
         });
 
@@ -1490,12 +1708,25 @@ ${css}
             } else if (payload.type === "reply_delta") {
               bubble.appendReplyDelta(payload.delta);
             } else if (payload.type === "done") {
-              bubble.finish(payload.reply);
-              if (payload.codeUpdated) {
-                appState.html = payload.html;
-                appState.css = payload.css;
-                setActiveTab("preview");
-                renderPreview();
+              const suffix = payload.memoryAdded ? " (Saved style rule to AI Memory.)" : "";
+              bubble.finish(`${payload.reply}${suffix}`);
+              if (payload.project) {
+                undoBtn.disabled = !payload.project.canUndo;
+                redoBtn.disabled = !payload.project.canRedo;
+                if (payload.project.voiceover !== appState.voiceover) {
+                  appState.voiceover = payload.project.voiceover;
+                  voiceoverInput.value = appState.voiceover;
+                  if (appState.voiceover) {
+                    voiceDrawer.classList.add("open");
+                    voiceToggleBtn.classList.add("active-toggle");
+                  }
+                }
+                if (payload.codeUpdated) {
+                  appState.html = payload.project.html;
+                  appState.css = payload.project.css;
+                  setActiveTab("preview");
+                  renderPreview();
+                }
               }
               hideCenterHud();
             } else if (payload.type === "error") {
@@ -1505,24 +1736,47 @@ ${css}
           }
         }
       } catch (err) {
-        bubble.finish(`Network error: ${err.message}`);
+        if (err.name === "AbortError") {
+          bubble.finish("Generation stopped.");
+        } else {
+          bubble.finish(`Network error: ${err.message}`);
+        }
         hideCenterHud();
       } finally {
+        appState.chatAbort = null;
         appState.busy = false;
-        sendBtn.disabled = false;
+        sendBtn.textContent = "Send";
       }
     }
 
     async function syncManualCode() {
       appState.html = htmlEditor.value;
       appState.css = cssEditor.value;
-      await fetch("/api/code", {
+      appState.voiceover = voiceoverInput.value;
+      const res = await fetch("/api/code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ html: appState.html, css: appState.css }),
+        body: JSON.stringify({
+          html: appState.html,
+          css: appState.css,
+          voiceover: appState.voiceover,
+          aspectRatio: appState.aspectRatio,
+          duration: Number(durationInput.value) || 12,
+        }),
       });
+      const data = await res.json();
+      if (data.project) {
+        undoBtn.disabled = !data.project.canUndo;
+        redoBtn.disabled = !data.project.canRedo;
+      }
       setActiveTab("preview");
       renderPreview();
+    }
+
+    async function stepHistory(direction) {
+      const res = await fetch(`/api/history/${direction}`, { method: "POST" });
+      const data = await res.json();
+      if (data.project) hydrateProject(data.project);
     }
 
     function setCloudStatus(text, isError = false) {
@@ -1540,11 +1794,23 @@ ${css}
 
       cloudModelList.innerHTML = "";
       if (filtered.length === 0) {
-        cloudModelList.innerHTML = `<div class="hint" style="padding: 8px;">No matching cloud models found.</div>`;
+        if (query) {
+          const manualBtn = document.createElement("button");
+          manualBtn.type = "button";
+          manualBtn.className = `model-option${appState.selectedCloudModel === modelSearchInput.value.trim() ? " selected" : ""}`;
+          manualBtn.textContent = `Use exact ID: ${modelSearchInput.value.trim()}`;
+          manualBtn.onclick = () => {
+            appState.selectedCloudModel = modelSearchInput.value.trim();
+            renderCloudModels();
+          };
+          cloudModelList.appendChild(manualBtn);
+        } else {
+          cloudModelList.innerHTML = `<div class="hint" style="padding: 8px;">No matching cloud models found.</div>`;
+        }
         return;
       }
 
-      for (const item of filtered.slice(0, 140)) {
+      for (const item of filtered.slice(0, 150)) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `model-option${appState.selectedCloudModel === item.id ? " selected" : ""}`;
@@ -1609,12 +1875,13 @@ ${css}
 
     async function saveCloudApiConfig() {
       const enteredKey = apiKeyInput.value.trim();
+      const chosenModel = appState.selectedCloudModel || modelSearchInput.value.trim();
       if (!enteredKey && !appState.ai.hasApiKey) {
         setCloudStatus("Paste an API key and fetch models first.", true);
         return;
       }
-      if (!appState.selectedCloudModel) {
-        setCloudStatus("Select a model from the list first.", true);
+      if (!chosenModel) {
+        setCloudStatus("Select or type a model ID first.", true);
         return;
       }
 
@@ -1633,7 +1900,7 @@ ${css}
               providerSelect.value === "custom"
                 ? customBaseInput.value.trim()
                 : appState.resolvedCloudBaseUrl || undefined,
-            model: appState.selectedCloudModel,
+            model: chosenModel,
           }),
         });
         const data = await res.json();
@@ -1720,14 +1987,10 @@ ${css}
         storageList.innerHTML = `<div class="hint">No videos saved in storage yet.</div>`;
         return;
       }
-
       for (const vid of videos) {
         const row = document.createElement("div");
         row.className = "storage-item";
-
-        const meta = document.createElement("div");
-        meta.className = "storage-meta";
-        meta.innerHTML = `<div class="storage-name">${vid.name}</div><div class="storage-sub">${formatBytes(vid.sizeBytes)} • ${new Date(vid.createdAt).toLocaleString()}</div>`;
+        row.innerHTML = `<div class="storage-meta"><div class="storage-name">${vid.name}</div><div class="storage-sub">${formatBytes(vid.sizeBytes)} • ${new Date(vid.createdAt).toLocaleString()}</div></div>`;
 
         const actions = document.createElement("div");
         actions.className = "storage-actions";
@@ -1743,24 +2006,71 @@ ${css}
         delBtn.className = "btn compact";
         delBtn.textContent = "Delete";
         delBtn.onclick = async () => {
-          const res = await fetch(`/api/storage/${encodeURIComponent(vid.name)}`, {
-            method: "DELETE",
-          });
+          const res = await fetch(`/api/storage/${encodeURIComponent(vid.name)}`, { method: "DELETE" });
           const data = await res.json();
           if (res.ok) renderStorageList(data.videos);
         };
 
         actions.appendChild(dlBtn);
         actions.appendChild(delBtn);
-        row.appendChild(meta);
         row.appendChild(actions);
         storageList.appendChild(row);
+      }
+    }
+
+    function renderProjectList(projectsPayload) {
+      projectList.innerHTML = "";
+      const list = projectsPayload?.projects || [];
+      if (list.length === 0) {
+        projectList.innerHTML = `<div class="hint">No saved projects yet.</div>`;
+        return;
+      }
+      for (const p of list) {
+        const isCurrent = p.id === projectsPayload.activeId;
+        const row = document.createElement("div");
+        row.className = `storage-item${isCurrent ? " active-row" : ""}`;
+        row.innerHTML = `<div class="storage-meta"><div class="storage-name">${p.name}${isCurrent ? " (Active)" : ""}</div><div class="storage-sub">Updated ${new Date(p.updatedAt).toLocaleString()}</div></div>`;
+
+        const actions = document.createElement("div");
+        actions.className = "storage-actions";
+
+        if (!isCurrent) {
+          const openBtn = document.createElement("button");
+          openBtn.className = "btn compact primary";
+          openBtn.textContent = "Open";
+          openBtn.onclick = async () => {
+            const res = await fetch(`/api/projects/${encodeURIComponent(p.id)}/select`, { method: "POST" });
+            const data = await res.json();
+            if (res.ok) {
+              hydrateProject(data.project);
+              renderProjectList(data.projects);
+            }
+          };
+          actions.appendChild(openBtn);
+        }
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn compact";
+        delBtn.textContent = "Delete";
+        delBtn.onclick = async () => {
+          const res = await fetch(`/api/projects/${encodeURIComponent(p.id)}`, { method: "DELETE" });
+          const data = await res.json();
+          if (res.ok) {
+            hydrateProject(data.project);
+            renderProjectList(data.projects);
+          }
+        };
+
+        actions.appendChild(delBtn);
+        row.appendChild(actions);
+        projectList.appendChild(row);
       }
     }
 
     async function openSettingsModal() {
       setCloudStatus("");
       storageSavedMsg.textContent = "";
+      memorySavedMsg.textContent = "";
       computeModalOrigin();
       requestAnimationFrame(() => settingsModal.classList.add("open"));
 
@@ -1771,7 +2081,17 @@ ${css}
       storageDirInput.value = s.storageDir;
       resolutionSelect.value = s.resolution;
       defaultFpsSelect.value = String(s.defaultFps);
+      memoryRulesInput.value = data.tasteRules || "";
       renderStorageList(data.videos);
+      renderProjectList(data.projects);
+
+      newProjectTemplate.innerHTML = "";
+      for (const t of data.templates || []) {
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = t.name;
+        newProjectTemplate.appendChild(opt);
+      }
 
       if (s.ai.mode === "api" && s.ai.hasApiKey) {
         savedKeyBadge.textContent = `Active Key: ${s.ai.maskedKey}`;
@@ -1817,6 +2137,33 @@ ${css}
       }
     }
 
+    async function previewVoiceover() {
+      const text = voiceoverInput.value.trim();
+      if (!text) return;
+      previewVoiceBtn.disabled = true;
+      previewVoiceBtn.textContent = "Generating...";
+      try {
+        const res = await fetch("/api/voiceover/preview", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, voice: voiceSelect.value }),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({ error: "Preview failed" }));
+          alert(err.error || "Preview failed");
+          return;
+        }
+        const blob = await res.blob();
+        if (voiceAudioEl.src) URL.revokeObjectURL(voiceAudioEl.src);
+        voiceAudioEl.src = URL.createObjectURL(blob);
+        voiceAudioEl.style.display = "block";
+        voiceAudioEl.play();
+      } finally {
+        previewVoiceBtn.disabled = false;
+        previewVoiceBtn.textContent = "Test Voice";
+      }
+    }
+
     async function exportMp4() {
       if (appState.exportAbort) return;
 
@@ -1845,12 +2192,12 @@ ${css}
             aspectRatio: appState.aspectRatio,
             duration: Number(durationInput.value) || 12,
             fps: Number(fpsSelect.value) || 120,
+            voiceover: voiceoverInput.value.trim(),
+            voice: voiceSelect.value,
           }),
         });
 
-        if (!res.ok || !res.body) {
-          throw new Error("Export stream could not start.");
-        }
+        if (!res.ok || !res.body) throw new Error("Export stream could not start.");
 
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
@@ -1873,10 +2220,14 @@ ${css}
               exportHudStage.textContent = payload.stage || "Rendering...";
               exportHudPercent.textContent = `${payload.percent || 0}%`;
               exportHudBar.style.width = `${payload.percent || 0}%`;
+              if (typeof payload.etaSeconds === "number" && payload.etaSeconds > 0) {
+                exportHudDetail.textContent = `Estimated time left: ~${payload.etaSeconds}s`;
+              }
             } else if (payload.type === "done") {
               exportHudStage.textContent = "Saved! Downloading MP4...";
               exportHudPercent.textContent = "100%";
               exportHudBar.style.width = "100%";
+              exportHudDetail.textContent = payload.fileName;
               const a = document.createElement("a");
               a.href = payload.downloadUrl;
               a.download = payload.fileName;
@@ -1892,9 +2243,7 @@ ${css}
         }
       } catch (err) {
         hideCenterHud();
-        if (err.name !== "AbortError") {
-          alert(`Export failed: ${err.message}`);
-        }
+        if (err.name !== "AbortError") alert(`Export failed: ${err.message}`);
       } finally {
         appState.exportAbort = null;
         exportBtn.disabled = false;
@@ -1905,15 +2254,88 @@ ${css}
     async function loadInitialState() {
       const res = await fetch("/api/state");
       const data = await res.json();
-      appState.html = data.html || "";
-      appState.css = data.css || "";
+
+      voiceSelect.innerHTML = "";
+      for (const v of data.voices || []) {
+        const opt = document.createElement("option");
+        opt.value = v.id;
+        opt.textContent = v.label;
+        voiceSelect.appendChild(opt);
+      }
+
       if (data.settings) {
         appState.resolution = data.settings.resolution || "720p";
         fpsSelect.value = String(data.settings.defaultFps || 120);
         if (data.settings.ai) updateAiHeaderBadge(data.settings.ai);
       }
-      renderPreview();
+      if (data.project) hydrateProject(data.project);
     }
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "mw_time") updateTimelineDisplay(e.data.ms);
+    });
+
+    window.addEventListener("keydown", (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.code === "Space" && appState.activeTab === "preview") {
+        e.preventDefault();
+        playPauseBtn.click();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey && !redoBtn.disabled) stepHistory("redo");
+        else if (!undoBtn.disabled) stepHistory("undo");
+      }
+    });
+
+    playPauseBtn.addEventListener("click", () => {
+      appState.playing = !appState.playing;
+      playPauseBtn.textContent = appState.playing ? "Pause" : "Play";
+      previewFrame.contentWindow?.postMessage({ type: "mw_toggle", playing: appState.playing }, "*");
+    });
+
+    timelineSlider.addEventListener("input", () => {
+      appState.scrubbing = true;
+      appState.playing = false;
+      playPauseBtn.textContent = "Play";
+      const ms = Number(timelineSlider.value) || 0;
+      updateTimelineDisplay(ms);
+      previewFrame.contentWindow?.postMessage({ type: "mw_seek", ms }, "*");
+    });
+
+    timelineSlider.addEventListener("change", () => {
+      appState.scrubbing = false;
+    });
+
+    voiceToggleBtn.addEventListener("click", () => {
+      const open = voiceDrawer.classList.toggle("open");
+      voiceToggleBtn.classList.toggle("active-toggle", open);
+    });
+
+    previewVoiceBtn.addEventListener("click", previewVoiceover);
+
+    attachRefBtn.addEventListener("click", () => refFileInput.click());
+    clearRefBtn.addEventListener("click", clearReference);
+    refFileInput.addEventListener("change", () => {
+      const file = refFileInput.files?.[0];
+      if (!file) return;
+      if (file.size > 18 * 1024 * 1024) {
+        alert("Please choose a reference image or short video under 18 MB.");
+        clearReference();
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        appState.reference = {
+          fileName: file.name,
+          mimeType: file.type,
+          dataUrl: String(reader.result || ""),
+        };
+        refChipName.textContent = `Reference: ${file.name}`;
+        refChip.classList.add("visible");
+      };
+      reader.readAsDataURL(file);
+    });
 
     document.querySelectorAll(".ratio-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1935,6 +2357,8 @@ ${css}
         const tab = btn.dataset.stab;
         document.getElementById("sectionAi").classList.toggle("active", tab === "ai");
         document.getElementById("sectionStorage").classList.toggle("active", tab === "storage");
+        document.getElementById("sectionProjects").classList.toggle("active", tab === "projects");
+        document.getElementById("sectionMemory").classList.toggle("active", tab === "memory");
       });
     });
 
@@ -1951,14 +2375,19 @@ ${css}
     });
 
     sendBtn.addEventListener("click", sendChat);
+    hudStopBtn.addEventListener("click", stopGeneration);
+    undoBtn.addEventListener("click", () => stepHistory("undo"));
+    redoBtn.addEventListener("click", () => stepHistory("redo"));
     replayBtn.addEventListener("click", renderPreview);
     exportBtn.addEventListener("click", exportMp4);
+    durationInput.addEventListener("change", renderPreview);
+
     cancelExportBtn.addEventListener("click", () => {
       if (appState.exportAbort) appState.exportAbort.abort();
       hideCenterHud();
     });
 
-    // Settings modal closes strictly via its Close button
+    // Settings modal closes strictly via Close button
     settingsBtn.addEventListener("click", openSettingsModal);
     closeSettingsBtn.addEventListener("click", () => {
       computeModalOrigin();
@@ -1975,23 +2404,54 @@ ${css}
     useLocalBtn.addEventListener("click", switchToLocalMode);
     saveStorageBtn.addEventListener("click", saveStorageSettings);
 
+    createProjectBtn.addEventListener("click", async () => {
+      const res = await fetch("/api/projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: newProjectName.value.trim() || "New Motion",
+          templateId: newProjectTemplate.value,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        newProjectName.value = "";
+        hydrateProject(data.project);
+        renderProjectList(data.projects);
+      }
+    });
+
+    saveMemoryBtn.addEventListener("click", async () => {
+      saveMemoryBtn.disabled = true;
+      memorySavedMsg.textContent = "Saving...";
+      try {
+        const res = await fetch("/api/memory", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ rules: memoryRulesInput.value }),
+        });
+        if (res.ok) memorySavedMsg.textContent = "Memory updated.";
+      } finally {
+        saveMemoryBtn.disabled = false;
+      }
+    });
+
     document.getElementById("applyHtmlBtn").addEventListener("click", syncManualCode);
     document.getElementById("applyCssBtn").addEventListener("click", syncManualCode);
+    document.getElementById("copyHtmlBtn").addEventListener("click", () =>
+      navigator.clipboard.writeText(htmlEditor.value)
+    );
+    document.getElementById("copyCssBtn").addEventListener("click", () =>
+      navigator.clipboard.writeText(cssEditor.value)
+    );
 
     resetBtn.addEventListener("click", async () => {
       const res = await fetch("/api/reset", { method: "POST" });
       const data = await res.json();
-      appState.html = data.html;
-      appState.css = data.css;
-      durationInput.value = "12";
-      messagesEl.innerHTML = "";
-      const bubble = createAssistantStreamBubble();
-      bubble.finish("Reset to the looping Motion Web intro.");
-      setActiveTab("preview");
-      renderPreview();
+      if (data.project) hydrateProject(data.project);
     });
 
-    new ResizeObserver(updateStageScale).observe(previewPane);
+    new ResizeObserver(updateStageScale).observe(stageContainer);
     window.addEventListener("resize", updateStageScale);
     loadInitialState();
   </script>
