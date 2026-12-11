@@ -17,7 +17,7 @@
       --border-strong: rgba(255, 255, 255, 0.25);
       --text: #ffffff;
       --muted: rgba(255, 255, 255, 0.58);
-      --dim: rgba(255, 255, 255, 0.38);
+      --dim: rgba(255, 255, 255, 0.36);
       --radius-xl: 26px;
       --radius-lg: 18px;
       --radius-md: 14px;
@@ -69,7 +69,7 @@
       position: relative;
       z-index: 1;
       display: grid;
-      grid-template-columns: 416px minmax(0, 1fr);
+      grid-template-columns: 400px minmax(0, 1fr);
       gap: 14px;
       padding: 14px;
       height: 100vh;
@@ -106,48 +106,31 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
       min-width: 0;
     }
 
     .brand-logo {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       flex-shrink: 0;
       filter: drop-shadow(0 4px 12px rgba(255, 255, 255, 0.16));
-    }
-
-    .brand-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.15;
-      min-width: 0;
     }
 
     .brand-name {
       font-weight: 700;
       font-size: 15.5px;
       letter-spacing: -0.02em;
-    }
-
-    .brand-model {
-      font-size: 11px;
-      color: var(--dim);
-      max-width: 175px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
       display: flex;
       align-items: center;
-      gap: 5px;
-      margin-top: 2px;
+      gap: 8px;
     }
 
     .status-dot {
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.3);
       flex-shrink: 0;
     }
 
@@ -192,7 +175,7 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: var(--radius-pill);
       font-family: var(--font);
       font-size: 12px;
@@ -209,16 +192,12 @@
       font-weight: 600;
     }
 
-    .param-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .param-group { display: flex; align-items: center; gap: 6px; }
 
     .param {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       padding: 4px 9px;
       border-radius: var(--radius-pill);
       background: rgba(255, 255, 255, 0.04);
@@ -236,7 +215,7 @@
       font-size: 12px;
       font-weight: 600;
       outline: none;
-      width: 38px;
+      width: 34px;
       text-align: center;
     }
 
@@ -265,7 +244,7 @@
       font-family: var(--font);
       font-size: 12px;
       resize: none;
-      min-height: 50px;
+      min-height: 48px;
       outline: none;
     }
 
@@ -288,16 +267,24 @@
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       scrollbar-width: thin;
       scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
     }
 
+    .empty-chat {
+      margin: auto;
+      text-align: center;
+      color: var(--dim);
+      font-size: 13px;
+      letter-spacing: -0.01em;
+    }
+
     .msg {
-      padding: 12px 15px;
+      padding: 11px 14px;
       border-radius: var(--radius-lg);
       font-size: 13.5px;
-      line-height: 1.55;
+      line-height: 1.5;
       white-space: pre-wrap;
       word-break: break-word;
       backdrop-filter: blur(18px);
@@ -311,7 +298,6 @@
       color: #000000;
       font-weight: 500;
       border-bottom-right-radius: 6px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
     .msg.assistant {
@@ -321,27 +307,19 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-bottom-left-radius: 6px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
 
-    .msg-label {
-      font-size: 10.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--dim);
-      margin-bottom: 5px;
+    .msg.error-msg {
+      border-color: rgba(252, 165, 165, 0.35);
+      color: #fecaca;
     }
 
     .live-indicator {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 12px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.9);
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.85);
     }
 
     .pulse-dot {
@@ -370,21 +348,15 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: var(--radius-pill);
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--border-strong);
       font-size: 11.5px;
-      color: var(--text);
     }
 
     .ref-chip.visible { display: flex; }
-
-    .ref-chip span {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .ref-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .composer {
       display: flex;
@@ -452,7 +424,6 @@
     }
 
     .btn.primary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.88); }
-
     .btn.compact { padding: 6px 11px; font-size: 11.5px; }
 
     .btn.active-toggle {
@@ -570,7 +541,7 @@
       font-size: 11.5px;
       font-variant-numeric: tabular-nums;
       color: var(--muted);
-      min-width: 86px;
+      min-width: 80px;
       text-align: right;
     }
 
@@ -617,8 +588,8 @@
 
     .hud-card {
       width: 100%;
-      max-width: 540px;
-      padding: 24px 26px;
+      max-width: 500px;
+      padding: 22px 24px;
       border-radius: var(--radius-xl);
       background: rgba(16, 16, 18, 0.88);
       border: 1px solid var(--border-strong);
@@ -627,7 +598,7 @@
         inset 0 1px 0 rgba(255, 255, 255, 0.16);
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
       transform: scale(0.94);
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -635,25 +606,12 @@
     .center-hud.visible .hud-card { transform: scale(1); }
 
     .hud-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .hud-title-row { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
-
-    .hud-model-badge {
-      font-size: 11px;
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      max-width: 210px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .hud-title-row { display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 600; }
 
     .hud-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 
     .hud-step {
-      padding: 7px 8px;
+      padding: 6px 8px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
@@ -667,17 +625,20 @@
     .hud-step.done { background: rgba(255, 255, 255, 0.12); color: #ffffff; border-color: var(--border-strong); }
 
     .hud-analysis-box {
-      padding: 14px 16px;
+      padding: 13px 15px;
       border-radius: var(--radius-md);
       background: rgba(255, 255, 255, 0.045);
       border: 1px solid var(--border);
       font-size: 13px;
-      line-height: 1.6;
+      line-height: 1.55;
       color: rgba(255, 255, 255, 0.88);
       white-space: pre-wrap;
-      max-height: 210px;
+      max-height: 190px;
       overflow-y: auto;
+      display: none;
     }
+
+    .hud-analysis-box.has-text { display: block; }
 
     .hud-metrics { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); }
 
@@ -745,8 +706,8 @@
 
     .modal {
       width: 100%;
-      max-width: 640px;
-      max-height: 88vh;
+      max-width: 600px;
+      max-height: 86vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -781,7 +742,6 @@
     }
 
     .modal-header h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
-
     .settings-tabs { padding: 12px 22px 0; display: flex; gap: 8px; flex-wrap: wrap; }
 
     .modal-body {
@@ -789,10 +749,10 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
-    .settings-section { display: none; flex-direction: column; gap: 16px; }
+    .settings-section { display: none; flex-direction: column; gap: 14px; }
     .settings-section.active { display: flex; }
 
     .section-card {
@@ -802,7 +762,7 @@
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
     .section-title {
@@ -823,13 +783,13 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: var(--radius-md);
-      padding: 10px 13px;
+      padding: 9px 12px;
       font-family: var(--font);
       font-size: 13px;
       outline: none;
     }
 
-    .field textarea { min-height: 170px; resize: vertical; line-height: 1.55; }
+    .field textarea { min-height: 160px; resize: vertical; line-height: 1.55; }
     .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--border-strong); }
     .field select option { background: #0d0d0f; color: #ffffff; }
 
@@ -839,12 +799,13 @@
 
     .hint { font-size: 11.5px; color: var(--dim); line-height: 1.4; }
     .hint.error { color: #fca5a5; }
+    .hint.ok { color: #ffffff; }
 
     .model-list {
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      max-height: 165px;
+      gap: 4px;
+      max-height: 160px;
       overflow-y: auto;
       padding: 4px;
       border-radius: var(--radius-md);
@@ -855,8 +816,7 @@
     .model-option {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 8px 12px;
+      padding: 8px 11px;
       border-radius: 10px;
       background: transparent;
       border: 1px solid transparent;
@@ -871,14 +831,14 @@
     .model-option:hover { background: rgba(255, 255, 255, 0.08); }
     .model-option.selected { background: #ffffff; color: #000000; font-weight: 600; }
 
-    .storage-list { display: flex; flex-direction: column; gap: 8px; max-height: 210px; overflow-y: auto; }
+    .storage-list { display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto; }
 
     .storage-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: var(--radius-md);
       background: rgba(255, 255, 255, 0.045);
       border: 1px solid var(--border);
@@ -897,7 +857,7 @@
     <aside class="sidebar glass-panel">
       <div class="header">
         <div class="brand">
-          <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Motion Web Logo">
+          <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Motion Web">
             <defs>
               <linearGradient id="mwPlate" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#ffffff" />
@@ -915,10 +875,7 @@
             <path d="M40 21.5H48V29.5" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.72" />
             <circle cx="16" cy="42.5" r="2.6" fill="#ffffff" />
           </svg>
-          <div class="brand-text">
-            <span class="brand-name">Motion Web</span>
-            <span class="brand-model"><span class="status-dot" id="aiDot"></span><span id="activeModelLabel">Local • Ollama</span></span>
-          </div>
+          <span class="brand-name">Motion Web <span class="status-dot" id="aiDot" title="AI Status"></span></span>
         </div>
         <div class="header-actions">
           <button class="btn compact" id="settingsBtn">Settings</button>
@@ -935,15 +892,13 @@
           </div>
           <div class="param-group">
             <label class="param">
-              Sec
-              <input type="number" id="durationInput" value="12" min="1" max="30" />
+              <input type="number" id="durationInput" value="12" min="1" max="30" />s
             </label>
             <label class="param">
-              FPS
               <select id="fpsSelect">
-                <option value="30">30</option>
-                <option value="60">60</option>
-                <option value="120" selected>120</option>
+                <option value="30">30 FPS</option>
+                <option value="60">60 FPS</option>
+                <option value="120" selected>120 FPS</option>
               </select>
             </label>
             <button class="btn compact" id="voiceToggleBtn">Audio</button>
@@ -953,9 +908,9 @@
         <div class="voice-drawer" id="voiceDrawer">
           <div class="inline-row" style="justify-content: space-between;">
             <select id="voiceSelect"></select>
-            <button class="btn compact" id="previewVoiceBtn">Test Voice</button>
+            <button class="btn compact" id="previewVoiceBtn">Preview</button>
           </div>
-          <textarea id="voiceoverInput" placeholder="Optional neural voiceover script (muxed automatically on MP4 export)..."></textarea>
+          <textarea id="voiceoverInput" placeholder="Voiceover script..."></textarea>
           <audio id="voiceAudioEl" controls style="display: none; width: 100%; height: 30px;"></audio>
         </div>
       </div>
@@ -964,12 +919,12 @@
 
       <div class="composer-wrap">
         <div class="ref-chip" id="refChip">
-          <span id="refChipName">Reference attached</span>
-          <button class="btn compact" id="clearRefBtn" style="padding: 3px 9px;">Remove</button>
+          <span id="refChipName"></span>
+          <button class="btn compact" id="clearRefBtn" style="padding: 2px 9px;">×</button>
         </div>
         <div class="composer">
           <input type="file" id="refFileInput" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm" style="display: none;" />
-          <button class="btn compact" id="attachRefBtn" title="Attach reference image or video">Ref</button>
+          <button class="btn compact" id="attachRefBtn" title="Attach image or video">Ref</button>
           <textarea id="promptInput" rows="1" placeholder="Message Motion Web..."></textarea>
           <button class="btn primary" id="sendBtn">Send</button>
         </div>
@@ -1009,37 +964,32 @@
             <div class="hud-top">
               <div class="hud-title-row">
                 <span class="pulse-dot"></span>
-                <span id="hudStatusTitle">Analyzing prompt...</span>
+                <span id="hudStatusTitle">Analyzing...</span>
               </div>
-              <span class="hud-model-badge" id="hudModelBadge">Motion Web</span>
-            </div>
-            <div class="hud-steps">
-              <div class="hud-step active" data-step="analysis">1. Analysis</div>
-              <div class="hud-step" data-step="html">2. HTML</div>
-              <div class="hud-step" data-step="css">3. CSS</div>
-              <div class="hud-step" data-step="render">4. Preview</div>
-            </div>
-            <div class="hud-analysis-box" id="hudAnalysisBox">Directing layout, typography, glass UI, and motion choreography...</div>
-            <div class="hud-metrics">
-              <span id="hudHtmlCount">HTML: 0 lines</span>
-              <span id="hudCssCount">CSS: 0 lines</span>
               <button class="btn compact" id="hudStopBtn">Stop</button>
             </div>
+            <div class="hud-steps">
+              <div class="hud-step active" data-step="analysis">Analysis</div>
+              <div class="hud-step" data-step="html">HTML</div>
+              <div class="hud-step" data-step="css">CSS</div>
+              <div class="hud-step" data-step="render">Preview</div>
+            </div>
+            <div class="hud-analysis-box" id="hudAnalysisBox"></div>
           </div>
 
           <div class="hud-card" id="exportHudCard" style="display: none;">
             <div class="hud-top">
               <div class="hud-title-row">
                 <span class="pulse-dot"></span>
-                <span id="exportHudStage">Preparing video export...</span>
+                <span id="exportHudStage">Exporting...</span>
               </div>
-              <span class="hud-model-badge" id="exportHudPercent">0%</span>
+              <span class="hint ok" id="exportHudPercent">0%</span>
             </div>
             <div class="export-progress-track">
               <div class="export-progress-fill" id="exportHudBar"></div>
             </div>
             <div class="hud-metrics">
-              <span id="exportHudDetail">Frame-accurate H.264 render</span>
+              <span id="exportHudDetail"></span>
               <button class="btn compact" id="cancelExportBtn">Cancel</button>
             </div>
           </div>
@@ -1049,16 +999,16 @@
       <div class="code-pane" id="htmlPane">
         <textarea id="htmlEditor" spellcheck="false"></textarea>
         <div class="inline-row">
-          <button class="btn primary" id="applyHtmlBtn">Apply HTML</button>
-          <button class="btn" id="copyHtmlBtn">Copy HTML</button>
+          <button class="btn primary" id="applyHtmlBtn">Apply</button>
+          <button class="btn" id="copyHtmlBtn">Copy</button>
         </div>
       </div>
 
       <div class="code-pane" id="cssPane">
         <textarea id="cssEditor" spellcheck="false"></textarea>
         <div class="inline-row">
-          <button class="btn primary" id="applyCssBtn">Apply CSS</button>
-          <button class="btn" id="copyCssBtn">Copy CSS</button>
+          <button class="btn primary" id="applyCssBtn">Apply</button>
+          <button class="btn" id="copyCssBtn">Copy</button>
         </div>
       </div>
     </main>
@@ -1073,10 +1023,10 @@
 
       <div class="settings-tabs">
         <div class="tabs">
-          <button class="tab-btn active" data-stab="ai">AI &amp; API Key</button>
-          <button class="tab-btn" data-stab="storage">Video &amp; Storage</button>
+          <button class="tab-btn active" data-stab="ai">API Key</button>
+          <button class="tab-btn" data-stab="storage">Storage</button>
           <button class="tab-btn" data-stab="projects">Projects</button>
-          <button class="tab-btn" data-stab="memory">AI Memory</button>
+          <button class="tab-btn" data-stab="memory">Memory</button>
         </div>
       </div>
 
@@ -1084,15 +1034,15 @@
         <div class="settings-section active" id="sectionAi">
           <div class="section-card">
             <div class="section-title">
-              <span>Cloud API Key (Recommended)</span>
-              <span class="hint" id="savedKeyBadge">No API key saved</span>
+              <span>Cloud API</span>
+              <span class="hint" id="savedKeyBadge">Local</span>
             </div>
 
             <div class="field-row">
               <div class="field">
                 <label for="providerSelect">Provider</label>
                 <select id="providerSelect">
-                  <option value="auto">Auto-Detect from Key</option>
+                  <option value="auto">Auto-Detect</option>
                   <option value="anthropic">Anthropic (Claude)</option>
                   <option value="openrouter">OpenRouter</option>
                   <option value="openai">OpenAI</option>
@@ -1100,11 +1050,11 @@
                   <option value="groq">Groq</option>
                   <option value="nvidia">NVIDIA NIM</option>
                   <option value="xai">xAI (Grok)</option>
-                  <option value="custom">Custom OpenAI-Compatible</option>
+                  <option value="custom">Custom</option>
                 </select>
               </div>
               <div class="field" id="customBaseWrap" style="display: none;">
-                <label for="customBaseInput">Custom Base URL</label>
+                <label for="customBaseInput">Base URL</label>
                 <input type="text" id="customBaseInput" placeholder="https://api.example.com/v1" />
               </div>
             </div>
@@ -1112,53 +1062,53 @@
             <div class="field">
               <label for="apiKeyInput">API Key</label>
               <div class="inline-row">
-                <input type="password" id="apiKeyInput" placeholder="Paste your real API key (sk-ant-, sk-or-, sk-, AIza...)" autocomplete="off" />
+                <input type="password" id="apiKeyInput" placeholder="sk-ant- / sk-or- / sk- / AIza..." autocomplete="off" />
                 <button class="btn primary" id="fetchCloudModelsBtn">Fetch Models</button>
               </div>
             </div>
 
             <div class="field">
-              <label for="modelSearchInput">Provider Models (Flagship models ranked first)</label>
-              <input type="text" id="modelSearchInput" placeholder="Filter models or type exact model ID..." />
-              <div class="model-list" id="cloudModelList">
-                <div class="hint" style="padding: 8px;">Paste your API key above and click "Fetch Models" to load real models from your provider.</div>
-              </div>
+              <label for="modelSearchInput">Model</label>
+              <input type="text" id="modelSearchInput" placeholder="Search or type exact model ID..." />
+              <div class="model-list" id="cloudModelList"></div>
             </div>
 
             <div class="inline-row" style="justify-content: space-between; flex-wrap: wrap;">
-              <button class="btn primary" id="saveCloudApiBtn">Save API Key &amp; Use Model</button>
+              <div class="inline-row">
+                <button class="btn primary" id="saveCloudApiBtn">Save</button>
+                <button class="btn" id="testApiBtn">Test Key</button>
+              </div>
               <span class="hint" id="cloudStatusMsg"></span>
             </div>
           </div>
 
           <div class="section-card">
             <div class="section-title">
-              <span>Local Ollama Fallback (No API Key)</span>
-              <button class="btn compact" id="loadLocalModelsBtn">Refresh Local</button>
+              <span>Local Ollama</span>
+              <button class="btn compact" id="loadLocalModelsBtn">Refresh</button>
             </div>
             <div class="inline-row">
-              <select id="localModelSelect" style="flex: 1; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #fff; border-radius: 12px; padding: 9px 12px; font-family: var(--font); font-size: 12.5px;">
+              <select id="localModelSelect" style="flex: 1; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #fff; border-radius: 12px; padding: 8px 12px; font-family: var(--font); font-size: 12.5px;">
                 <option value="qwen2.5-coder:3b">qwen2.5-coder:3b</option>
               </select>
-              <button class="btn" id="useLocalBtn">Use Local Mode</button>
+              <button class="btn" id="useLocalBtn">Use Local</button>
             </div>
-            <div class="hint" id="localStatusMsg">Only used when no Cloud API key is active.</div>
+            <div class="hint" id="localStatusMsg"></div>
           </div>
         </div>
 
         <div class="settings-section" id="sectionStorage">
           <div class="field">
-            <label for="storageDirInput">Video Storage Folder</label>
+            <label for="storageDirInput">Folder Path</label>
             <input type="text" id="storageDirInput" placeholder="~/Downloads/MotionWeb" />
-            <div class="hint">Every exported MP4 is permanently saved to this folder and listed below.</div>
           </div>
 
           <div class="field-row">
             <div class="field">
-              <label for="resolutionSelect">Export Resolution</label>
+              <label for="resolutionSelect">Resolution</label>
               <select id="resolutionSelect">
-                <option value="720p">720p (Faster)</option>
-                <option value="1080p">1080p Full HD</option>
+                <option value="720p">720p</option>
+                <option value="1080p">1080p</option>
               </select>
             </div>
             <div class="field">
@@ -1172,48 +1122,40 @@
           </div>
 
           <div>
-            <button class="btn primary" id="saveStorageBtn">Save Storage Settings</button>
+            <button class="btn primary" id="saveStorageBtn">Save</button>
             <span class="hint" id="storageSavedMsg" style="margin-left: 10px;"></span>
           </div>
 
           <div class="field">
             <label>Saved Videos</label>
-            <div class="storage-list" id="storageList">
-              <div class="hint">No videos saved yet.</div>
-            </div>
+            <div class="storage-list" id="storageList"></div>
           </div>
         </div>
 
         <div class="settings-section" id="sectionProjects">
           <div class="section-card">
-            <div class="section-title"><span>Create New Project</span></div>
             <div class="field-row">
               <div class="field">
                 <label for="newProjectName">Project Name</label>
-                <input type="text" id="newProjectName" placeholder="e.g. SaaS Launch Promo" />
+                <input type="text" id="newProjectName" placeholder="Launch Promo" />
               </div>
               <div class="field">
-                <label for="newProjectTemplate">Starter Template</label>
+                <label for="newProjectTemplate">Template</label>
                 <select id="newProjectTemplate"></select>
               </div>
             </div>
-            <div><button class="btn primary" id="createProjectBtn">Create &amp; Open Project</button></div>
+            <div><button class="btn primary" id="createProjectBtn">New Project</button></div>
           </div>
-
-          <div class="field">
-            <label>Saved Projects (Persisted on Disk)</label>
-            <div class="storage-list" id="projectList"></div>
-          </div>
+          <div class="storage-list" id="projectList"></div>
         </div>
 
         <div class="settings-section" id="sectionMemory">
           <div class="field">
-            <label for="memoryRulesInput">Learned Taste &amp; Design Rules (memory/rules.md)</label>
-            <textarea id="memoryRulesInput" placeholder="- Always use crisp typography..."></textarea>
-            <div class="hint">Motion Web injects these rules into every prompt so it adapts to your style automatically.</div>
+            <label for="memoryRulesInput">Design Rules</label>
+            <textarea id="memoryRulesInput"></textarea>
           </div>
           <div>
-            <button class="btn primary" id="saveMemoryBtn">Save Memory Rules</button>
+            <button class="btn primary" id="saveMemoryBtn">Save</button>
             <span class="hint" id="memorySavedMsg" style="margin-left: 10px;"></span>
           </div>
         </div>
@@ -1259,7 +1201,6 @@
     const closeSettingsBtn = document.getElementById("closeSettingsBtn");
 
     const aiDot = document.getElementById("aiDot");
-    const activeModelLabel = document.getElementById("activeModelLabel");
     const providerSelect = document.getElementById("providerSelect");
     const customBaseWrap = document.getElementById("customBaseWrap");
     const customBaseInput = document.getElementById("customBaseInput");
@@ -1269,6 +1210,7 @@
     const modelSearchInput = document.getElementById("modelSearchInput");
     const cloudModelList = document.getElementById("cloudModelList");
     const saveCloudApiBtn = document.getElementById("saveCloudApiBtn");
+    const testApiBtn = document.getElementById("testApiBtn");
     const cloudStatusMsg = document.getElementById("cloudStatusMsg");
 
     const loadLocalModelsBtn = document.getElementById("loadLocalModelsBtn");
@@ -1326,10 +1268,7 @@
     const genHudCard = document.getElementById("genHudCard");
     const exportHudCard = document.getElementById("exportHudCard");
     const hudStatusTitle = document.getElementById("hudStatusTitle");
-    const hudModelBadge = document.getElementById("hudModelBadge");
     const hudAnalysisBox = document.getElementById("hudAnalysisBox");
-    const hudHtmlCount = document.getElementById("hudHtmlCount");
-    const hudCssCount = document.getElementById("hudCssCount");
     const hudStopBtn = document.getElementById("hudStopBtn");
     const exportHudStage = document.getElementById("exportHudStage");
     const exportHudPercent = document.getElementById("exportHudPercent");
@@ -1473,13 +1412,18 @@ ${css}
       });
     }
 
+    function removeEmptyState() {
+      const empty = messagesEl.querySelector(".empty-chat");
+      if (empty) empty.remove();
+    }
+
     function renderChatHistory(history) {
       messagesEl.innerHTML = "";
       if (!history || history.length === 0) {
-        const div = document.createElement("div");
-        div.className = "msg assistant";
-        div.innerHTML = `<div class="msg-label">Motion Web</div><div>Ready. Describe any motion graphic video, attach a reference image/video, or open Settings to connect your cloud API key.</div>`;
-        messagesEl.appendChild(div);
+        const empty = document.createElement("div");
+        empty.className = "empty-chat";
+        empty.textContent = "Start a conversation or describe an animation.";
+        messagesEl.appendChild(empty);
         return;
       }
       for (const item of history) {
@@ -1526,21 +1470,16 @@ ${css}
       appState.ai = ai;
       const isApi = ai.mode === "api" && ai.hasApiKey;
       aiDot.classList.toggle("api-on", isApi);
-      const shortModel = (ai.model || "qwen2.5-coder:3b").split("/").pop();
-      activeModelLabel.textContent = isApi
-        ? `${ai.provider.toUpperCase()} • ${shortModel}`
-        : `Local • ${shortModel}`;
-      hudModelBadge.textContent = activeModelLabel.textContent;
+      aiDot.title = isApi ? `${ai.provider}: ${ai.model}` : `Local: ${ai.model}`;
     }
 
     function showGenHud() {
       setActiveTab("preview");
       genHudCard.style.display = "flex";
       exportHudCard.style.display = "none";
-      hudStatusTitle.textContent = "Analyzing prompt...";
-      hudAnalysisBox.textContent = "Directing visual design, typography, glass UI, and motion choreography...";
-      hudHtmlCount.textContent = "HTML: 0 lines";
-      hudCssCount.textContent = "CSS: 0 lines";
+      hudStatusTitle.textContent = "Analyzing...";
+      hudAnalysisBox.textContent = "";
+      hudAnalysisBox.classList.remove("has-text");
       setHudStep("analysis");
       centerHud.classList.add("visible");
     }
@@ -1560,6 +1499,7 @@ ${css}
     }
 
     function appendUserMessage(text) {
+      removeEmptyState();
       const div = document.createElement("div");
       div.className = "msg user";
       div.textContent = text;
@@ -1568,13 +1508,9 @@ ${css}
     }
 
     function createAssistantStreamBubble() {
+      removeEmptyState();
       const div = document.createElement("div");
       div.className = "msg assistant";
-
-      const label = document.createElement("div");
-      label.className = "msg-label";
-      label.textContent = "Motion Web";
-      div.appendChild(label);
 
       const indicator = document.createElement("div");
       indicator.className = "live-indicator";
@@ -1600,10 +1536,11 @@ ${css}
           body.textContent += delta;
           messagesEl.scrollTop = messagesEl.scrollHeight;
         },
-        finish(finalText) {
+        finish(finalText, isError = false) {
           indicator.remove();
           body.style.display = "block";
           body.textContent = finalText;
+          if (isError) div.classList.add("error-msg");
           messagesEl.scrollTop = messagesEl.scrollHeight;
         },
       };
@@ -1616,9 +1553,7 @@ ${css}
     }
 
     function stopGeneration() {
-      if (appState.chatAbort) {
-        appState.chatAbort.abort();
-      }
+      if (appState.chatAbort) appState.chatAbort.abort();
     }
 
     async function sendChat() {
@@ -1640,9 +1575,10 @@ ${css}
       const attachedRef = appState.reference;
       clearReference();
 
-      appendUserMessage(attachedRef ? `[Ref: ${attachedRef.fileName}]\n${text}` : text);
+      appendUserMessage(attachedRef ? `[${attachedRef.fileName}]\n${text}` : text);
       const bubble = createAssistantStreamBubble();
       let hudShown = false;
+      let completed = false;
 
       try {
         const res = await fetch("/api/chat/stream", {
@@ -1659,7 +1595,8 @@ ${css}
         });
 
         if (!res.ok || !res.body) {
-          bubble.finish("Error: Could not connect to Motion Web backend.");
+          const errData = await res.json().catch(() => ({}));
+          bubble.finish(errData.error || `Request failed (${res.status}).`, true);
           return;
         }
 
@@ -1696,20 +1633,19 @@ ${css}
                 hudShown = true;
               }
               hudAnalysisBox.textContent = payload.content;
+              hudAnalysisBox.classList.add("has-text");
               hudAnalysisBox.scrollTop = hudAnalysisBox.scrollHeight;
             } else if (payload.type === "html") {
               appState.html = payload.content;
               htmlEditor.value = payload.content;
-              hudHtmlCount.textContent = `HTML: ${payload.lines || 0} lines`;
             } else if (payload.type === "css") {
               appState.css = payload.content;
               cssEditor.value = payload.content;
-              hudCssCount.textContent = `CSS: ${payload.lines || 0} lines`;
             } else if (payload.type === "reply_delta") {
               bubble.appendReplyDelta(payload.delta);
             } else if (payload.type === "done") {
-              const suffix = payload.memoryAdded ? " (Saved style rule to AI Memory.)" : "";
-              bubble.finish(`${payload.reply}${suffix}`);
+              completed = true;
+              bubble.finish(payload.reply);
               if (payload.project) {
                 undoBtn.disabled = !payload.project.canUndo;
                 redoBtn.disabled = !payload.project.canRedo;
@@ -1730,16 +1666,22 @@ ${css}
               }
               hideCenterHud();
             } else if (payload.type === "error") {
-              bubble.finish(`Error: ${payload.error}`);
+              completed = true;
+              bubble.finish(payload.error || "Generation failed.", true);
               hideCenterHud();
             }
           }
         }
+
+        if (!completed) {
+          bubble.finish("Stream ended without a response. Check Settings > Test Key or terminal logs.", true);
+          hideCenterHud();
+        }
       } catch (err) {
         if (err.name === "AbortError") {
-          bubble.finish("Generation stopped.");
+          bubble.finish("Stopped.");
         } else {
-          bubble.finish(`Network error: ${err.message}`);
+          bubble.finish(err.message || "Network error.", true);
         }
         hideCenterHud();
       } finally {
@@ -1779,9 +1721,10 @@ ${css}
       if (data.project) hydrateProject(data.project);
     }
 
-    function setCloudStatus(text, isError = false) {
+    function setCloudStatus(text, type = "") {
       cloudStatusMsg.textContent = text;
-      cloudStatusMsg.classList.toggle("error", isError);
+      cloudStatusMsg.classList.toggle("error", type === "error");
+      cloudStatusMsg.classList.toggle("ok", type === "ok");
     }
 
     function renderCloudModels() {
@@ -1798,14 +1741,12 @@ ${css}
           const manualBtn = document.createElement("button");
           manualBtn.type = "button";
           manualBtn.className = `model-option${appState.selectedCloudModel === modelSearchInput.value.trim() ? " selected" : ""}`;
-          manualBtn.textContent = `Use exact ID: ${modelSearchInput.value.trim()}`;
+          manualBtn.textContent = modelSearchInput.value.trim();
           manualBtn.onclick = () => {
             appState.selectedCloudModel = modelSearchInput.value.trim();
             renderCloudModels();
           };
           cloudModelList.appendChild(manualBtn);
-        } else {
-          cloudModelList.innerHTML = `<div class="hint" style="padding: 8px;">No matching cloud models found.</div>`;
         }
         return;
       }
@@ -1826,13 +1767,13 @@ ${css}
     async function fetchCloudModels(useSavedKey = false) {
       const enteredKey = apiKeyInput.value.trim();
       if (!enteredKey && !useSavedKey) {
-        setCloudStatus("Paste your real API key first.", true);
+        setCloudStatus("Paste an API key first.", "error");
         return;
       }
 
       fetchCloudModelsBtn.disabled = true;
-      setCloudStatus("Connecting to provider & fetching models...");
-      cloudModelList.innerHTML = `<div class="hint" style="padding: 8px;">Fetching real models from API...</div>`;
+      setCloudStatus("Fetching models...");
+      cloudModelList.innerHTML = "";
 
       try {
         const res = await fetch("/api/ai/models/cloud", {
@@ -1848,8 +1789,7 @@ ${css}
         const data = await res.json();
 
         if (!res.ok) {
-          setCloudStatus(data.error || "Failed to fetch models.", true);
-          cloudModelList.innerHTML = `<div class="hint error" style="padding: 8px;">${data.error || "Invalid API key or provider."}</div>`;
+          setCloudStatus(data.error || "Fetch failed.", "error");
           return;
         }
 
@@ -1865,9 +1805,9 @@ ${css}
         }
 
         renderCloudModels();
-        setCloudStatus(`Loaded ${appState.cloudModels.length} models from ${data.provider.toUpperCase()}.`);
+        setCloudStatus(`${appState.cloudModels.length} models loaded.`, "ok");
       } catch (err) {
-        setCloudStatus(`Error: ${err.message}`, true);
+        setCloudStatus(err.message, "error");
       } finally {
         fetchCloudModelsBtn.disabled = false;
       }
@@ -1877,16 +1817,16 @@ ${css}
       const enteredKey = apiKeyInput.value.trim();
       const chosenModel = appState.selectedCloudModel || modelSearchInput.value.trim();
       if (!enteredKey && !appState.ai.hasApiKey) {
-        setCloudStatus("Paste an API key and fetch models first.", true);
+        setCloudStatus("Paste an API key first.", "error");
         return;
       }
       if (!chosenModel) {
-        setCloudStatus("Select or type a model ID first.", true);
+        setCloudStatus("Select a model first.", "error");
         return;
       }
 
       saveCloudApiBtn.disabled = true;
-      setCloudStatus("Saving API key & model...");
+      setCloudStatus("Saving...");
 
       try {
         const res = await fetch("/api/ai/config", {
@@ -1894,7 +1834,10 @@ ${css}
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             mode: "api",
-            provider: appState.resolvedCloudProvider || providerSelect.value,
+            provider:
+              providerSelect.value === "auto"
+                ? appState.resolvedCloudProvider || "auto"
+                : providerSelect.value,
             apiKey: enteredKey || undefined,
             baseUrl:
               providerSelect.value === "custom"
@@ -1905,22 +1848,40 @@ ${css}
         });
         const data = await res.json();
         if (!res.ok) {
-          setCloudStatus(data.error || "Failed to save.", true);
+          setCloudStatus(data.error || "Save failed.", "error");
           return;
         }
 
         updateAiHeaderBadge(data.settings.ai);
-        savedKeyBadge.textContent = `Active Key: ${data.settings.ai.maskedKey}`;
+        savedKeyBadge.textContent = data.settings.ai.maskedKey;
         apiKeyInput.value = "";
-        setCloudStatus(`Active: ${data.settings.ai.provider.toUpperCase()} • ${data.settings.ai.model}`);
+        setCloudStatus(`Saved: ${data.settings.ai.model}`, "ok");
       } finally {
         saveCloudApiBtn.disabled = false;
       }
     }
 
+    async function testSavedAi() {
+      testApiBtn.disabled = true;
+      setCloudStatus("Testing...");
+      try {
+        const res = await fetch("/api/ai/test", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) {
+          setCloudStatus(data.error || "Test failed.", "error");
+          return;
+        }
+        setCloudStatus(`Connected (${data.latencyMs}ms)`, "ok");
+      } catch (err) {
+        setCloudStatus(err.message, "error");
+      } finally {
+        testApiBtn.disabled = false;
+      }
+    }
+
     async function loadLocalModels() {
       loadLocalModelsBtn.disabled = true;
-      localStatusMsg.textContent = "Checking local Ollama...";
+      localStatusMsg.textContent = "Checking...";
       try {
         const res = await fetch("/api/ai/models/local");
         const data = await res.json();
@@ -1931,7 +1892,7 @@ ${css}
         localModelSelect.innerHTML = "";
         const list = data.models || [];
         if (list.length === 0) {
-          localModelSelect.innerHTML = `<option value="qwen2.5-coder:3b">qwen2.5-coder:3b (not pulled)</option>`;
+          localModelSelect.innerHTML = `<option value="qwen2.5-coder:3b">qwen2.5-coder:3b</option>`;
         } else {
           for (const m of list) {
             const opt = document.createElement("option");
@@ -1941,9 +1902,9 @@ ${css}
             localModelSelect.appendChild(opt);
           }
         }
-        localStatusMsg.textContent = `Found ${list.length} local Ollama model(s).`;
+        localStatusMsg.textContent = `${list.length} local model(s).`;
       } catch (err) {
-        localStatusMsg.textContent = `Local Ollama unreachable: ${err.message}`;
+        localStatusMsg.textContent = err.message;
       } finally {
         loadLocalModelsBtn.disabled = false;
       }
@@ -1964,12 +1925,12 @@ ${css}
         const data = await res.json();
         if (res.ok) {
           updateAiHeaderBadge(data.settings.ai);
-          savedKeyBadge.textContent = "No API key saved";
+          savedKeyBadge.textContent = "Local";
           appState.cloudModels = [];
           appState.selectedCloudModel = "";
-          cloudModelList.innerHTML = `<div class="hint" style="padding: 8px;">Paste your API key above and click "Fetch Models" to load real cloud models.</div>`;
-          setCloudStatus("Switched to Local Ollama.");
-          localStatusMsg.textContent = `Active Local Model: ${data.settings.ai.model}`;
+          cloudModelList.innerHTML = "";
+          setCloudStatus("");
+          localStatusMsg.textContent = `Active: ${data.settings.ai.model}`;
         }
       } finally {
         useLocalBtn.disabled = false;
@@ -1984,13 +1945,13 @@ ${css}
     function renderStorageList(videos) {
       storageList.innerHTML = "";
       if (!videos || videos.length === 0) {
-        storageList.innerHTML = `<div class="hint">No videos saved in storage yet.</div>`;
+        storageList.innerHTML = `<div class="hint">Empty</div>`;
         return;
       }
       for (const vid of videos) {
         const row = document.createElement("div");
         row.className = "storage-item";
-        row.innerHTML = `<div class="storage-meta"><div class="storage-name">${vid.name}</div><div class="storage-sub">${formatBytes(vid.sizeBytes)} • ${new Date(vid.createdAt).toLocaleString()}</div></div>`;
+        row.innerHTML = `<div class="storage-meta"><div class="storage-name">${vid.name}</div><div class="storage-sub">${formatBytes(vid.sizeBytes)}</div></div>`;
 
         const actions = document.createElement("div");
         actions.className = "storage-actions";
@@ -2021,15 +1982,11 @@ ${css}
     function renderProjectList(projectsPayload) {
       projectList.innerHTML = "";
       const list = projectsPayload?.projects || [];
-      if (list.length === 0) {
-        projectList.innerHTML = `<div class="hint">No saved projects yet.</div>`;
-        return;
-      }
       for (const p of list) {
         const isCurrent = p.id === projectsPayload.activeId;
         const row = document.createElement("div");
         row.className = `storage-item${isCurrent ? " active-row" : ""}`;
-        row.innerHTML = `<div class="storage-meta"><div class="storage-name">${p.name}${isCurrent ? " (Active)" : ""}</div><div class="storage-sub">Updated ${new Date(p.updatedAt).toLocaleString()}</div></div>`;
+        row.innerHTML = `<div class="storage-meta"><div class="storage-name">${p.name}</div></div>`;
 
         const actions = document.createElement("div");
         actions.className = "storage-actions";
@@ -2094,17 +2051,17 @@ ${css}
       }
 
       if (s.ai.mode === "api" && s.ai.hasApiKey) {
-        savedKeyBadge.textContent = `Active Key: ${s.ai.maskedKey}`;
+        savedKeyBadge.textContent = s.ai.maskedKey;
         providerSelect.value = s.ai.provider || "auto";
         customBaseInput.value = s.ai.provider === "custom" ? s.ai.baseUrl || "" : "";
         customBaseWrap.style.display = s.ai.provider === "custom" ? "flex" : "none";
         appState.selectedCloudModel = s.ai.model || "";
         fetchCloudModels(true);
       } else {
-        savedKeyBadge.textContent = "No API key saved";
+        savedKeyBadge.textContent = "Local";
         providerSelect.value = "auto";
         customBaseWrap.style.display = "none";
-        cloudModelList.innerHTML = `<div class="hint" style="padding: 8px;">Paste your API key above and click "Fetch Models" to load real models from your provider.</div>`;
+        cloudModelList.innerHTML = "";
       }
     }
 
@@ -2123,7 +2080,7 @@ ${css}
         });
         const data = await res.json();
         if (!res.ok) {
-          storageSavedMsg.textContent = data.error || "Failed to save.";
+          storageSavedMsg.textContent = data.error || "Failed.";
           return;
         }
         appState.resolution = data.settings.resolution;
@@ -2141,7 +2098,7 @@ ${css}
       const text = voiceoverInput.value.trim();
       if (!text) return;
       previewVoiceBtn.disabled = true;
-      previewVoiceBtn.textContent = "Generating...";
+      previewVoiceBtn.textContent = "...";
       try {
         const res = await fetch("/api/voiceover/preview", {
           method: "POST",
@@ -2160,7 +2117,7 @@ ${css}
         voiceAudioEl.play();
       } finally {
         previewVoiceBtn.disabled = false;
-        previewVoiceBtn.textContent = "Test Voice";
+        previewVoiceBtn.textContent = "Preview";
       }
     }
 
@@ -2175,11 +2132,13 @@ ${css}
       setActiveTab("preview");
       genHudCard.style.display = "none";
       exportHudCard.style.display = "flex";
-      exportHudStage.textContent = "Starting frame renderer...";
+      exportHudStage.textContent = "Starting export...";
       exportHudPercent.textContent = "0%";
       exportHudBar.style.width = "0%";
-      exportHudDetail.textContent = `${appState.aspectRatio} • ${durationInput.value}s @ ${fpsSelect.value} FPS`;
+      exportHudDetail.textContent = "";
       centerHud.classList.add("visible");
+
+      let completed = false;
 
       try {
         const res = await fetch("/api/export/stream", {
@@ -2197,7 +2156,7 @@ ${css}
           }),
         });
 
-        if (!res.ok || !res.body) throw new Error("Export stream could not start.");
+        if (!res.ok || !res.body) throw new Error("Export stream failed.");
 
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
@@ -2220,11 +2179,13 @@ ${css}
               exportHudStage.textContent = payload.stage || "Rendering...";
               exportHudPercent.textContent = `${payload.percent || 0}%`;
               exportHudBar.style.width = `${payload.percent || 0}%`;
-              if (typeof payload.etaSeconds === "number" && payload.etaSeconds > 0) {
-                exportHudDetail.textContent = `Estimated time left: ~${payload.etaSeconds}s`;
-              }
+              exportHudDetail.textContent =
+                typeof payload.etaSeconds === "number" && payload.etaSeconds > 0
+                  ? `~${payload.etaSeconds}s left`
+                  : "";
             } else if (payload.type === "done") {
-              exportHudStage.textContent = "Saved! Downloading MP4...";
+              completed = true;
+              exportHudStage.textContent = "Saved";
               exportHudPercent.textContent = "100%";
               exportHudBar.style.width = "100%";
               exportHudDetail.textContent = payload.fileName;
@@ -2234,16 +2195,22 @@ ${css}
               document.body.appendChild(a);
               a.click();
               a.remove();
-              setTimeout(hideCenterHud, 600);
+              setTimeout(hideCenterHud, 500);
             } else if (payload.type === "error") {
+              completed = true;
               hideCenterHud();
-              alert(`Export error: ${payload.error}`);
+              alert(payload.error || "Export failed.");
             }
           }
         }
+
+        if (!completed) {
+          hideCenterHud();
+          alert("Export ended unexpectedly.");
+        }
       } catch (err) {
         hideCenterHud();
-        if (err.name !== "AbortError") alert(`Export failed: ${err.message}`);
+        if (err.name !== "AbortError") alert(err.message);
       } finally {
         appState.exportAbort = null;
         exportBtn.disabled = false;
@@ -2320,7 +2287,7 @@ ${css}
       const file = refFileInput.files?.[0];
       if (!file) return;
       if (file.size > 18 * 1024 * 1024) {
-        alert("Please choose a reference image or short video under 18 MB.");
+        alert("File must be under 18 MB.");
         clearReference();
         return;
       }
@@ -2331,7 +2298,7 @@ ${css}
           mimeType: file.type,
           dataUrl: String(reader.result || ""),
         };
-        refChipName.textContent = `Reference: ${file.name}`;
+        refChipName.textContent = file.name;
         refChip.classList.add("visible");
       };
       reader.readAsDataURL(file);
@@ -2387,7 +2354,7 @@ ${css}
       hideCenterHud();
     });
 
-    // Settings modal closes strictly via Close button
+    // Settings modal closes strictly via its Close button
     settingsBtn.addEventListener("click", openSettingsModal);
     closeSettingsBtn.addEventListener("click", () => {
       computeModalOrigin();
@@ -2400,6 +2367,7 @@ ${css}
     fetchCloudModelsBtn.addEventListener("click", () => fetchCloudModels(false));
     modelSearchInput.addEventListener("input", renderCloudModels);
     saveCloudApiBtn.addEventListener("click", saveCloudApiConfig);
+    testApiBtn.addEventListener("click", testSavedAi);
     loadLocalModelsBtn.addEventListener("click", loadLocalModels);
     useLocalBtn.addEventListener("click", switchToLocalMode);
     saveStorageBtn.addEventListener("click", saveStorageSettings);
@@ -2409,7 +2377,7 @@ ${css}
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: newProjectName.value.trim() || "New Motion",
+          name: newProjectName.value.trim() || "Untitled",
           templateId: newProjectTemplate.value,
         }),
       });
@@ -2430,7 +2398,7 @@ ${css}
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ rules: memoryRulesInput.value }),
         });
-        if (res.ok) memorySavedMsg.textContent = "Memory updated.";
+        if (res.ok) memorySavedMsg.textContent = "Saved.";
       } finally {
         saveMemoryBtn.disabled = false;
       }
