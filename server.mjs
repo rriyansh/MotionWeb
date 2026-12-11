@@ -26,6 +26,7 @@ import {
   fetchCloudModels,
   fetchLocalOllamaModels,
   PROVIDER_PRESETS,
+  testAiConnection,
 } from "./lib/providers.mjs";
 import { extractReferenceFrames } from "./lib/reference.mjs";
 import {
@@ -84,13 +85,11 @@ app.post("/api/code", (req, res) => {
 });
 
 app.post("/api/history/undo", (_req, res) => {
-  const updated = undoActiveProject();
-  res.json({ project: serializeProject(updated) });
+  res.json({ project: serializeProject(undoActiveProject()) });
 });
 
 app.post("/api/history/redo", (_req, res) => {
-  const updated = redoActiveProject();
-  res.json({ project: serializeProject(updated) });
+  res.json({ project: serializeProject(redoActiveProject()) });
 });
 
 app.post("/api/reset", (req, res) => {
@@ -104,7 +103,7 @@ app.get("/api/projects", (_req, res) => {
 
 app.post("/api/projects", (req, res) => {
   const created = createProject({
-    name: req.body?.name || "New Motion",
+    name: req.body?.name || "Untitled",
     templateId: req.body?.templateId || "motion-web-intro",
   });
   res.json({ project: serializeProject(created), projects: listProjects() });
@@ -115,7 +114,7 @@ app.post("/api/projects/:id/select", (req, res) => {
     const active = switchProject(req.params.id);
     res.json({ project: serializeProject(active), projects: listProjects() });
   } catch (err) {
-    res.status(404).json({ error: err instanceof Error ? err.message : "Project not found." });
+    res.status(404).json({ error: err instanceof Error ? err.message : "Not found." });
   }
 });
 
@@ -147,7 +146,7 @@ app.post("/api/settings", (req, res) => {
     saveSettings(req.body || {});
     res.json({ settings: getPublicSettings(), videos: listSavedVideos() });
   } catch (err) {
-    res.status(400).json({ error: err instanceof Error ? err.message : "Failed to save settings." });
+    res.status(400).json({ error: err instanceof Error ? err.message : "Failed to save." });
   }
 });
 
@@ -170,7 +169,7 @@ app.post("/api/ai/models/cloud", async (req, res) => {
     res.json(result);
   } catch (err) {
     res.status(400).json({
-      error: err instanceof Error ? err.message : "Failed to fetch cloud models.",
+      error: err instanceof Error ? err.message : "Failed to fetch models.",
     });
   }
 });
@@ -180,7 +179,7 @@ app.get("/api/ai/models/local", async (_req, res) => {
     res.json(await fetchLocalOllamaModels());
   } catch (err) {
     res.status(400).json({
-      error: err instanceof Error ? err.message : "Failed to reach local Ollama.",
+      error: err instanceof Error ? err.message : "Ollama unreachable.",
     });
   }
 });
@@ -192,7 +191,19 @@ app.post("/api/ai/config", (req, res) => {
     res.json({ settings: getPublicSettings() });
   } catch (err) {
     res.status(400).json({
-      error: err instanceof Error ? err.message : "Failed to save AI configuration.",
+      error: err instanceof Error ? err.message : "Failed to save AI config.",
+    });
+  }
+});
+
+app.post("/api/ai/test", async (_req, res) => {
+  try {
+    const settings = loadSettings();
+    const result = await testAiConnection(settings.ai);
+    res.json({ ...result, ai: getPublicSettings().ai });
+  } catch (err) {
+    res.status(400).json({
+      error: err instanceof Error ? err.message : "Connection test failed.",
     });
   }
 });
@@ -213,13 +224,13 @@ app.post("/api/voiceover/preview", (req, res) => {
 
 app.get("/api/storage/:filename", (req, res) => {
   const found = resolveSavedVideo(req.params.filename);
-  if (!found) return res.status(404).json({ error: "Video not found." });
+  if (!found) return res.status(404).json({ error: "Not found." });
   res.download(found.fullPath, found.safeName);
 });
 
 app.delete("/api/storage/:filename", (req, res) => {
   const found = resolveSavedVideo(req.params.filename);
-  if (!found) return res.status(404).json({ error: "Video not found." });
+  if (!found) return res.status(404).json({ error: "Not found." });
   fs.unlinkSync(found.fullPath);
   res.json({ ok: true, videos: listSavedVideos() });
 });
@@ -236,7 +247,8 @@ app.post("/api/chat/stream", async (req, res) => {
   res.flushHeaders();
 
   const controller = new AbortController();
-  req.on("close", () => {
+  // Listen on res (not req) because req emits "close" as soon as POST body parsing finishes
+  res.on("close", () => {
     if (!res.writableEnded) controller.abort();
   });
 
@@ -251,7 +263,7 @@ app.post("/api/chat/stream", async (req, res) => {
 
     let referenceFrames = [];
     if (reference?.dataUrl) {
-      sendEvent({ type: "phase", phase: "analysis", label: "Extracting reference keyframes..." });
+      sendEvent({ type: "phase", phase: "analysis", label: "Extracting keyframes..." });
       referenceFrames = extractReferenceFrames(reference);
     }
 
@@ -296,7 +308,7 @@ app.post("/api/chat/stream", async (req, res) => {
     });
   } catch (err) {
     if (!controller.signal.aborted) {
-      console.error("Stream error:", err);
+      console.error("[Motion Web] Chat error:", err);
       sendEvent({
         type: "error",
         error: err instanceof Error ? err.message : "Generation failed.",
@@ -326,7 +338,7 @@ app.post("/api/export/stream", async (req, res) => {
   res.flushHeaders();
 
   const controller = new AbortController();
-  req.on("close", () => {
+  res.on("close", () => {
     if (!res.writableEnded) controller.abort();
   });
 
@@ -355,7 +367,7 @@ app.post("/api/export/stream", async (req, res) => {
     });
   } catch (err) {
     if (!controller.signal.aborted) {
-      console.error("Export error:", err);
+      console.error("[Motion Web] Export error:", err);
       sendEvent({
         type: "error",
         error: err instanceof Error ? err.message : "Video export failed.",
@@ -367,5 +379,8 @@ app.post("/api/export/stream", async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Motion Web v5 running at http://localhost:${PORT}`);
+  const s = loadSettings();
+  console.log(
+    `Motion Web running at http://localhost:${PORT} [${s.ai.mode === "api" ? `${s.ai.provider}:${s.ai.model}` : `local:${s.ai.model}`}]`
+  );
 });
