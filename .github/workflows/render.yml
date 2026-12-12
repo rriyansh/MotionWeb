@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: motionweb-render-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -30,12 +35,17 @@ jobs:
         run: npm install --prefix "$RUNNER_TEMP/motionweb-react-tests" --ignore-scripts --no-audit --no-fund react@18.3.1 react-dom@18.3.1
       - name: Verify media and standalone source exports
         run: MOTIONWEB_REACT_TEST_ROOT="$RUNNER_TEMP/motionweb-react-tests" node --test tests/export.test.mjs
-      - name: Verify browser studio workflow and downloads
+      - name: Verify browser studio workflow, script composition, and downloads
         env:
           MOTIONWEB_BROWSER_TEST: '1'
           MOTIONWEB_STUDIO_TEST: '1'
           MOTIONWEB_SOURCE_TEST: '1'
-        run: node --test tests/browser-reference.test.mjs tests/browser-provider.test.mjs tests/browser-layout.test.mjs
+        run: >-
+          node --test
+          tests/browser-reference.test.mjs
+          tests/browser-provider.test.mjs
+          tests/browser-layout.test.mjs
+          tests/workbench.test.mjs
       - name: Verify offline browser audio and mixed exports
         run: MOTIONWEB_AUDIO_TEST=1 MOTIONWEB_FFMPEG=/usr/bin/ffmpeg node --test tests/audio-studio.test.mjs tests/browser-audio.test.mjs
       - name: Verify Studio Glass responsive motion and media export
