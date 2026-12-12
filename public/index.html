@@ -569,6 +569,29 @@
       gap: 12px;
     }
 
+    .layout-inspector {
+      background: #141517;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 16px;
+      font-size: .78rem;
+      overflow-wrap: anywhere;
+    }
+    .layout-inspector summary { width: fit-content; cursor: pointer; color: var(--text); }
+    .layout-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; }
+    .layout-actions label { display: inline-flex; align-items: center; gap: 5px; }
+    .layout-actions input { accent-color: #a6a8f0; }
+    .layout-readout { min-height: 1.2em; margin: 7px 0 1px; line-height: 1.4; }
+    .layout-readout[data-warning="true"] { color: #ffd39c; }
+    .safe-area-guide {
+      position: absolute;
+      inset: 5%;
+      z-index: 2;
+      border: 1px dashed rgba(185, 207, 255, .8);
+      pointer-events: none;
+      box-shadow: 0 0 0 1px rgba(0,0,0,.42);
+    }
+
     .timeline-time {
       font-size: 11.5px;
       font-variant-numeric: tabular-nums;
@@ -1087,7 +1110,8 @@
       <div class="preview-shell" id="previewPane">
         <div class="stage-container" id="stageContainer">
           <div class="frame-wrapper" id="frameWrapper">
-            <iframe id="previewFrame" sandbox="allow-scripts"></iframe>
+            <iframe id="previewFrame" title="Motion preview" sandbox="allow-scripts"></iframe>
+            <div class="safe-area-guide" id="safeAreaGuide" aria-hidden="true" hidden></div>
           </div>
         </div>
 
@@ -1097,6 +1121,17 @@
           <input type="range" class="timeline-slider" id="timelineSlider" aria-label="Seek animation timeline" min="0" max="12000" value="0" step="10" />
           <span class="timeline-time" id="timelineTime">0.00s / 12.0s</span>
         </div>
+
+        <details class="layout-inspector" id="layoutInspector">
+          <summary>Layout check &amp; frame steps</summary>
+          <div class="layout-actions">
+            <button class="btn compact" id="layoutPrev" type="button">Previous frame</button>
+            <button class="btn compact" id="layoutNext" type="button">Next frame</button>
+            <label><input type="checkbox" id="layoutGuide"> 5% guide</label>
+            <label><input type="checkbox" id="layoutStrict"> Check every media export frame</label>
+          </div>
+          <p class="layout-readout" id="layoutStatus" role="status"></p>
+        </details>
 
         <div class="center-hud" id="centerHud">
           <div class="hud-card" id="genHudCard">
@@ -1484,12 +1519,80 @@
     const timelineSlider = document.getElementById("timelineSlider");
     const timelineTime = document.getElementById("timelineTime");
     const sceneTrack = document.getElementById("sceneTrack");
+    const layoutInspector = document.getElementById("layoutInspector");
+    const layoutStatus = document.getElementById("layoutStatus");
+    const layoutGuide = document.getElementById("layoutGuide");
+    const layoutStrict = document.getElementById("layoutStrict");
+    const safeAreaGuide = document.getElementById("safeAreaGuide");
+    const mediaExportFormats = new Set(["mp4", "webm", "gif", "png-sequence"]);
+    let measureMotionGeometry;
+    let layoutTimer;
+    let layoutDocumentToken = "";
+    let layoutRequest = 0;
+    let strictLayoutOverride = null;
+    let previewTimeMs = 0;
+
+    function layoutText(message, warning = false) {
+      layoutStatus.textContent = message;
+      layoutStatus.dataset.warning = String(warning);
+    }
+
+    function showGeometry(report, prefix) {
+      if (!report || typeof report !== "object") return;
+      const time = Number.isFinite(report.timeMs) ? ` at ${(report.timeMs / 1000).toFixed(3)}s` : "";
+      const coverage = Number.isSafeInteger(report.checkedFrames) && Number.isSafeInteger(report.totalFrames)
+        ? ` (${report.checkedFrames}/${report.totalFrames} frames checked)`
+        : "";
+      const warnings = Array.isArray(report.issues) ? report.issues.slice(0, 3) : [];
+      const names = value => typeof value === "string" ? value.slice(0, 60) : "layer";
+      if (warnings.length) {
+        const detail = warnings.map(item => item.type === "collision"
+          ? `${names(item.layer)} overlaps ${names(item.other)}`
+          : item.type === "clipping" ? `${names(item.layer)} has clipped content`
+          : `${names(item.layer)} outside ${item.safeInset ? "the studio safe area" : "layout bounds"}`).join("; ");
+        layoutText(`${prefix}${time}: ${detail}${coverage}.`, true);
+      } else if (report.truncated) {
+        layoutText(`${prefix}${time}: too many declared layers to verify.`, true);
+      } else if (!report.layerCount) {
+        layoutText(`No visible declared layers at this frame${coverage}. Add data-motion-safe to content and group collision peers.`);
+      } else {
+        layoutText(`${prefix}${time}: no issues in ${report.layerCount} declared layer(s)${coverage}.`);
+      }
+    }
+
+    function scheduleLayoutCheck() {
+      clearTimeout(layoutTimer);
+      if (!layoutInspector.open || appState.playing) return;
+      if (!measureMotionGeometry) {
+        layoutText("Layout measurement is unavailable.", true);
+        return;
+      }
+      layoutTimer = setTimeout(() => previewFrame.contentWindow?.postMessage({
+        type: "mw_measure", token: layoutDocumentToken, request: ++layoutRequest,
+      }, "*"), 65);
+    }
+
+    function stepPreviewFrame(delta) {
+      const fps = Number(fpsSelect.value) || 30;
+      const end = Math.max(0, Math.round(getDurationMs() * fps / 1000) - 1);
+      const next = Math.max(0, Math.min(end, Math.round(previewTimeMs * fps / 1000) + delta));
+      seekPreview(next * 1000 / fps);
+    }
+
+    function syncLayoutControls() {
+      const media = mediaExportFormats.has(exportFormat.value);
+      layoutStrict.disabled = !media || !measureMotionGeometry || Boolean(appState.exportAbort);
+      layoutStrict.parentElement.title = media ? "Stop export if declared layers violate layout geometry." : "Layout checks apply to media, not source exports.";
+    }
+
     function seekPreview(ms) {
       stopEffects();
       appState.playing = false;
       playPauseBtn.textContent = "Play";
+      previewTimeMs = ms;
       updateTimelineDisplay(ms);
       previewFrame.contentWindow?.postMessage({ type: "mw_seek", ms }, "*");
+      scheduleLayoutCheck();
     }
     function showSceneTrack(source) {
       sceneTrack.replaceChildren();
@@ -1552,7 +1655,11 @@
 
     function buildPreviewDoc(html, css, totalMs) {
       const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, "0")).join("");
+      layoutDocumentToken = nonce;
+      const geometryCode = measureMotionGeometry ? measureMotionGeometry.toString() : "() => null";
       const bridgeScript = `(function(){
+        const measureGeometry = (${geometryCode});
+        const layoutToken = "${nonce}";
         var TOTAL_MS = ${totalMs};
         var playing = true;
         var currentMs = 0;
@@ -1594,6 +1701,9 @@
             currentMs = Math.max(0, Math.min(TOTAL_MS, Number(msg.ms) || 0));
             syncAnims(currentMs, true);
             window.parent.postMessage({ type: "mw_time", ms: currentMs }, "*");
+          } else if (msg.type === "mw_measure" && msg.token === layoutToken && Number.isSafeInteger(msg.request) && !playing) {
+            var report = measureGeometry({ timeMs: currentMs });
+            window.parent.postMessage({ type: "mw_geometry", token: layoutToken, request: msg.request, report }, "*");
           } else if (msg.type === "mw_toggle") {
             playing = Boolean(msg.playing);
             lastTick = performance.now();
@@ -1648,9 +1758,12 @@ ${css}
         cssEditor.value = appState.css;
       }
       appState.playing = true;
+      previewTimeMs = 0;
       playPauseBtn.textContent = "Pause";
+      if (layoutInspector.open) layoutText("Pause or step through the scene to check this frame.");
       updateTimelineDisplay(0);
       showSceneTrack(htmlEditor.value);
+      layoutStrict.checked = strictLayoutOverride ?? /\bdata-motion-layout=["']studio["']/.test(htmlEditor.value);
       requestAnimationFrame(updateStageScale);
       previewFrame.srcdoc = buildPreviewDoc(htmlEditor.value, cssEditor.value, getDurationMs());
     }
@@ -2731,6 +2844,8 @@ ${css}
       exportResolution.disabled = true;
       exportBtn.textContent = "Exporting...";
       const format = exportFormat.value;
+      const geometryCheck = layoutStrict.checked && mediaExportFormats.has(format) ? "strict" : "off";
+      syncLayoutControls();
       const fps = Number(fpsSelect.value) || 60;
 
       setActiveTab("preview");
@@ -2755,6 +2870,7 @@ ${css}
             aspectRatio: appState.aspectRatio,
             duration: Number(durationInput.value) || 12,
             format,
+            ...(geometryCheck !== "off" ? { geometryCheck } : {}),
             resolution: exportResolution.value,
             fps: format === "gif" ? Math.min(60, fps) : fps,
             voiceover: ["mp4", "webm"].includes(format) ? voiceoverInput.value.trim() : "",
@@ -2790,6 +2906,9 @@ ${css}
                 typeof payload.etaSeconds === "number" && payload.etaSeconds > 0
                   ? `~${payload.etaSeconds}s left`
                   : "";
+            } else if (payload.type === "geometry") {
+              layoutInspector.open = true;
+              showGeometry(payload.report, "Export layout");
             } else if (payload.type === "done") {
               completed = true;
               exportHudStage.textContent = "Saved";
@@ -2824,6 +2943,7 @@ ${css}
         if (err.name !== "AbortError") alert(err.message);
       } finally {
         appState.exportAbort = null;
+        syncLayoutControls();
         exportBtn.disabled = false;
         exportFormat.disabled = false;
         exportResolution.disabled = false;
@@ -2854,16 +2974,34 @@ ${css}
     }
 
     window.addEventListener("message", (e) => {
-      if (e.source === previewFrame.contentWindow && e.data?.type === "mw_time" && Number.isFinite(e.data.ms)) {
+      if (e.source !== previewFrame.contentWindow) return;
+      if (e.data?.type === "mw_time" && Number.isFinite(e.data.ms)) {
+        previewTimeMs = e.data.ms;
         updateTimelineDisplay(e.data.ms);
         syncEffects(e.data.ms);
+      } else if (e.data?.type === "mw_geometry" && e.data.token === layoutDocumentToken
+          && e.data.request === layoutRequest && layoutInspector.open && !appState.playing
+          && Math.abs((e.data.report?.timeMs ?? -100) - previewTimeMs) < 1) {
+        showGeometry(e.data.report, "Preview");
       }
     });
+
+    layoutInspector.addEventListener("toggle", () => {
+      if (layoutInspector.open && !layoutStatus.textContent) {
+        if (appState.playing) layoutText("Pause or step through the scene to check this frame.");
+        else scheduleLayoutCheck();
+      }
+    });
+    layoutPrev.addEventListener("click", () => stepPreviewFrame(-1));
+    layoutNext.addEventListener("click", () => stepPreviewFrame(1));
+    layoutGuide.addEventListener("change", () => { safeAreaGuide.hidden = !layoutGuide.checked; });
+    layoutStrict.addEventListener("change", () => { strictLayoutOverride = layoutStrict.checked; });
+    exportFormat.addEventListener("change", syncLayoutControls);
 
     window.addEventListener("keydown", (e) => {
       const tag = document.activeElement?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (e.code === "Space" && appState.activeTab === "preview") {
+      if (e.code === "Space" && appState.activeTab === "preview" && tag !== "BUTTON" && tag !== "SUMMARY") {
         e.preventDefault();
         playPauseBtn.click();
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
@@ -2878,6 +3016,8 @@ ${css}
       if (!appState.playing) stopEffects();
       playPauseBtn.textContent = appState.playing ? "Pause" : "Play";
       previewFrame.contentWindow?.postMessage({ type: "mw_toggle", playing: appState.playing }, "*");
+      if (appState.playing && layoutInspector.open) layoutText("Pause or step through the scene to check this frame.");
+      else scheduleLayoutCheck();
     });
 
     timelineSlider.addEventListener("input", () => {
@@ -3238,7 +3378,10 @@ ${css}
     new ResizeObserver(updateStageScale).observe(stageContainer);
     window.addEventListener("resize", updateStageScale);
     refreshProviderForm();
-    loadInitialState();
+    import("/layout-geometry.mjs")
+      .then(module => { measureMotionGeometry = module.measureMotionGeometry; })
+      .catch(() => { /* Keep the editor usable if measurement is unavailable. */ })
+      .finally(() => { syncLayoutControls(); return loadInitialState(); });
   </script>
 </body>
 </html>

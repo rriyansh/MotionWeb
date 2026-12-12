@@ -32,8 +32,12 @@ export function measureMotionGeometry({ timeMs = 0 } = {}, doc = document) {
     const label = (el.getAttribute("data-motion-label") || el.id || `layer ${i + 1}`).trim().slice(0, 96) || `layer ${i + 1}`;
     const group = (el.getAttribute("data-motion-collision") || "").trim();
     const box = { x: round(rect.x), y: round(rect.y), width: round(rect.width), height: round(rect.height) };
-    if (rect.left < -epsilon || rect.top < -epsilon || rect.right > width + epsilon || rect.bottom > height + epsilon) {
-      add({ type: "overflow", layer: label, box });
+    const studio = el.closest('[data-motion-layout="studio"]');
+    const safeInset = studio && studio !== el ? 0.05 : 0;
+    const insetX = width * safeInset;
+    const insetY = height * safeInset;
+    if (rect.left < insetX - epsilon || rect.top < insetY - epsilon || rect.right > width - insetX + epsilon || rect.bottom > height - insetY + epsilon) {
+      add({ type: "overflow", layer: label, box, ...(safeInset ? { safeInset } : {}) });
     }
     if (el instanceof view.HTMLElement) {
       const axes = [];
