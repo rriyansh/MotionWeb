@@ -926,10 +926,10 @@
               <input type="number" id="durationInput" aria-label="Duration in seconds" value="12" min="1" max="30" step="0.1" />s
             </label>
             <label class="param">
-              <select id="fpsSelect">
+              <select id="fpsSelect" aria-label="Video frame rate">
                 <option value="30">30 FPS</option>
                 <option value="60">60 FPS</option>
-                <option value="120" selected>120 FPS</option>
+                <option value="120">120 FPS</option>
               </select>
             </label>
             <button class="btn compact" id="voiceToggleBtn">Audio</button>
@@ -1203,7 +1203,7 @@
             <div class="field">
               <label for="defaultFpsSelect">Default FPS</label>
               <select id="defaultFpsSelect">
-                <option value="30">30 FPS</option>
+                <option value="30">30 FPS · Fast preview</option>
                 <option value="60">60 FPS</option>
                 <option value="120">120 FPS</option>
               </select>
@@ -1755,7 +1755,7 @@ ${css}
             message: text,
             aspectRatio: appState.aspectRatio,
             duration: Number(durationInput.value) || 12,
-            fps: Number(fpsSelect.value) || 120,
+            fps: Number(fpsSelect.value) || 30,
             reference: attachedRef,
             allowCloudReference: Boolean(attachedRef),
           }),
@@ -2538,7 +2538,7 @@ ${css}
         appState.resolution = data.settings.resolution || "720p";
         exportResolution.value = appState.resolution;
         if (!exportResolution.value) exportResolution.value = "720p";
-        fpsSelect.value = String(data.settings.defaultFps || 120);
+        fpsSelect.value = String(data.settings.defaultFps || 30);
         if (data.settings.ai) updateAiHeaderBadge(data.settings.ai);
       }
       if (data.project) hydrateProject(data.project);
