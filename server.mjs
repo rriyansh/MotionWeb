@@ -23,6 +23,7 @@ import {
   updateActiveProject,
 } from "./lib/projects.mjs";
 import {
+  AiProviderError,
   fetchCloudModels,
   fetchLocalOllamaModels,
   PROVIDER_PRESETS,
@@ -156,23 +157,10 @@ app.post("/api/settings", (req, res) => {
 
 app.post("/api/ai/models/cloud", async (req, res) => {
   try {
-    const current = loadSettings();
-    const { provider, apiKey, baseUrl, useSavedKey } = req.body || {};
-    const effectiveKey =
-      typeof apiKey === "string" && apiKey.trim()
-        ? apiKey.trim()
-        : useSavedKey && current.ai.mode === "api"
-          ? current.ai.apiKey
-          : "";
-
-    const result = await fetchCloudModels({
-      provider,
-      apiKey: effectiveKey,
-      baseUrl: baseUrl || (provider === "custom" ? current.ai.baseUrl : ""),
-    });
+    const result = await fetchCloudModels(req.body || {}, loadSettings().ai);
     res.json(result);
   } catch (err) {
-    res.status(400).json({
+    res.status(err instanceof AiProviderError ? err.status : 400).json({
       error: err instanceof Error ? err.message : "Failed to fetch models.",
     });
   }
@@ -190,8 +178,8 @@ app.get("/api/ai/models/local", async (_req, res) => {
 
 app.post("/api/ai/config", (req, res) => {
   try {
-    const { mode, provider, apiKey, baseUrl, model, clearKey } = req.body || {};
-    saveSettings({ ai: { mode, provider, apiKey, baseUrl, model, clearKey } });
+    const { mode, provider, apiKey, baseUrl, model, clearKey, freeOnly, allowCloudText } = req.body || {};
+    saveSettings({ ai: { mode, provider, apiKey, baseUrl, model, clearKey, freeOnly, allowCloudText } });
     res.json({ settings: getPublicSettings() });
   } catch (err) {
     res.status(400).json({
@@ -206,7 +194,7 @@ app.post("/api/ai/test", async (_req, res) => {
     const result = await testAiConnection(settings.ai);
     res.json({ ...result, ai: getPublicSettings().ai });
   } catch (err) {
-    res.status(400).json({
+    res.status(err instanceof AiProviderError ? err.status : 400).json({
       error: err instanceof Error ? err.message : "Connection test failed.",
     });
   }
