@@ -978,7 +978,7 @@
         <div class="composer">
           <input type="file" id="refFileInput" accept="image/png,image/jpeg,image/webp" style="display: none;" />
           <button class="btn compact" id="attachRefBtn" title="Attach an image to the chat request">Image</button>
-          <textarea id="promptInput" rows="1" placeholder="Message Motion Web..."></textarea>
+          <textarea id="promptInput" rows="1" placeholder="Message Motion Web or type /script Hook | Caption | CTA…"></textarea>
           <button class="btn primary" id="sendBtn">Send</button>
         </div>
       </div>
@@ -1720,10 +1720,15 @@ ${css}
       const text = promptInput.value.trim();
       if (!text) return;
 
-      const usingHosted = hostedActive(appState.ai);
+      const localScript = /^\/script(?:\s|$)/i.test(text);
+      const usingHosted = !localScript && hostedActive(appState.ai);
       const usingKilo = usingHosted && appState.ai.provider === "kilo";
       const hostedFailure = "The hosted model could not finish. Check provider access, limits and the active model in Settings.";
       const attachedRef = appState.reference;
+      if (attachedRef && localScript) {
+        alert("Remove the reference attachment to use /script locally.");
+        return;
+      }
       if (attachedRef && (appState.ai.mode !== "api" || !appState.ai.hasApiKey)) {
         alert("An image can only be sent to a configured API model. Remove the image to send text only.");
         return;
