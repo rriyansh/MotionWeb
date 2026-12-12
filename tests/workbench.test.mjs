@@ -87,6 +87,24 @@ test("editor starts on loopback and serves a template without API keys", { timeo
           await page.getByText(/Created an editable 3-beat script/).waitFor();
           assert.equal(await page.locator("#voiceoverInput").inputValue(),
             "Browser hook\nBrowser caption\nBrowser CTA");
+          const frame = page.frameLocator("#previewFrame");
+          const scene = frame.locator(".kinetic-script");
+          await page.locator("#promptInput").fill("/script Business rollout | Approval received");
+          await page.locator("#promptInput").press("Enter");
+          await frame.getByText("Approval received", { exact: true }).waitFor({ state: "attached" });
+          assert.equal(await scene.evaluate(el => getComputedStyle(el).backgroundImage), "none");
+          assert.equal(await scene.evaluate(el => getComputedStyle(el).color), "rgb(249, 248, 245)");
+
+          await page.setViewportSize({ width: 393, height: 852 });
+          await page.emulateMedia({ reducedMotion: "reduce" });
+          await page.locator("#promptInput").fill("/script Café launch | Open tomorrow");
+          await page.locator("#promptInput").press("Enter");
+          await frame.getByText("Open tomorrow", { exact: true }).waitFor({ state: "visible" });
+          assert.match(await scene.evaluate(el => getComputedStyle(el).backgroundImage), /linear-gradient/);
+          assert.deepEqual(await frame.locator(".kinetic-beat").evaluateAll(nodes =>
+            nodes.map(el => [getComputedStyle(el).animationName, getComputedStyle(el).opacity])),
+            [["none", "1"], ["none", "1"]]);
+          assert.deepEqual(await frame.locator(".kinetic-beat").allTextContents(), ["Café launch", "Open tomorrow"]);
         } finally {
           await browser.close();
         }

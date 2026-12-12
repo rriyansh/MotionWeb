@@ -22,9 +22,15 @@ export function buildLayoutDirection(ratio, { compact = false, duration = 12, fp
   const layout = `Safe flow: ${plan.layout}. Keep readable content in normal grid/flex flow, then animate child wrappers. Reserve about 7% edge clearance; wrap long text, use min-width:0 on tracks and shrink decorative elements before type.`;
   const media = `Media & devices: preserve the supplied image/video aspect ratio with object-fit:contain. Use cover only for decorative backgrounds where crop cannot remove meaning. Match device to the requested format (${plan.device}); never stretch media or invent branding.`;
   const glass = "Glass: optional, never override a flat or matte brief. At most one static frosted layer per focal region: 1px alpha edge, restrained shadow, 12–18px static blur and near-opaque fallback. Never animate blur or stack frosted layers.";
-  const timing = `Choreography: establish one focal hierarchy per beat. Separate outgoing/incoming text with non-overlapping visible windows. Hold the closing frame, including frame ${Math.round(time * rate) - 1}; aim for at least ${minimum} frames of final hold. Prefer transform/opacity with cubic-bezier(0.22,1,0.36,1). Use one contained anticipation or damped settle, not both repeatedly; stagger 60–100ms only if it fits the slot. Keep the camera still while reading or listening to narration.`;
+  const timing = `Choreography: establish one focal hierarchy per beat. Separate outgoing/incoming text with non-overlapping visible windows. Hold the closing frame, including frame ${Math.round(time * rate) - 1}; aim for at least ${minimum} frames of final hold. Prefer transform/opacity with cubic-bezier(0.22,1,0.36,1). Use one contained anticipation or damped settle, not both repeatedly; stagger 30–60ms only if it fits the slot. Keep the camera still while reading or listening to narration.`;
   const peers = 'Audit markers: assign data-motion-collision="content" to sibling readable boxes that must not touch or cross; give intentionally overlapping or independent visuals a separate group or no marker. Never use a wrapper and its child as collision peers.';
-  if (compact) return [layout, peers, media, glass, timing].join("\n");
+  if (compact) return [
+    `Safe flow: ${plan.layout}. Use normal grid/flex flow, allow wrapping and keep 7% edge clearance.`,
+    'Mark readable siblings with data-motion-collision="content", not wrappers and descendants.',
+    `Media: use object-fit:contain; preserve the native ratio. Device cue: ${plan.device}.`,
+    "Glass: optional single static layer, 1px edge, readable fallback. Never animate blur.",
+    `Keep visible text slots separate; hold the close including frame ${Math.round(time * rate) - 1}. Keep camera still under narration.`,
+  ].join("\n");
   return [
     layout,
     "Frame contract: put [data-motion-safe] on the full-frame relative stage and on meaningful text/device/media content boxes; place those boxes within the inner padded safe grid. Reserve [data-motion-decoration] for clipped decorative backgrounds, not text or controls.",

@@ -1,3 +1,4 @@
+import { describeVisualPreset, selectVisualPreset } from "./visual-system.mjs";
 import { buildLayoutDirection } from "./layout-director.mjs";
 
 export const MAX_STUDIO_BRIEF_LENGTH = 3_000;
@@ -26,7 +27,6 @@ const styles = Object.freeze({
   editorial: {
     name: "Editorial",
     type: "Use a stable reading grid, one high-contrast display line, and restrained captions. Test legibility at thumbnail size.",
-    color: "Matte neutrals with one accent; sample fallback #15161A / #F3F1EB / #C6AA74. Brand palette overrides this.",
     easing: "Settle with cubic-bezier(0.22, 1, 0.36, 1), then hold. Prefer low travel and clean cuts to decoration.",
     action: "Open on the headline; reveal one supporting idea; hold a clean end card.",
     audio: "Optional quiet transition tick, with silence during reading holds.",
@@ -34,7 +34,6 @@ const styles = Object.freeze({
   product: {
     name: "Product Reveal",
     type: "Lead with one bold short headline. Center a single product or UI focal point and keep the supporting copy secondary.",
-    color: "One contrasting accent against a graphite backdrop; sample fallback #10131A / #F7F8FB / #7E9FFF. Use exact supplied colors first.",
     easing: "Use cubic-bezier(0.20, 0.80, 0.20, 1) for entrances. Add at most a shallow tilt to the product, not to reading text.",
     action: "Show the friction first, then show one recognizable product action that resolves it. Hold the outcome or the exact CTA if supplied. Avoid a long logo intro or unrelated glamour shot.",
     audio: "Optional soft reveal whoosh and one end-card tick; duck under narration.",
@@ -42,7 +41,6 @@ const styles = Object.freeze({
   kinetic: {
     name: "Kinetic Type",
     type: "Put one verb or central idea on each beat. Keep supporting labels small and leave a clean wordmark-safe margin.",
-    color: "A high-contrast two-tone base and one accent; sample fallback #17131C / #FFF5FF / #CF9AE2. Preserve the brand palette when given.",
     easing: "Match the motion to the word. Use cubic-bezier(0.22, 1, 0.36, 1) as the default and at most one restrained overshoot.",
     action: "Set an opening hit, articulate one verb or phrase at a time, then settle to a static readable finish.",
     audio: "Optional short per-beat accents; do not fill every transition with sound.",
@@ -82,6 +80,7 @@ export function createStudioBrief({ message, ratio, duration, fps, style }) {
     : /\b(app|launch|product|promo|interface|dashboard|feature|demo)\b/i.test(text) || /(?:ऐप|लॉन्च|प्रोडक्ट)/u.test(text) ? "product"
     : "editorial";
   const design = Object.hasOwn(styles, style) ? styles[style] : styles[defaultStyle];
+  const visual = selectVisualPreset(text);
   const totalFrames = Math.round(span * fps);
   const frame = (fraction) => Math.round(totalFrames * fraction);
   const chapterTiming = design.beats && span >= 3
@@ -98,7 +97,8 @@ export function createStudioBrief({ message, ratio, duration, fps, style }) {
     `Layout: ${ratio}.
 ${buildLayoutDirection(ratio, { compact: true, duration: span, fps })}`,
     `Typography: ${design.type}`,
-    `Palette: ${design.color}`,
+    ...(design.color ? [`Visual cues: ${design.color}`] : []),
+    describeVisualPreset(visual, { compact: true }),
     `Motion: ${design.easing}`,
     `Audio: ${design.audio} Treat cues as suggestions only; do not play audio from generated code.`,
   ].join("\n");
