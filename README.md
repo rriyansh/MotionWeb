@@ -1,5 +1,5 @@
 # MotionWeb Studio
-Current version: **1.0.0**. See the [changelog](CHANGELOG.md).
+[Stable release v1.0.0](https://github.com/rriyansh/MotionWeb/releases/tag/v1.0.0) · [Changelog](CHANGELOG.md) · [Workbench CI](https://github.com/rriyansh/MotionWeb/actions/workflows/ci.yml) · [Render CI](https://github.com/rriyansh/MotionWeb/actions/workflows/render.yml)
 
 Turn an HTML/CSS animation or a reference clip into an editable short, then render it frame by frame. **No account or API key is needed for templates, manual editing, reference analysis, or export.** Optional AI is local-first; hosted generation uses the key and limits of the provider you choose.
 
@@ -7,6 +7,15 @@ Turn an HTML/CSS animation or a reference clip into an editable short, then rend
 
 
 [Studio Auto-Enhance](docs/studio-auto-enhance.md) helps you draft and review motion direction before sending it to a model. It is optional and runs locally.
+
+## Pick a starting point
+
+| I want to… | Start here |
+| --- | --- |
+| Edit an animation without an AI account | [Run the editor](#quickstart-editor-without-an-api-key), then open **Settings → Projects**. |
+| Build a scene from a short prompt, entirely offline | [Compose a studio scene](#compose-a-studio-scene). |
+| Study a reference clip without uploading it | [Analyze a reference video](#analyze-a-reference-video-without-uploading-it). |
+| Share an animation as video or source | [Check export requirements and formats](#export-behavior). |
 
 ## Compose a studio scene
 
@@ -103,14 +112,35 @@ flowchart LR
 
 The workbench uses [Express routes](server.mjs), [saved project snapshots](lib/projects.mjs), a [sandboxed browser editor](public/index.html), [local reference sampling](public/reference-analysis.mjs), and an [export renderer](lib/exporter.mjs). Keep it on loopback. It is not an authenticated multi-user service.
 
+## Export troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Playwright says its Chromium executable is missing | Run `npm run setup:browser` from this checkout. If `MOTIONWEB_CHROMIUM_EXECUTABLE` is set, confirm it points to a compatible browser or unset it and restart. |
+| MP4, WebM, or GIF fails before encoding | Run `ffmpeg -version` in the same shell as MotionWeb. Install FFmpeg on PATH or point `MOTIONWEB_FFMPEG` at its executable and restart the server. PNG ZIP and source formats use Chromium but do not require FFmpeg. |
+| Video renders but offline narration is unavailable | Run `ffmpeg -filters` and check for `flite`. Use a build with the filter for narration, or export with the script empty to keep procedural effects only. |
+| Browser preview works but the reference cannot be decoded | Re-encode the reference as H.264 MP4 or VP8/VP9 WebM. A supported file extension does not guarantee the browser can read its codec. |
+
 ## Verification
 
+Fast local and server checks:
+
 ```sh
+npm ci --ignore-scripts
 npm test
-MOTIONWEB_BROWSER_TEST=1 MOTIONWEB_STUDIO_TEST=1 MOTIONWEB_SOURCE_TEST=1 MOTIONWEB_TEST_RENDER=1 npm test
 ```
 
-The default suite runs fast local and server checks. The broader command additionally requires Chromium and FFmpeg. Browser Gemma and hosted provider UI tests use deterministic fixtures to verify transport, credential isolation, safe errors, and local fallback. They are not evidence of live GPU inference or a provider's current quota. Use a genuine provider credential only in the local settings panel to test that provider. Use `MOTIONWEB_TEST_CHROMIUM` and `MOTIONWEB_CHROMIUM_EXECUTABLE` to point tests and renderer at an installed browser.
+To reproduce the render workflow on a POSIX shell, install FFmpeg (including `ffprobe` and the `flite` filter) and `unzip` on PATH, then run:
+
+```sh
+npm run setup:browser
+react_fixture="$(mktemp -d)"
+npm install --prefix "$react_fixture" --ignore-scripts --no-audit --no-fund react@18.3.1 react-dom@18.3.1
+MOTIONWEB_BROWSER_TEST=1 MOTIONWEB_STUDIO_TEST=1 MOTIONWEB_SOURCE_TEST=1 \
+MOTIONWEB_TEST_RENDER=1 MOTIONWEB_AUDIO_TEST=1 MOTIONWEB_REACT_TEST_ROOT="$react_fixture" npm test
+```
+
+The React install is a test fixture, not a workbench dependency. Browser Gemma and hosted provider UI tests use deterministic fixtures to verify transport, credential isolation, safe errors, and local fallback. They are not evidence of live GPU inference or a provider's current quota. Use a genuine provider credential only in the local settings panel to test that provider. Use `MOTIONWEB_TEST_CHROMIUM` and `MOTIONWEB_CHROMIUM_EXECUTABLE` to point tests and renderer at an installed browser.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSE](LICENSE).
 
