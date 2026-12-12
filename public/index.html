@@ -232,7 +232,20 @@
       border: 1px solid var(--border);
     }
 
-    .voice-drawer.open { display: flex; }
+    .voice-drawer.open { display: flex; max-height: min(390px, 48dvh); overflow: auto; }
+    .voice-drawer > * { flex-shrink: 0; }
+    #audioCueList input {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font: inherit;
+      padding: 4px 6px;
+    }
+    .voice-drawer .inline-row { flex-wrap: wrap; }
+    .voice-drawer label { max-width: 100%; }
+    .voice-drawer select { max-width: min(100%, 15rem); }
+    #audioCueList { max-height: 10rem; overflow-y: auto; }
 
     .voice-drawer textarea {
       width: 100%;
@@ -696,6 +709,8 @@
       html, body { overflow: auto; }
       .app { display: flex; flex-direction: column; width: 100%; min-height: 100dvh; height: auto; }
       .sidebar { min-height: 340px; max-height: 560px; }
+      .sidebar:has(.voice-drawer.open) { max-height: none; }
+      .voice-drawer.open { max-height: none; }
       .workspace { min-height: 620px; }
       .work-area.is-split .code-pane { min-height: 230px; }
     }
@@ -937,12 +952,28 @@
         </div>
 
         <div class="voice-drawer" id="voiceDrawer">
-          <div class="inline-row" style="justify-content: space-between;">
-            <select id="voiceSelect"></select>
-            <button class="btn compact" id="previewVoiceBtn">Preview</button>
+          <textarea id="voiceoverInput" maxlength="4000" aria-label="Voiceover script" placeholder="Voiceover script…"></textarea>
+          <div class="inline-row">
+            <label>Device voice <select id="browserVoice" aria-label="Device voice"></select></label>
+            <button class="btn compact" id="previewVoiceBtn" type="button">Speak on device</button>
+            <button class="btn compact" id="stopVoiceBtn" type="button">Stop</button>
           </div>
-          <textarea id="voiceoverInput" placeholder="Voiceover script..."></textarea>
+          <div class="inline-row">
+            <label>Render voice <select id="voiceSelect" aria-label="Rendered English voice"></select></label>
+            <button class="btn compact" id="renderVoiceBtn" type="button">Preview rendered voice</button>
+          </div>
+          <p class="hint">Device voices preview locally and aren't recorded. Rendered English voice uses offline FFmpeg with the flite filter and is included in MP4/WebM. Leave the script empty for effects only.</p>
           <audio id="voiceAudioEl" controls style="display: none; width: 100%; height: 30px;"></audio>
+          <div class="inline-row">
+            <label>Effect <select id="effectType" aria-label="Effect"><option value="beat">Beat</option><option value="whoosh">Whoosh</option><option value="click">Click</option></select></label>
+            <button class="btn compact" id="addEffect" type="button">Add at playhead</button>
+            <button class="btn compact" id="addBeats" type="button">Add 120 BPM beat</button>
+            <button class="btn compact" id="toggleEffects" type="button" aria-pressed="false">Hear timeline effects</button>
+            <button class="btn compact" id="downloadEffects" type="button">Download effects WAV</button>
+          </div>
+          <p class="hint">Seek to a keyframe or scene, add a cue, then adjust its time and volume. Effects stay in this browser until you export.</p>
+          <ol id="audioCueList" class="reference-results"></ol>
+          <p class="hint" id="audioStatus" role="status"></p>
         </div>
       </div>
 
@@ -1012,7 +1043,7 @@
           </select>
           <button class="btn primary" id="exportBtn" type="button">Export</button>
         </div>
-        <p class="provider-note" id="exportFormatHint" aria-live="polite">MP4 video supports optional narration.</p>
+        <p class="provider-note" id="exportFormatHint" aria-live="polite">MP4 and WebM support offline voice and sound effects.</p>
       </div>
 
       <div class="work-area" id="workArea">
@@ -1381,6 +1412,7 @@
     const timelineTime = document.getElementById("timelineTime");
     const sceneTrack = document.getElementById("sceneTrack");
     function seekPreview(ms) {
+      stopEffects();
       appState.playing = false;
       playPauseBtn.textContent = "Play";
       updateTimelineDisplay(ms);
@@ -1536,6 +1568,7 @@ ${css}
     }
 
     function renderPreview({ hydrateEditors = false } = {}) {
+      stopEffects();
       clearTimeout(previewTimer);
       if (hydrateEditors) {
         htmlEditor.value = appState.html;
@@ -1587,6 +1620,7 @@ ${css}
 
     function hydrateProject(project) {
       appState.projectId = project.id;
+      audioProjectChanged();
       appState.aspectRatio = project.aspectRatio || "16:9";
       appState.html = project.html || "";
       appState.css = project.css || "";
@@ -2389,11 +2423,197 @@ ${css}
       }
     }
 
+    const audioStatus = document.getElementById("audioStatus");
+    const renderVoiceBtn = document.getElementById("renderVoiceBtn");
+    const audioCueList = document.getElementById("audioCueList");
+    const effectToggle = document.getElementById("toggleEffects");
+    const browserVoice = document.getElementById("browserVoice");
+    const effectType = document.getElementById("effectType");
+    let cueProject, cues = [], effectModule;
+    let audioContext, effectSource, effectBuffer, lastTimeline, playingAt, effectsEnabled = false;
+    let speaking;
+
+    function audioProjectChanged() {
+      if (cueProject === appState.projectId) return;
+      window.speechSynthesis?.cancel();
+      voiceAudioEl.pause();
+      stopEffects();
+      effectBuffer = null;
+      cueProject = appState.projectId;
+      try {
+        const stored = JSON.parse(localStorage.getItem("motionweb:audio:" + cueProject) || "[]");
+        cues = Array.isArray(stored) ? stored.filter((x) => x && ["beat","whoosh","click"].includes(x.type) &&
+          Number.isFinite(x.time) && x.time >= 0 && x.time < 30 && Number.isFinite(x.gain) && x.gain >= 0 && x.gain <= 1).slice(0, 64) : [];
+      } catch { cues = []; }
+      showCues();
+    }
+
+    function saveCues() {
+      stopEffects();
+      effectBuffer = null;
+      try { if (cueProject) localStorage.setItem("motionweb:audio:" + cueProject, JSON.stringify(cues)); }
+      catch { audioStatus.textContent = "Browser storage was unavailable; effects are saved for this session only."; }
+    }
+
+    function audioCuesInRange() { return cues.filter((cue) => cue.time < getDurationMs() / 1000); }
+
+    function showCues() {
+      audioCueList.replaceChildren();
+      for (const cue of cues) {
+        const row = document.createElement("li");
+        row.className = "inline-row";
+        const type = document.createElement("span");
+        type.textContent = cue.type;
+        function control(label, value, max, step, update) {
+          const wrapper = document.createElement("label");
+          wrapper.textContent = label + " ";
+          const input = document.createElement("input");
+          input.type = "number"; input.min = "0"; input.max = String(max);
+          input.step = step; input.value = String(value);
+          input.style.width = "5rem";
+          input.addEventListener("change", () => {
+            const n = input.valueAsNumber;
+            if (!Number.isFinite(n) || n < 0 || n > max) { input.value = String(value); return; }
+            update(n); saveCues();
+          });
+          wrapper.append(input);
+          return wrapper;
+        }
+        const remove = document.createElement("button");
+        remove.type = "button"; remove.className = "btn compact"; remove.textContent = "Remove";
+        remove.setAttribute("aria-label", "Remove " + cue.type + " at " + cue.time + " seconds");
+        remove.addEventListener("click", () => { cues = cues.filter((item) => item !== cue); saveCues(); showCues(); });
+        row.append(type, control("Seconds", cue.time, 29.99, "0.01", (n) => { cue.time = n; }),
+          control("Volume %", Math.round(cue.gain * 100), 100, "1", (n) => { cue.gain = n / 100; }), remove);
+        audioCueList.append(row);
+      }
+    }
+
+    function stopEffects() {
+      if (effectSource) { try { effectSource.stop(); } catch {} effectSource.disconnect(); effectSource = null; }
+      lastTimeline = undefined;
+    }
+
+    function syncEffects(ms) {
+      if (!effectsEnabled || !appState.playing || audioContext?.state !== "running" || !cues.length) return;
+      const duration = getDurationMs() / 1000;
+      const t = ms / 1000;
+      if (t >= duration) return;
+      const expected = effectSource ? playingAt + audioContext.currentTime : t;
+      if (effectSource && ms >= lastTimeline && Math.abs(expected - t) < 0.18) { lastTimeline = ms; return; }
+      stopEffects();
+      if (effectBuffer?.duration !== duration && Math.abs((effectBuffer?.duration || 0) - duration) > 1 / 48000) effectBuffer = null;
+      if (!effectBuffer) {
+        const samples = effectModule.synthesizeTrack(audioCuesInRange(), duration);
+        effectBuffer = audioContext.createBuffer(1, samples.length, effectModule.SAMPLE_RATE);
+        effectBuffer.copyToChannel(samples, 0);
+      }
+      effectSource = audioContext.createBufferSource();
+      effectSource.buffer = effectBuffer;
+      effectSource.connect(audioContext.destination);
+      effectSource.start(0, t);
+      playingAt = t - audioContext.currentTime;
+      lastTimeline = ms;
+    }
+
+    function bindAudioControls() {
+      const localVoices = () => (window.speechSynthesis?.getVoices() || []).filter((voice) => voice.localService);
+      function refreshVoices() {
+        const selected = browserVoice.value;
+        const previous = document.createElement("option");
+        previous.value = "";
+        previous.textContent = "No offline device voice";
+        const voices = localVoices();
+        browserVoice.replaceChildren();
+        for (const voice of voices) {
+          const option = document.createElement("option");
+          option.value = voice.voiceURI;
+          option.textContent = voice.name + " · " + voice.lang;
+          browserVoice.append(option);
+        }
+        if (!voices.length) browserVoice.append(previous);
+        else if (voices.some((v) => v.voiceURI === selected)) browserVoice.value = selected;
+        previewVoiceBtn.disabled = !voices.length;
+      }
+      window.speechSynthesis?.addEventListener("voiceschanged", refreshVoices);
+      refreshVoices();
+      previewVoiceBtn.addEventListener("click", () => {
+        const voice = localVoices().find((v) => v.voiceURI === browserVoice.value);
+        const text = voiceoverInput.value.trim();
+        if (!voice || !text) { audioStatus.textContent = "Enter a script and choose an installed offline device voice."; return; }
+        voiceAudioEl.pause();
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.voice = voice;
+        utterance.lang = voice.lang;
+        speaking = utterance;
+        utterance.onend = utterance.onerror = (event) => {
+          if (speaking !== utterance) return;
+          speaking = null;
+          audioStatus.textContent = event.type === "error" && event.error !== "canceled" && event.error !== "interrupted"
+            ? "This offline device voice could not speak the script." : "";
+        };
+        window.speechSynthesis.speak(utterance);
+        audioStatus.textContent = "Playing an offline device voice.";
+      });
+      document.getElementById("stopVoiceBtn").addEventListener("click", () => {
+        speaking = null; window.speechSynthesis?.cancel(); voiceAudioEl.pause(); audioStatus.textContent = "";
+      });
+      document.getElementById("addEffect").addEventListener("click", () => {
+        if (cues.length >= 64) { audioStatus.textContent = "Use at most 64 effects."; return; }
+        const time = Math.min(Math.floor((getDurationMs() - 1) / 10) / 100, Math.round(Number(timelineSlider.value) / 10) / 100);
+        cues.push({ type: effectType.value, time, gain: 0.55 }); saveCues(); showCues();
+      });
+      document.getElementById("addBeats").addEventListener("click", () => {
+        for (let time = 0; time < getDurationMs() / 1000 && cues.length < 64; time += 0.5) {
+          if (!cues.some((cue) => cue.type === "beat" && cue.time === time)) cues.push({ type: "beat", time, gain: 0.38 });
+        }
+        saveCues(); showCues();
+      });
+      effectToggle.addEventListener("click", async () => {
+        if (effectsEnabled) {
+          effectsEnabled = false; stopEffects();
+        } else {
+          effectToggle.disabled = true;
+          try {
+            const Context = window.AudioContext || window.webkitAudioContext;
+            if (!Context) throw new Error();
+            audioContext ||= new Context();
+            await audioContext.resume();
+            effectModule ||= await import("/audio-studio.mjs");
+            effectsEnabled = true;
+            syncEffects(Number(timelineSlider.value) || 0);
+            audioStatus.textContent = "Audio follows the preview. Press Play or Replay to listen.";
+          } catch { effectsEnabled = false; stopEffects(); audioStatus.textContent = "This browser could not start Web Audio."; }
+          finally { effectToggle.disabled = false; }
+        }
+        effectToggle.setAttribute("aria-pressed", String(effectsEnabled));
+        effectToggle.textContent = effectsEnabled ? "Mute timeline effects" : "Hear timeline effects";
+      });
+      document.getElementById("downloadEffects").addEventListener("click", async () => {
+        const duration = getDurationMs() / 1000;
+        const valid = audioCuesInRange();
+        if (!valid.length) { audioStatus.textContent = "Add an effect within the current duration first."; return; }
+        try {
+          effectModule ||= await import("/audio-studio.mjs");
+          const blob = new Blob([effectModule.encodeWav(effectModule.synthesizeTrack(valid, duration))], { type: "audio/wav" });
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = "motionweb-effects.wav";
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+        } catch { audioStatus.textContent = "The effects WAV could not be created."; }
+      });
+      durationInput.addEventListener("change", () => {
+        effectBuffer = null;
+        if (audioCuesInRange().length < cues.length) audioStatus.textContent = "Effects after the end of the clip are skipped.";
+      });
+    }
+
     async function previewVoiceover() {
       const text = voiceoverInput.value.trim();
       if (!text) return;
-      previewVoiceBtn.disabled = true;
-      previewVoiceBtn.textContent = "...";
+      renderVoiceBtn.disabled = true;
       try {
         const res = await fetch("/api/voiceover/preview", {
           method: "POST",
@@ -2402,17 +2622,18 @@ ${css}
         });
         if (!res.ok) {
           const err = await res.json().catch(() => ({ error: "Preview failed" }));
-          alert(err.error || "Preview failed");
+          audioStatus.textContent = err.error || "Preview failed.";
           return;
         }
         const blob = await res.blob();
         if (voiceAudioEl.src) URL.revokeObjectURL(voiceAudioEl.src);
         voiceAudioEl.src = URL.createObjectURL(blob);
         voiceAudioEl.style.display = "block";
-        voiceAudioEl.play();
+        await voiceAudioEl.play();
+      } catch {
+        audioStatus.textContent = "The rendered voice could not be played.";
       } finally {
-        previewVoiceBtn.disabled = false;
-        previewVoiceBtn.textContent = "Preview";
+        renderVoiceBtn.disabled = false;
       }
     }
 
@@ -2455,7 +2676,8 @@ ${css}
             format,
             resolution: exportResolution.value,
             fps: format === "gif" ? Math.min(60, fps) : fps,
-            voiceover: format === "mp4" ? voiceoverInput.value.trim() : "",
+            voiceover: ["mp4", "webm"].includes(format) ? voiceoverInput.value.trim() : "",
+            audioCues: ["mp4", "webm"].includes(format) ? audioCuesInRange() : [],
             voice: voiceSelect.value,
           }),
         });
@@ -2553,6 +2775,7 @@ ${css}
     window.addEventListener("message", (e) => {
       if (e.source === previewFrame.contentWindow && e.data?.type === "mw_time" && Number.isFinite(e.data.ms)) {
         updateTimelineDisplay(e.data.ms);
+        syncEffects(e.data.ms);
       }
     });
 
@@ -2571,6 +2794,7 @@ ${css}
 
     playPauseBtn.addEventListener("click", () => {
       appState.playing = !appState.playing;
+      if (!appState.playing) stopEffects();
       playPauseBtn.textContent = appState.playing ? "Pause" : "Play";
       previewFrame.contentWindow?.postMessage({ type: "mw_toggle", playing: appState.playing }, "*");
     });
@@ -2589,7 +2813,8 @@ ${css}
       voiceToggleBtn.classList.toggle("active-toggle", open);
     });
 
-    previewVoiceBtn.addEventListener("click", previewVoiceover);
+    renderVoiceBtn.addEventListener("click", previewVoiceover);
+    bindAudioControls();
 
     attachRefBtn.addEventListener("click", () => refFileInput.click());
     clearRefBtn.addEventListener("click", clearReference);
@@ -2719,8 +2944,8 @@ ${css}
     });
     exportFormat.addEventListener("change", () => {
       const note = {
-        "mp4": "MP4 video. Supports optional narration.",
-        "webm": "WebM video. No narration.",
+        "mp4": "MP4 video. Supports offline voice and sound effects.",
+        "webm": "WebM video. Supports offline voice and sound effects.",
         "gif": "GIF animation. Up to 60 FPS.",
         "png-sequence": "ZIP of transparent PNG frames.",
         "html": "Standalone HTML + CSS. Active markup is removed.",
