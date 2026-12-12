@@ -1,4 +1,5 @@
 # MotionWeb Studio
+Current version: **1.0.0**. See the [changelog](CHANGELOG.md).
 
 Turn an HTML/CSS animation or a reference clip into an editable short, then render it frame by frame. **No account or API key is needed for templates, manual editing, reference analysis, or export.** Optional AI is local-first; hosted generation uses the key and limits of the provider you choose.
 
