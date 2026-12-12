@@ -240,9 +240,18 @@ app.delete("/api/storage/:filename", (req, res) => {
 });
 
 app.post("/api/chat/stream", async (req, res) => {
-  const { message, aspectRatio = "16:9", duration = 12, fps = 120, reference } = req.body || {};
-  if (!message || !message.trim()) {
+  const {
+    message, aspectRatio = "16:9", duration = 12, fps = 120, reference, allowCloudReference,
+  } = req.body || {};
+  if (typeof message !== "string" || !message.trim()) {
     return res.status(400).json({ error: "Message is required." });
+  }
+  const settings = loadSettings();
+  if (reference?.dataUrl &&
+      (settings.ai.mode !== "api" || !settings.ai.apiKey || allowCloudReference !== true)) {
+    return res.status(400).json({
+      error: "Reference media stays local by default. Cloud reference requests require explicit consent.",
+    });
   }
 
   res.setHeader("Content-Type", "text/event-stream");
@@ -261,7 +270,6 @@ app.post("/api/chat/stream", async (req, res) => {
   };
 
   try {
-    const settings = loadSettings();
     const project = getActiveProject();
     const { width, height } = getDimensions(aspectRatio, settings.resolution);
 
