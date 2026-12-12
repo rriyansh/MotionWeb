@@ -1,3 +1,5 @@
+import { recipe } from "./motion-kit.mjs";
+
 const RUNTIME = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
 const MODEL = "onnx-community/gemma-3-270m-it-ONNX";
 const REVISION = "2dbbfdb1b59bd034eb959428c6a7da9dd7ea27f0";
@@ -41,7 +43,7 @@ self.addEventListener("message", async ({ data }) => {
       ? 'Design one motion title card. Output only a single JSON object with keys title (up to 100 characters), subtitle (up to 180 characters), accent (six-digit hex color beginning with #), background (six-digit hex color beginning with #), and motion (one of "rise", "zoom", "drift", "fade"). Example: {"title":"New Horizons","subtitle":"The next chapter","accent":"#C0FF60","background":"#141321","motion":"rise"}.'
       : "Write a concise motion-graphics brief that preserves the original intent and names the visual style, tempo, and animation beats. Return plain text only.";
     const result = await generator([
-      { role: "user", content: `${directive}\n\nBrief:\n${data.brief}` },
+      { role: "user", content: `${recipe(data.brief)}\n${directive}\n\nBrief:\n${data.brief}` },
     ], { max_new_tokens: 170, do_sample: false, return_full_text: false });
     const value = result?.[0]?.generated_text;
     const text = typeof value === "string" ? value : Array.isArray(value)

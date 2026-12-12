@@ -8,6 +8,18 @@ Turn an HTML/CSS animation or a reference clip into an editable short, then rend
 
 [Studio Auto-Enhance](docs/studio-auto-enhance.md) helps you draft and review motion direction before sending it to a model. It is optional and runs locally.
 
+## Compose a studio scene
+
+Set the duration and aspect ratio first. Turn on **Studio Auto-Enhance**, enter one of these prompts and choose **Compose locally**. To skip the picker, start a message with `/studio`. The linked three-second MP4s use 30 fps.
+
+| Prompt | Format | Example |
+| --- | --- | --- |
+| `SaaS dashboard "Cloud sync"` | Landscape | [Cloud sync](docs/examples/cloud-sync.mp4) |
+| `Kinetic typography wave "Make it move"` | Portrait | [Make it move](docs/examples/make-it-move.mp4) |
+| `Consumer brand "Solstice"` | Square | [Solstice](docs/examples/solstice.mp4) |
+
+Use quotes for the visible title, up to 64 characters. The offline composer supports a sync demo, a type study and a brand deck. Change a control and compose again to compare versions. Undo restores the previous source. For a custom story, review the direction and choose **Send** with a configured model. See [motion controls and verification](docs/motion-kit.md).
+
 ## Quickstart: editor without an API key
 
 Requires Node.js 24 and npm. Open the default template, choose **HTML** or **CSS**, and edit while the preview updates.

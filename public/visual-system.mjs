@@ -7,7 +7,7 @@ export const VISUAL_PRESETS = Object.freeze({
     text: "#F9F8F5", muted: "#BBC8D7", accent: "#A5C4F9",
     heading: 'Inter, "IBM Plex Sans", system-ui, sans-serif',
     body: 'Inter, system-ui, sans-serif', weight: 650, tracking: "-0.025em", leading: 1.16,
-    tone: "Flat matte surfaces only; no italics, gradient, or decorative bounce. Keep a stable baseline and restrained travel.",
+    tone: "Favor cool dark surfaces and subtle depth; avoid decorative bounce. Keep a stable baseline and restrained travel.",
     timing: { micro: 140, exit: 150, entry: 320, narrative: 850, stagger: 35 },
   }),
   creative: make({

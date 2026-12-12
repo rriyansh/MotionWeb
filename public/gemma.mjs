@@ -93,19 +93,20 @@ export function renderGemmaMotion(result, duration = 8) {
   const title = escapeHtml(spec.title.trim());
   const subtitle = spec.subtitle?.trim() ? `<p>${escapeHtml(spec.subtitle.trim())}</p>` : "";
   return {
-    html: `<section class="gemma-motion"><div class="gemma-content"><div class="gemma-mark" aria-hidden="true"></div><h1>${title}</h1>${subtitle}</div></section>`,
+    html: `<section class="gemma-motion" data-motion-layout="studio"><div class="gemma-content" data-motion-safe><div class="gemma-mark" aria-hidden="true"></div><h1>${title}</h1>${subtitle}</div></section>`,
     css: `.gemma-motion { width:100%; height:100%; display:grid; place-items:center;
-  padding:6%; box-sizing:border-box; overflow:hidden; background:${spec.background}; color:${foreground};
+  padding:9vh 9vw; box-sizing:border-box; overflow:hidden; background:${spec.background}; color:${foreground};
   font-family:system-ui,sans-serif; }
-.gemma-content { width:min(100%,60rem); text-align:center; overflow-wrap:anywhere;
+.gemma-content { width:min(100%,110vmin); text-align:center; overflow-wrap:anywhere;
   animation:gemma-reveal ${seconds}s cubic-bezier(.2,.7,.2,1) both; }
-.gemma-content h1 { margin:0; font-size:clamp(2rem,8vw,7rem); line-height:1.06; }
-.gemma-content p { margin:1rem 0 0; font-size:clamp(1rem,3vw,2.5rem); line-height:1.3; }
+.gemma-content h1 { margin:0; font-size:${title.length > 45 ? 4.5 : 7}vmin; line-height:1.06; }
+.gemma-content p { margin:1rem 0 0; font-size:2.8vmin; line-height:1.3; }
 .gemma-mark { margin:0 auto 1.3rem; width:4rem; height:.35rem; border-radius:1rem;
   background:${spec.accent}; }
 @keyframes gemma-reveal {
   0% { opacity:0; transform:${motions[spec.motion]}; }
-  32%,100% { opacity:1; transform:none; }
-}`,
+  ${Math.min(35,38/seconds)}%,100% { opacity:1; transform:none; }
+}
+@media(prefers-reduced-motion:reduce){.gemma-content{animation:none}}`,
   };
 }

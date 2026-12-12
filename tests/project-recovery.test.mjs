@@ -10,6 +10,7 @@ test("missing and malformed indexes recover saved projects and ignore invalid fi
   try {
     const lib = join(directory, "lib");
     await cp(new URL("../lib/", import.meta.url), lib, { recursive: true });
+    await cp(new URL("../public/", import.meta.url), join(directory, "public"), { recursive: true });
     const store = await import(pathToFileURL(join(lib, "projects.mjs")).href);
     const older = store.createProject({ name: "Older design" });
     const newer = store.createProject({ name: "Newest design" });

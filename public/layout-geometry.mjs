@@ -11,7 +11,7 @@ export function measureMotionGeometry({ timeMs = 0 } = {}, doc = document) {
   const issues = [];
   const round = (n) => Math.round(n * 100) / 100;
   const report = { timeMs: round(timeMs), width, height, layerCount: 0, truncated: false, issues };
-  const all = doc.querySelectorAll("[data-motion-safe]");
+  const all = doc.querySelectorAll('[data-motion-safe], [data-motion-layout="studio"] [data-motion-collision]');
   const clips = (value) => /^(hidden|clip|scroll|auto)$/.test(value);
   const add = (issue) => {
     if (issues.length < maxIssues) issues.push(issue);
@@ -30,9 +30,10 @@ export function measureMotionGeometry({ timeMs = 0 } = {}, doc = document) {
     if (!rect.width || !rect.height) continue;
     if (layers.length === maxLayers) { report.truncated = true; break; }
     const label = (el.getAttribute("data-motion-label") || el.id || `layer ${i + 1}`).trim().slice(0, 96) || `layer ${i + 1}`;
-    const group = (el.getAttribute("data-motion-collision") || "").trim();
-    const box = { x: round(rect.x), y: round(rect.y), width: round(rect.width), height: round(rect.height) };
     const studio = el.closest('[data-motion-layout="studio"]');
+    // Studio peers default to a shared group. Custom scenes retain opt-in semantics.
+    const group = (el.getAttribute("data-motion-collision") || "").trim() || (studio ? "content" : "");
+    const box = { x: round(rect.x), y: round(rect.y), width: round(rect.width), height: round(rect.height) };
     const safeInset = studio && studio !== el ? 0.05 : 0;
     const insetX = width * safeInset;
     const insetY = height * safeInset;

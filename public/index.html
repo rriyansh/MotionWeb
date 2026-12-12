@@ -409,6 +409,13 @@
     .studio-enhance { font-size: .82rem; color: var(--muted); margin: 6px 2px; }
     .studio-enhance label { display: inline-flex; align-items: center; gap: 6px; }
     .studio-enhance input { accent-color: #a6a8f0; }
+    .studio-director { max-height:min(40dvh,360px); overflow:auto; }
+    #lookGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+    #lookGrid label { display:grid; gap:3px; text-transform:capitalize; }
+    #lookGrid select { text-transform:capitalize; }
+    #lookGrid button { width:100%; min-height:36px; align-self:end; }
+    #lookGrid button[aria-pressed=true] { outline:2px solid currentColor; outline-offset:-3px; }
+    #lookGrid .swatch { border-radius:50%; width:12px; height:12px; display:inline-block; margin-right:4px; }
     .studio-director {
       display: grid; gap: 6px; min-width: 0;
       margin-bottom: 8px; padding: 8px;
@@ -1052,6 +1059,9 @@
           <label><input type="checkbox" id="studioEnhance" aria-controls="studioDirector" /> Studio Auto-Enhance: <span id="studioEnhanceState">OFF</span></label>
         </div>
         <section class="studio-director" id="studioDirector" aria-label="Studio direction" hidden>
+          <div id="lookGrid"></div>
+          <button id="composeLook" class="btn primary" type="button">Compose locally</button>
+          <small>Use a short title or quote it in the prompt. Compose uses these presets offline. Send includes the reviewed direction.</small>
           <label for="studioStyle">Direction</label>
           <select id="studioStyle">
             <option value="auto">Match the brief</option>
@@ -1395,11 +1405,48 @@
     let directorModule = null;
     let studioBriefEdited = false;
 
+    const lookGrid = document.getElementById("lookGrid");
+    const studioLook = {};
+    function buildLookPicker() {
+      if (lookGrid.childElementCount) return;
+      for (const [key, values] of Object.entries(directorModule.choices)) {
+        const label = document.createElement("label");
+        label.textContent = key;
+        const select = document.createElement("select");
+        select.id = "look-" + key;
+        for (const v of ["auto", ...values]) select.add(new Option(v,v));
+        select.onchange = () => {
+          studioLook[key] = select.value;
+          syncStudioBrief();
+        };
+        label.append(select);
+        lookGrid.append(label);
+      }
+      for (const [theme, color] of Object.entries({business:"#A5C4F9",creative:"#FFD889",editorial:"#62300E"})) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn compact";
+        button.innerHTML = '<i class="swatch" style="background:'+color+'"></i>'+theme;
+        button.onclick = () => {
+          const select = document.getElementById("look-theme");
+          select.value = theme;
+          select.onchange();
+        };
+        lookGrid.append(button);
+      }
+    }
+    document.getElementById("composeLook").onclick = () => sendChat(true);
+
     function syncStudioBrief() {
       studioEnhanceState.textContent = studioEnhance.checked ? "ON" : "OFF";
       studioDirector.hidden = !studioEnhance.checked;
       if (!studioEnhance.checked || !directorModule) return false;
+      buildLookPicker();
+      for (const button of lookGrid.querySelectorAll("button")) {
+        button.setAttribute("aria-pressed", String(studioLook.theme === button.textContent));
+      }
       const suggested = directorModule.createStudioBrief({
+        look: studioLook,
         message: promptInput.value,
         ratio: appState.aspectRatio,
         duration: Number(durationInput.value),
@@ -1682,8 +1729,8 @@
           if (playing) {
             var next = currentMs + (now - lastTick);
             if (next >= TOTAL_MS) {
-              currentMs = 0;
-              syncAnims(0, false);
+              currentMs = next % TOTAL_MS;
+              syncAnims(currentMs, false);
             } else {
               currentMs = next;
             }
@@ -1712,7 +1759,7 @@
         });
 
         requestAnimationFrame(function() {
-          syncAnims(null, false);
+          syncAnims(currentMs, !playing);
           lastTick = performance.now();
           requestAnimationFrame(tick);
         });
@@ -1805,6 +1852,7 @@ ${css}
     }
 
     function hydrateProject(project) {
+      if (appState.projectId !== project.id) strictLayoutOverride = null;
       appState.projectId = project.id;
       audioProjectChanged();
       appState.aspectRatio = project.aspectRatio || "16:9";
@@ -1932,16 +1980,17 @@ ${css}
       if (appState.chatAbort) appState.chatAbort.abort();
     }
 
-    async function sendChat() {
+    async function sendChat(compose = false) {
       if (appState.busy) {
         stopGeneration();
         return;
       }
 
-      const text = promptInput.value.trim();
-      if (!text) return;
+      const input = promptInput.value.trim();
+      if (!input) { promptInput.focus(); return; }
+      const text = compose ? "/studio " + input : input;
 
-      const localScript = /^\/script(?:\s|$)/i.test(text);
+      const localScript = /^\/(?:script|studio)(?:\s|$)/i.test(text);
       const usingHosted = !localScript && hostedActive(appState.ai);
       const usingKilo = usingHosted && appState.ai.provider === "kilo";
       if (!localScript && studioEnhance.checked && !directorModule) return;
@@ -1949,7 +1998,7 @@ ${css}
       const hostedFailure = "The hosted model could not finish. Check provider access, limits and the active model in Settings.";
       const attachedRef = appState.reference;
       if (attachedRef && localScript) {
-        alert("Remove the reference attachment to use /script locally.");
+        alert("Remove the reference attachment to compose locally.");
         return;
       }
       if (attachedRef && (appState.ai.mode !== "api" || !appState.ai.hasApiKey)) {
@@ -1968,7 +2017,7 @@ ${css}
       appState.busy = true;
       refreshProviderForm();
       sendBtn.textContent = "Stop";
-      promptInput.value = "";
+      if (!compose) promptInput.value = "";
       promptInput.style.height = "auto";
       syncStudioBrief();
 
@@ -1986,6 +2035,7 @@ ${css}
           signal: controller.signal,
           body: JSON.stringify({
             message: text,
+            ...(compose ? {studioLook} : {}),
             ...(direction ? { studioBrief: direction } : {}),
             aspectRatio: appState.aspectRatio,
             duration: Number(durationInput.value) || 12,
@@ -2059,6 +2109,7 @@ ${css}
                   }
                 }
                 if (payload.codeUpdated) {
+                  strictLayoutOverride = null;
                   appState.html = payload.project.html;
                   appState.css = payload.project.css;
                   setActiveTab("preview");
@@ -2870,7 +2921,7 @@ ${css}
             aspectRatio: appState.aspectRatio,
             duration: Number(durationInput.value) || 12,
             format,
-            ...(geometryCheck !== "off" ? { geometryCheck } : {}),
+            ...(mediaExportFormats.has(format) ? { geometryCheck } : {}),
             resolution: exportResolution.value,
             fps: format === "gif" ? Math.min(60, fps) : fps,
             voiceover: ["mp4", "webm"].includes(format) ? voiceoverInput.value.trim() : "",
@@ -3183,7 +3234,7 @@ ${css}
       }
     });
 
-    sendBtn.addEventListener("click", sendChat);
+    sendBtn.addEventListener("click", () => sendChat());
     hudStopBtn.addEventListener("click", stopGeneration);
     undoBtn.addEventListener("click", () => stepHistory("undo"));
     redoBtn.addEventListener("click", () => stepHistory("redo"));

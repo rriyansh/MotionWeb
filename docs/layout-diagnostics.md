@@ -3,8 +3,7 @@
 Add `data-motion-safe` to visible elements that must stay inside the stage. Use
 `data-motion-label="Headline"` for a readable diagnostic, and give peers the
 same `data-motion-collision="ui"` value only when those peers must not overlap.
-Ancestor/descendant pairs, different groups, and ungrouped overlaps are not
-counted. `data-motion-decoration` excludes an element and its descendants so
+Inside a `data-motion-layout="studio"` stage, ungrouped safe boxes share the content group and collision markers alone also enroll a layer. Elsewhere an explicit shared group is required. The checker skips ancestors paired with descendants and boxes in different groups. `data-motion-decoration` excludes an element and its descendants so
 intentional, clipped decorative layers can extend past the stage.
 
 Checks use viewport-sized axis-aligned bounding rectangles after transforms.
@@ -17,9 +16,9 @@ transformed and out-of-flow clipping is not comprehensively detected.
 
 `POST /api/export/stream` accepts an optional `geometryCheck` value:
 
-- `off` (default): no geometry checks.
+- `off` (default outside studio media): no geometry checks.
 - `report`: emit geometry samples and continue rendering.
-- `strict`: emit the failing sample and stop without publishing an attachment
+- `strict` (default for studio media): emit the failing sample and stop without publishing an attachment
   on a declared collision, bounds error, clipping, truncated report, or if
   no visible layers were checked on any frame. Every rendered
   frame is checked before screenshot capture.

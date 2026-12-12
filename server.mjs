@@ -255,7 +255,7 @@ app.post("/api/chat/stream", async (req, res) => {
       reference.dataUrl.length > 12 * 1024 * 1024)) {
     return res.status(400).json({ error: "Reference must be an encoded media attachment under 12 MiB." });
   }
-  if (reference?.dataUrl && /^\/script(?:\s|$)/i.test(message.trim())) {
+  if (reference?.dataUrl && /^\/(?:script|studio)(?:\s|$)/i.test(message.trim())) {
     return res.status(400).json({ error: "Remove the reference attachment to use /script locally." });
   }
   let studioBrief;
@@ -304,6 +304,7 @@ app.post("/api/chat/stream", async (req, res) => {
     const result = await streamChat({
       message: message.trim(),
       studioBrief,
+      studioLook: req.body?.studioLook,
       project,
       config: {
         aspectRatio,
@@ -376,7 +377,8 @@ app.post("/api/export/stream", async (req, res) => {
     voiceover = "",
     voice = "slt",
     audioCues = [],
-    geometryCheck = "off",
+    geometryCheck = ["mp4","webm","gif","png-sequence"].includes(format) &&
+      /\bdata-motion-layout=["']studio["']/.test(typeof html === "string" ? html : project.html) ? "strict" : "off",
   } = req.body || {};
 
   res.setHeader("Content-Type", "text/event-stream");

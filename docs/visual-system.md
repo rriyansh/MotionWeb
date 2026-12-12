@@ -1,6 +1,6 @@
 # MotionWeb visual system
 
-Studio Auto-Enhance, local/hosted prompt generation and deterministic `/script` drafts share business, creative and editorial defaults. The creative preset uses one bounded dark gradient; business stays flat, matte and non-italic. Existing brand choices and literal copy win over optional AI suggestions. Font families are local fallbacks, not network requests. Use the 60/30/10 surface/secondary/accent ratio as a house composition guideline, not a standard or a literal pixel count.
+Studio Auto-Enhance, local/hosted prompt generation and deterministic `/script` drafts share business, creative and editorial defaults. Creative pairs plum with gold. Business pairs charcoal with blue. Editorial pairs ivory with brown. The studio composer can apply glass, soft or matte finishes. Existing brand choices and literal copy win over optional AI suggestions. Font families are local fallbacks, not network requests. Use the 60/30/10 surface/secondary/accent ratio as a house composition guideline, not a standard or a literal pixel count.
 
 Try `/script Business rollout | Clear approvals | Review the handoff` and `/script Café launch | Fresh before sunrise | Try the seasonal blend`. Both build editable scenes and narration text without a model or account. The browser uses reduced-motion preferences to replace moving script beats with readable static copy. The final animated beat holds through the clip boundary. If a short slot is likely hard to read, the reply suggests a longer clip or fewer beats, with no automatic timing or copy change.
 

@@ -1,6 +1,9 @@
 import { describeVisualPreset, selectVisualPreset } from "./visual-system.mjs";
 import { buildLayoutDirection } from "./layout-director.mjs";
 
+import { recipe } from "./motion-kit.mjs";
+export { choices } from "./motion-kit.mjs";
+
 export const MAX_STUDIO_BRIEF_LENGTH = 3_000;
 
 const styles = Object.freeze({
@@ -59,16 +62,16 @@ export function detectIntent(message, hasReference) {
   }
 
   const codeKeywords =
-    /\b(create|make|build|generate|design|animate|animation|video|intro|outro|promo|ad|scene|slide|page|change|update|edit|fix|improve|redesign|color|background|bg|text|title|headline|heading|font|faster|slower|bigger|smaller|add|remove|replace|html|css|fade|bounce|zoom|rotate|spin|glow|neon|logo|card|button|banner|reel|short|kinetic|typography|minimal|modern|glass|dark|light|black|white|purple|blue|gradient|transition|loop|frame|business|startup|product|launch|character|macbook|laptop|dashboard|voiceover|narration|infographic|chart|visualize|walkthrough|tutorial|workflow|bana|banao|banado|karo|kardo|badlo|hatao|daalo|bada|chota)\b/i;
+    /\b(saas|app|brand|consumer|bento|mockup|metrics|parallax|shimmer|coffee|fashion|skincare|create|make|build|generate|design|animate|animation|video|intro|outro|promo|ad|scene|slide|page|change|update|edit|fix|improve|redesign|color|background|bg|text|title|headline|heading|font|faster|slower|bigger|smaller|add|remove|replace|html|css|fade|bounce|zoom|rotate|spin|glow|neon|logo|card|button|banner|reel|short|kinetic|typography|minimal|modern|glass|dark|light|black|white|purple|blue|gradient|transition|loop|frame|business|startup|product|launch|character|macbook|laptop|dashboard|voiceover|narration|infographic|chart|visualize|walkthrough|tutorial|workflow|bana|banao|banado|karo|kardo|badlo|hatao|daalo|bada|chota)\b/i;
 
   return codeKeywords.test(text) || /(?:वीडियो|एनीमेशन|इन्फोग्राफिक|चार्ट|मोशन ग्राफिक्स)/u.test(text) || wordCount >= 9 ? "code" : "chat";
 }
 
 const seconds = (s) => Number(s.toFixed(2)).toString();
 
-export function createStudioBrief({ message, ratio, duration, fps, style }) {
+export function createStudioBrief({ message, ratio, duration, fps, style, look }) {
   const text = typeof message === "string" ? message.trim() : "";
-  if (!text || /^\/script(?:\s|$)/i.test(text) || detectIntent(text, false) !== "code") return "";
+  if (!text || /^\/(?:script|studio)(?:\s|$)/i.test(text) || detectIntent(text, false) !== "code") return "";
   const span = Number(duration);
   if (!Number.isFinite(span) || span < 1 || span > 30 ||
       !["16:9", "9:16", "1:1"].includes(ratio) || ![30, 60, 120].includes(fps)) {
@@ -80,7 +83,7 @@ export function createStudioBrief({ message, ratio, duration, fps, style }) {
     : /\b(app|launch|product|promo|interface|dashboard|feature|demo)\b/i.test(text) || /(?:ऐप|लॉन्च|प्रोडक्ट)/u.test(text) ? "product"
     : "editorial";
   const design = Object.hasOwn(styles, style) ? styles[style] : styles[defaultStyle];
-  const visual = selectVisualPreset(text);
+  const visual = selectVisualPreset(text, look?.theme);
   const totalFrames = Math.round(span * fps);
   const frame = (fraction) => Math.round(totalFrames * fraction);
   const chapterTiming = design.beats && span >= 3
@@ -100,6 +103,7 @@ ${buildLayoutDirection(ratio, { compact: true, duration: span, fps })}`,
     ...(design.color ? [`Visual cues: ${design.color}`] : []),
     describeVisualPreset(visual, { compact: true }),
     `Motion: ${design.easing}`,
+    recipe(text, look),
     `Audio: ${design.audio} Treat cues as suggestions only; do not play audio from generated code.`,
   ].join("\n");
 }

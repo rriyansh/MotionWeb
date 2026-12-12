@@ -12,7 +12,7 @@ MotionWeb captures CSS animation at explicit frame times in Chromium. It does no
 | React | `.mjs` | Importable React component that displays the composition in a script-disabled sandbox iframe |
 | SVG | `.svg` | Checked standalone SVG source for compatible vector scenes; not HTML-to-SVG conversion |
 
-GIF frame delays use whole centiseconds. A 30 or 60 fps source can have alternating frame delays in the output; GIF is not a precision timing interchange format. Prefer MP4, WebM, or PNG sequences when exact frame sampling is important. Code exports are not video clips; frame rate and resolution do not resample the source. React uses the selected aspect ratio for its frame, and SVG preserves its intrinsic viewBox.
+GIF export uses a per-frame palette without dithering and hides the optional studio grain overlay to limit file size. Gradients may show banding. GIF frame delays use whole centiseconds. A 30 or 60 fps source can have alternating frame delays in the output; GIF is not a precision timing interchange format. Prefer MP4, WebM, or PNG sequences when exact frame sampling is important. Code exports are not video clips; frame rate and resolution do not resample the source. React uses the selected aspect ratio for its frame, and SVG preserves its intrinsic viewBox.
 
 | Size | Landscape | Portrait | Square |
 | --- | --- | --- | --- |
