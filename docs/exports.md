@@ -8,9 +8,11 @@ MotionWeb captures CSS animation at explicit frame times in Chromium. It does no
 | WebM | `.webm` | VP9, 4:2:0; no narration or alpha |
 | GIF | `.gif` | Looping palette animation, at most 60 sampled frames a second |
 | PNG sequence | `.zip` | Ordered `frame-000000.png` files, with the composition's transparent background and alpha retained |
-| HTML/CSS | `.html` | Standalone HTML with inline CSS, no JavaScript or external assets |
+| HTML/CSS | `.html` | Standalone, editable HTML with inline CSS; active markup and navigation are removed |
+| React | `.mjs` | Importable React component that displays the composition in a script-disabled sandbox iframe |
+| SVG | `.svg` | Checked standalone SVG source for compatible vector scenes; not HTML-to-SVG conversion |
 
-GIF frame delays use whole centiseconds. A 30 or 60 fps source can have alternating frame delays in the output; GIF is not a precision timing interchange format. Prefer MP4, WebM, or PNG sequences when exact frame sampling is important. HTML export retains editable source; it does not convert arbitrary HTML to vector SVG or a React component.
+GIF frame delays use whole centiseconds. A 30 or 60 fps source can have alternating frame delays in the output; GIF is not a precision timing interchange format. Prefer MP4, WebM, or PNG sequences when exact frame sampling is important. Code exports are not video clips; frame rate and resolution do not resample the source. React uses the selected aspect ratio for its frame, and SVG preserves its intrinsic viewBox.
 
 | Size | Landscape | Portrait | Square |
 | --- | --- | --- | --- |
@@ -27,13 +29,43 @@ Use Node.js 24 (the CI version). For Linux tests, install FFmpeg, FFprobe, and u
 ```sh
 npm ci --ignore-scripts
 npx --no-install playwright install chromium --only-shell
-MOTIONWEB_TEST_RENDER=1 node --test tests/export.test.mjs
+npm install --prefix /tmp/motionweb-react-tests --ignore-scripts react@18.3.1 react-dom@18.3.1
+MOTIONWEB_REACT_TEST_ROOT=/tmp/motionweb-react-tests MOTIONWEB_TEST_RENDER=1 node --test tests/export.test.mjs
 ```
 
-The fixture opens the same export HTTP route as the editor and downloads actual artifacts. It checks H.264 720p/30 and 4K UHD/60, VP9 1080p/60, GIF 720p/30, and a 720p/30 transparent PNG archive, verifies HTML download and invalid options, and interrupts a render to check staging cleanup. These are representative clips, not a test of every format/resolution/device combination.
+The fixture opens the same export HTTP route as the editor and downloads actual artifacts. It checks H.264 720p/30 and 4K UHD/60, VP9 1080p/60, GIF 720p/30, and a 720p/30 transparent PNG archive, verifies HTML and React output in Chromium, checks that compatible SVG playback advances, verifies invalid options, and interrupts a render to check staging cleanup. These are representative clips, not a test of every format/resolution/device combination.
 
 ## Local HTTP API
 
-`POST /api/export/stream` accepts HTML/CSS source (or defaults to the active project), `format` (`mp4`, `webm`, `gif`, `png-sequence`, `html`), `resolution` (`720p`, `1080p`, `4k`), `aspectRatio` (`16:9`, `9:16`, `1:1`), `duration`, and `fps`. The SSE stream reports progress and ends with either a `done` event (including `downloadUrl`) or an `error`.
+`POST /api/export/stream` accepts HTML/CSS source (or defaults to the active project), `format` (`mp4`, `webm`, `gif`, `png-sequence`, `html`, `react`, `svg`), `resolution` (`720p`, `1080p`, `4k`), `aspectRatio` (`16:9`, `9:16`, `1:1`), `duration`, and `fps`. The SSE stream reports progress and ends with either a `done` event (including `downloadUrl`) or an `error`.
 
 Render with trusted local compositions. The renderer intentionally disables scripts and remote browser requests; use inline CSS, system fonts, or embedded data images/fonts. Rendering does not capture JavaScript-driven canvas, remote media, or live streaming resources. Optional narration is a separate network-backed `edge-tts` step and only available for MP4. Keep the unauthenticated workbench on loopback.
+
+
+## Reuse HTML and React source
+
+Choose HTML to open the download directly in a browser or edit its markup and CSS. Choose React to import the exported module into a project that already has React:
+
+```jsx
+import MotionWebComposition from "./motion-web-export.mjs";
+
+export default function Demo() {
+  return <MotionWebComposition title="Animated product intro" />;
+}
+```
+
+Rename the downloaded file or use its actual filename in the import. This is a React wrapper for the isolated HTML/CSS scene, not a conversion into native JSX layers. Both use the browser parser during export to remove executable elements, active SVG markup, external media, and navigational attributes. A restrictive Content Security Policy also blocks scripts and remote loads. System fonts, data-embedded assets and CSS animations stay supported. If a composition depends on scripts or externally hosted fonts/assets, it will look different in the export.
+
+## Export a compatible vector scene
+
+Put exactly one namespaced inline SVG into the HTML editor, provide a positive viewport, and leave the separate CSS editor blank:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" width="160" height="90">
+  <rect x="20" y="20" width="40" height="40" rx="5" fill="#1578ff">
+    <animate attributeName="x" from="20" to="100" dur="2s" repeatCount="indefinite"/>
+  </rect>
+</svg>
+```
+
+The SVG path supports shapes, groups, text, local gradients, masks and clip paths, plus a bounded subset of numeric SMIL geometry, opacity and transform animation. Use SVG presentation attributes instead of stylesheet declarations. External resources, CSS styles or animations, script, event handlers, links, dynamic references, and foreign HTML are rejected with an error. Most default HTML/CSS compositions should be exported as HTML, React or video instead.

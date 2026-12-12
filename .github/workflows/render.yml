@@ -26,7 +26,10 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npx --no-install playwright install --with-deps chromium --only-shell
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg unzip
-      - run: node --test tests/export.test.mjs
+      - name: Install React validation fixture
+        run: npm install --prefix "$RUNNER_TEMP/motionweb-react-tests" --ignore-scripts --no-audit --no-fund react@18.3.1 react-dom@18.3.1
+      - name: Verify media and standalone source exports
+        run: MOTIONWEB_REACT_TEST_ROOT="$RUNNER_TEMP/motionweb-react-tests" node --test tests/export.test.mjs
       - name: Verify browser studio workflow and downloads
         env:
           MOTIONWEB_BROWSER_TEST: '1'
