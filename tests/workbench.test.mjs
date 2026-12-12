@@ -44,7 +44,25 @@ test("editor starts on loopback and serves a template without API keys", { timeo
       assert.ok(state.project.id);
       assert.ok(state.project.html.length > 0);
       assert.ok(state.templates.length > 0);
-      assert.equal((await fetch(address)).status, 200);
+      const editor = await fetch(address);
+      assert.equal(editor.status, 200);
+      assert.equal(editor.headers.get("x-powered-by"), null);
+      assert.match(editor.headers.get("content-security-policy"), /frame-ancestors 'none'/);
+      assert.equal(response.headers.get("cache-control"), "no-store");
+      const settingsUrl = new URL("/api/settings", address);
+      const reject = await fetch(settingsUrl, {
+        method: "POST",
+        headers: { Origin: "https://example.invalid", "Content-Type": "application/json" },
+        body: "{}",
+      });
+      assert.equal(reject.status, 403);
+      assert.equal(reject.headers.get("access-control-allow-origin"), null);
+      const fromStudio = await fetch(settingsUrl, {
+        method: "POST",
+        headers: { Origin: address.origin, "Sec-Fetch-Site": "same-origin", "Content-Type": "application/json" },
+        body: "{}",
+      });
+      assert.equal(fromStudio.status, 200);
     } finally {
       child.kill();
       await closed;

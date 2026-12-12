@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
+import { createHttpBoundary } from "./lib/http-boundary.mjs";
 import { loadTasteRules, saveTasteRules, streamChat } from "./lib/ai.mjs";
 import {
   exportVideo,
@@ -47,6 +48,8 @@ if (!Number.isInteger(PORT) || PORT < 0 || PORT > 65_535) {
   throw new Error("PORT must be an integer between 0 and 65535.");
 }
 
+app.disable("x-powered-by");
+app.use(createHttpBoundary(process.env.MOTIONWEB_PUBLIC_ORIGIN));
 app.use(express.json({ limit: "25mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
@@ -244,7 +247,7 @@ app.post("/api/chat/stream", async (req, res) => {
   }
 
   res.setHeader("Content-Type", "text/event-stream");
-  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Cache-Control", "no-store");
   res.setHeader("Connection", "keep-alive");
   res.flushHeaders();
 
@@ -336,7 +339,7 @@ app.post("/api/export/stream", async (req, res) => {
   } = req.body || {};
 
   res.setHeader("Content-Type", "text/event-stream");
-  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Cache-Control", "no-store");
   res.setHeader("Connection", "keep-alive");
   res.flushHeaders();
 

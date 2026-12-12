@@ -85,3 +85,9 @@ MOTIONWEB_BROWSER_TEST=1 MOTIONWEB_STUDIO_TEST=1 MOTIONWEB_SOURCE_TEST=1 MOTIONW
 The default suite runs fast local and server checks. The broader command additionally requires Chromium and FFmpeg. Browser Gemma and hosted provider UI tests use deterministic fixtures to verify transport, credential isolation, safe errors, and local fallback. They are not evidence of live GPU inference or a provider's current quota. Use a genuine provider credential only in the local settings panel to test that provider. Use `MOTIONWEB_TEST_CHROMIUM` and `MOTIONWEB_CHROMIUM_EXECUTABLE` to point tests and renderer at an installed browser.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSE](LICENSE).
+
+### Running the studio beyond localhost
+
+MotionWeb is a single-user editor with shared local projects and settings, not a multi-tenant hosted service. Keep the default loopback bind for personal use. The editor serves its API on the same origin without enabling cross-origin access. It blocks unrecognized hosts and cross-origin browser API requests, and prevents other sites from embedding the editor.
+
+If you intentionally run it behind a reverse proxy, keep the Node process on loopback or a private service network, set `MOTIONWEB_PUBLIC_ORIGIN=https://studio.example` to your exact external HTTPS origin, preserve the public `Host` header, and enforce authentication at the proxy for **all** paths. Do not publish the Node port. These browser boundaries are not user authentication or a substitute for HTTPS and access control.
