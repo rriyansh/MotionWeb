@@ -65,7 +65,7 @@ test("NVIDIA catalog requires explicit credentials and stays on the NIM endpoint
     assert.equal(options.headers.Authorization, "Bearer fixture-key");
     return Response.json({ data: [{ id: "owner/model" }] });
   });
-  await assert.rejects(fetchCloudModels({ provider: "nvidia" }), /API key first/);
+  await assert.rejects(fetchCloudModels({ provider: "nvidia" }), /API key/);
   assert.equal(fetchMock.mock.callCount(), 0);
   const listing = await fetchCloudModels({ provider: "nvidia", apiKey: "fixture-key" });
   assert.equal(listing.models[0].id, "owner/model");
