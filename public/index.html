@@ -681,6 +681,9 @@
     .reference-results li { margin-bottom: 5px; }
     .reference-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-left: 4px; vertical-align: -1px; border: 1px solid #aaa; }
     .actions { flex-wrap: wrap; }
+    .provider-note { margin: 0; color: var(--muted); line-height: 1.45; font-size: 12px; }
+    .provider-filter { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+    .provider-filter[hidden], #customBaseWrap[hidden], #providerKeyField[hidden] { display: none; }
     .scene-track { display: flex; gap: 3px; padding: 8px 20px 0; overflow: auto; }
     .scene-track[hidden] { display: none; }
     .scene-track button { min-width: 66px; padding-inline: 7px; text-align: left; overflow: hidden; text-overflow: ellipsis; }
@@ -997,15 +1000,18 @@
             <option value="1080p">1080p</option>
             <option value="4k">4K</option>
           </select>
-          <select class="btn compact" id="exportFormat" aria-label="Export format">
+          <select class="btn compact" id="exportFormat" aria-label="Export format" aria-describedby="exportFormatHint">
             <option value="mp4">MP4</option>
             <option value="webm">WebM</option>
             <option value="gif">GIF</option>
             <option value="png-sequence">PNG sequence ZIP</option>
             <option value="html">Standalone HTML + CSS</option>
+            <option value="react">Sandboxed React component</option>
+            <option value="svg">Inline SVG source</option>
           </select>
           <button class="btn primary" id="exportBtn" type="button">Export</button>
         </div>
+        <p class="provider-note" id="exportFormatHint" aria-live="polite">MP4 video supports optional narration.</p>
       </div>
 
       <div class="work-area" id="workArea">
@@ -1101,66 +1107,82 @@
         <div class="settings-section active" id="sectionAi">
           <div class="section-card">
             <div class="section-title">
-              <span>Cloud API</span>
-              <span class="hint" id="savedKeyBadge">Local</span>
+              <span>Local first</span>
+              <button class="btn compact" id="loadLocalModelsBtn" type="button">Check Ollama</button>
             </div>
-
-            <div class="field-row">
-              <div class="field">
-                <label for="providerSelect">Provider</label>
-                <select id="providerSelect">
-                  <option value="auto">Auto-Detect</option>
-                  <option value="anthropic">Anthropic (Claude)</option>
-                  <option value="openrouter">OpenRouter</option>
-                  <option value="openai">OpenAI</option>
-                  <option value="gemini">Google Gemini</option>
-                  <option value="groq">Groq</option>
-                  <option value="nvidia">NVIDIA NIM</option>
-                  <option value="xai">xAI (Grok)</option>
-                  <option value="custom">Custom</option>
-                </select>
-              </div>
-              <div class="field" id="customBaseWrap" style="display: none;">
-                <label for="customBaseInput">Base URL</label>
-                <input type="text" id="customBaseInput" placeholder="https://api.example.com/v1" />
-              </div>
+            <p class="provider-note">Templates, the split editor and reference analysis work immediately without a key. Local Ollama needs a downloaded model. Browser Gemma is an optional WebGPU download in the workbench.</p>
+            <div class="inline-row">
+              <select id="localModelSelect" aria-label="Installed Ollama model" style="flex: 1; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #fff; border-radius: 12px; padding: 8px 12px; font-family: var(--font); font-size: 12.5px;" disabled>
+                <option value="">Check for installed models</option>
+              </select>
+              <button class="btn" id="useLocalBtn" type="button" disabled>Use Ollama</button>
             </div>
-
-            <div class="field">
-              <label for="apiKeyInput">API Key</label>
-              <div class="inline-row">
-                <input type="password" id="apiKeyInput" placeholder="sk-ant- / sk-or- / sk- / AIza..." autocomplete="off" />
-                <button class="btn primary" id="fetchCloudModelsBtn">Fetch Models</button>
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="modelSearchInput">Model</label>
-              <input type="text" id="modelSearchInput" placeholder="Search or type exact model ID..." />
-              <div class="model-list" id="cloudModelList"></div>
-            </div>
-
-            <div class="inline-row" style="justify-content: space-between; flex-wrap: wrap;">
-              <div class="inline-row">
-                <button class="btn primary" id="saveCloudApiBtn">Save</button>
-                <button class="btn" id="testApiBtn">Test Key</button>
-              </div>
-              <span class="hint" id="cloudStatusMsg"></span>
-            </div>
+            <div class="hint" id="localStatusMsg" role="status"></div>
           </div>
 
           <div class="section-card">
             <div class="section-title">
-              <span>Local Ollama</span>
-              <button class="btn compact" id="loadLocalModelsBtn">Refresh</button>
+              <span>Hosted provider switcher</span>
+              <span class="hint" id="savedKeyBadge">Local active</span>
             </div>
-            <div class="inline-row">
-              <select id="localModelSelect" style="flex: 1; background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #fff; border-radius: 12px; padding: 8px 12px; font-family: var(--font); font-size: 12.5px;">
-                <option value="qwen2.5-coder:3b">qwen2.5-coder:3b</option>
-              </select>
-              <button class="btn" id="useLocalBtn">Use Local</button>
+            <p class="provider-note" id="providerTerms">Kilo Free needs no key; other hosted providers use your key. Model availability, credits and rate limits are set by the provider.</p>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="providerSelect">Hosted provider</label>
+                <select id="providerSelect" aria-describedby="providerTerms providerHint">
+                  <option value="">Choose a provider</option>
+                  <optgroup label="Anonymous hosted (rate-limited)">
+                    <option value="kilo">Kilo Free · no API key</option>
+                  </optgroup>
+                  <optgroup label="Bring your own key">
+                    <option value="openrouter">OpenRouter</option>
+                    <option value="groq">Groq</option>
+                    <option value="gemini">Google Gemini API</option>
+                    <option value="huggingface">Hugging Face Inference Providers</option>
+                    <option value="nvidia">NVIDIA NIM</option>
+                  </optgroup>
+                  <optgroup label="Other endpoints">
+                    <option value="anthropic">Anthropic (Claude)</option>
+                    <option value="openai">OpenAI</option>
+                    <option value="xai">xAI (Grok)</option>
+                    <option value="custom">Custom OpenAI-compatible endpoint</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div class="field" id="customBaseWrap" hidden>
+                <label for="customBaseInput">Trusted API base URL</label>
+                <input type="url" id="customBaseInput" placeholder="https://api.example.com/v1" spellcheck="false" autocomplete="off" />
+              </div>
             </div>
-            <div class="hint" id="localStatusMsg"></div>
+            <p class="provider-note" id="providerHint">Choose the exact destination before entering a key.</p>
+            <label class="provider-filter" id="freeModelWrap" hidden>
+              <input type="checkbox" id="freeModelOnly" checked />
+              OpenRouter models with a :free ID only
+            </label>
+
+            <div class="field" id="providerKeyField">
+              <label for="apiKeyInput">Your API key</label>
+              <div class="inline-row">
+                <input type="password" id="apiKeyInput" placeholder="Paste your provider key" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="2048" />
+              </div>
+              <span class="hint" id="providerKeyHelp">The key is sent only when you fetch models or save this provider.</span>
+            </div>
+            <div class="inline-row"><button class="btn" id="fetchCloudModelsBtn" type="button">Fetch models</button></div>
+
+            <div class="field">
+              <label for="modelSearchInput">Model ID or filter</label>
+              <input type="text" id="modelSearchInput" placeholder="Search or enter an exact model ID" spellcheck="false" maxlength="256" />
+              <div class="model-list" id="cloudModelList" aria-label="Provider models"></div>
+            </div>
+
+            <div class="inline-row" style="justify-content: space-between; flex-wrap: wrap;">
+              <div class="inline-row">
+                <button class="btn primary" id="saveCloudApiBtn" type="button">Save &amp; use</button>
+                <button class="btn" id="testApiBtn" type="button">Test active model</button>
+              </div>
+              <span class="hint" id="cloudStatusMsg" role="status"></span>
+            </div>
           </div>
         </div>
 
@@ -1252,8 +1274,7 @@
       },
       cloudModels: [],
       selectedCloudModel: "",
-      resolvedCloudProvider: "",
-      resolvedCloudBaseUrl: "",
+      catalogChecked: false,
       chatAbort: null,
       exportAbort: null,
     };
@@ -1272,6 +1293,15 @@
     const customBaseWrap = document.getElementById("customBaseWrap");
     const customBaseInput = document.getElementById("customBaseInput");
     const apiKeyInput = document.getElementById("apiKeyInput");
+    const providerHint = document.getElementById("providerHint");
+    const providerKeyHelp = document.getElementById("providerKeyHelp");
+    const providerKeyField = document.getElementById("providerKeyField");
+    const freeModelOnly = document.getElementById("freeModelOnly");
+    const freeModelWrap = document.getElementById("freeModelWrap");
+    let cloudCatalogRequest = null;
+    let settingsRequest = null;
+    let savingProvider = false;
+    let cloudTestRequest = null;
     const savedKeyBadge = document.getElementById("savedKeyBadge");
     const fetchCloudModelsBtn = document.getElementById("fetchCloudModelsBtn");
     const modelSearchInput = document.getElementById("modelSearchInput");
@@ -1584,11 +1614,18 @@ ${css}
       requestAnimationFrame(updateStageScale);
     }
 
+    function hostedActive(ai) {
+      return ai.mode === "api" && (ai.hasApiKey || ai.provider === "kilo");
+    }
+
     function updateAiHeaderBadge(ai) {
       appState.ai = ai;
-      const isApi = ai.mode === "api" && ai.hasApiKey;
+      const isApi = hostedActive(ai);
       aiDot.classList.toggle("api-on", isApi);
       aiDot.title = isApi ? `${ai.provider}: ${ai.model}` : `Local: ${ai.model}`;
+      attachRefBtn.disabled = isApi && ai.provider === "kilo";
+      attachRefBtn.title = attachRefBtn.disabled ? "Kilo Free does not send reference images." : "Attach an image to the chat request";
+      if (attachRefBtn.disabled) clearReference();
     }
 
     function showGenHud() {
@@ -1683,16 +1720,21 @@ ${css}
       const text = promptInput.value.trim();
       if (!text) return;
 
+      const usingHosted = hostedActive(appState.ai);
+      const usingKilo = usingHosted && appState.ai.provider === "kilo";
+      const hostedFailure = "The hosted model could not finish. Check provider access, limits and the active model in Settings.";
       const attachedRef = appState.reference;
       if (attachedRef && (appState.ai.mode !== "api" || !appState.ai.hasApiKey)) {
         alert("An image can only be sent to a configured API model. Remove the image to send text only.");
         return;
       }
       if (attachedRef && !confirm(`Send this image to the configured ${appState.ai.provider} API for analysis? Cancel to keep it local.`)) return;
+      if (usingKilo && !confirm("Send your typed prompt and project text to the hosted Kilo Gateway? Kilo Free is rate-limited. Reference files are not sent.")) return;
 
       const controller = new AbortController();
       appState.chatAbort = controller;
       appState.busy = true;
+      refreshProviderForm();
       sendBtn.textContent = "Stop";
       promptInput.value = "";
       promptInput.style.height = "auto";
@@ -1721,7 +1763,7 @@ ${css}
 
         if (!res.ok || !res.body) {
           const errData = await res.json().catch(() => ({}));
-          bubble.finish(errData.error || `Request failed (${res.status}).`, true);
+          bubble.finish(usingHosted ? hostedFailure : errData.error || `Request failed (${res.status}).`, true);
           return;
         }
 
@@ -1792,26 +1834,27 @@ ${css}
               hideCenterHud();
             } else if (payload.type === "error") {
               completed = true;
-              bubble.finish(payload.error || "Generation failed.", true);
+              bubble.finish(usingHosted ? hostedFailure : payload.error || "Generation failed.", true);
               hideCenterHud();
             }
           }
         }
 
         if (!completed) {
-          bubble.finish("Stream ended without a response. Check Settings > Test Key or terminal logs.", true);
+          bubble.finish(usingHosted ? hostedFailure : "Generation ended without a response. Check Ollama in Settings.", true);
           hideCenterHud();
         }
       } catch (err) {
         if (err.name === "AbortError") {
           bubble.finish("Stopped.");
         } else {
-          bubble.finish(err.message || "Network error.", true);
+          bubble.finish(usingHosted ? hostedFailure : err.message || "Network error.", true);
         }
         hideCenterHud();
       } finally {
         appState.chatAbort = null;
         appState.busy = false;
+        refreshProviderForm();
         sendBtn.textContent = "Send";
       }
     }
@@ -1861,213 +1904,305 @@ ${css}
       cloudStatusMsg.classList.toggle("ok", type === "ok");
     }
 
-    function renderCloudModels() {
-      const query = modelSearchInput.value.trim().toLowerCase();
-      const filtered = appState.cloudModels.filter(
-        (m) =>
-          m.id.toLowerCase().includes(query) ||
-          (m.name && m.name.toLowerCase().includes(query))
-      );
+    const providerNotes = {
+      kilo: "Anonymous Kilo Gateway text generation. No API key is sent. Requests are rate-limited; prompts and project text leave this machine. No image upload.",
+      openrouter: "Use your OpenRouter key. :free IDs may have lower limits or be temporarily unavailable. No paid fallback is selected.",
+      groq: "Use your Groq key. Rate limits and eligible model access depend on your account.",
+      gemini: "Use a Google AI Studio key. Free-tier eligibility depends on the model, region and project.",
+      huggingface: "Use a Hugging Face token with Inference Providers permission. Credits are limited and model availability varies.",
+      nvidia: "Use an NVIDIA API Catalog key. Access and credits depend on your NVIDIA account.",
+      anthropic: "Use your Anthropic key. Review your account's billing and limits before testing.",
+      openai: "Use your OpenAI API key. Review your account's billing and limits before testing.",
+      xai: "Use your xAI key. Review your account's billing and limits before testing.",
+      custom: "Send a key only to a trusted OpenAI-compatible base URL. Check that endpoint's billing, privacy and rate limits.",
+    };
 
-      cloudModelList.innerHTML = "";
-      if (filtered.length === 0) {
-        if (query) {
-          const manualBtn = document.createElement("button");
-          manualBtn.type = "button";
-          manualBtn.className = `model-option${appState.selectedCloudModel === modelSearchInput.value.trim() ? " selected" : ""}`;
-          manualBtn.textContent = modelSearchInput.value.trim();
-          manualBtn.onclick = () => {
-            appState.selectedCloudModel = modelSearchInput.value.trim();
-            renderCloudModels();
-          };
-          cloudModelList.appendChild(manualBtn);
-        }
-        return;
-      }
-
-      for (const item of filtered.slice(0, 150)) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `model-option${appState.selectedCloudModel === item.id ? " selected" : ""}`;
-        btn.textContent = item.id;
-        btn.onclick = () => {
-          appState.selectedCloudModel = item.id;
-          renderCloudModels();
-        };
-        cloudModelList.appendChild(btn);
+    function normalizeCustomBase(value) {
+      try {
+        const url = new URL(value.trim());
+        const loopback = ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname);
+        if ((url.protocol !== "https:" && !(url.protocol === "http:" && loopback)) ||
+            url.username || url.password || url.search || url.hash) return "";
+        return url.href.replace(/\/+$/, "");
+      } catch {
+        return "";
       }
     }
 
-    async function fetchCloudModels(useSavedKey = false) {
-      const enteredKey = apiKeyInput.value.trim();
-      if (!enteredKey && !useSavedKey) {
-        setCloudStatus("Paste an API key first.", "error");
-        return;
+    function matchesSavedDestination(provider, baseUrl) {
+      return appState.ai.mode === "api" && appState.ai.hasApiKey &&
+        appState.ai.provider === provider &&
+        (provider !== "custom" || Boolean(baseUrl) && baseUrl === normalizeCustomBase(appState.ai.baseUrl || ""));
+    }
+
+    function refreshProviderForm() {
+      const provider = providerSelect.value;
+      const apiActive = hostedActive(appState.ai);
+      const canReuse = matchesSavedDestination(provider, provider === "custom" ? normalizeCustomBase(customBaseInput.value) : "");
+      const activeProviderName = Array.from(providerSelect.options).find(o => o.value === appState.ai.provider)?.textContent;
+      customBaseWrap.hidden = provider !== "custom";
+      freeModelWrap.hidden = provider !== "openrouter";
+      providerKeyField.hidden = provider === "kilo";
+      providerHint.textContent = providerNotes[provider] || "Choose the exact destination before entering a key.";
+      providerKeyHelp.textContent = canReuse ?
+        "A key is saved for this destination. Leave blank to reuse it." :
+        "Enter a key for this destination. A saved key from another provider is never reused.";
+      const formLocked = savingProvider || Boolean(settingsRequest);
+      apiKeyInput.disabled = !provider || provider === "kilo" || formLocked;
+      providerSelect.disabled = formLocked;
+      customBaseInput.disabled = formLocked;
+      freeModelOnly.disabled = formLocked;
+      modelSearchInput.disabled = !provider || formLocked;
+      fetchCloudModelsBtn.disabled = !provider || formLocked || Boolean(cloudCatalogRequest);
+      saveCloudApiBtn.disabled = !provider || formLocked || Boolean(cloudCatalogRequest) || Boolean(cloudTestRequest) || appState.busy;
+      testApiBtn.disabled = !apiActive || formLocked || Boolean(cloudTestRequest) || appState.busy;
+      savedKeyBadge.textContent = apiActive ? `Active: ${activeProviderName || appState.ai.provider}` : "Local active";
+    }
+
+    function resetCloudCatalog({ clearModel = true, clearKey = false } = {}) {
+      cloudCatalogRequest?.abort();
+      cloudCatalogRequest = null;
+      appState.cloudModels = [];
+      appState.catalogChecked = false;
+      if (clearKey) apiKeyInput.value = "";
+      if (clearModel) {
+        appState.selectedCloudModel = "";
+        modelSearchInput.value = "";
       }
+      renderCloudModels();
+      refreshProviderForm();
+    }
 
-      fetchCloudModelsBtn.disabled = true;
-      setCloudStatus("Fetching models...");
-      cloudModelList.innerHTML = "";
+    const freeId = (id) => id.toLowerCase().endsWith(":free");
+    const selectedFreeOnly = () => providerSelect.value === "kilo" ||
+      providerSelect.value === "openrouter" && freeModelOnly.checked;
+    const validModelId = (id) => typeof id === "string" && /^[a-zA-Z0-9@][a-zA-Z0-9._:/@+\-]{0,255}$/.test(id);
 
+    function renderCloudModels() {
+      const query = modelSearchInput.value.trim();
+      const filtered = appState.cloudModels
+        .filter(m => !query || m.id.toLowerCase().includes(query.toLowerCase()) || m.name.toLowerCase().includes(query.toLowerCase()));
+      const onlyFree = selectedFreeOnly();
+      cloudModelList.replaceChildren();
+      for (const item of filtered.slice(0, 100)) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "model-option" + (appState.selectedCloudModel === item.id ? " selected" : "");
+        button.textContent = item.id;
+        button.setAttribute("aria-pressed", String(appState.selectedCloudModel === item.id));
+        button.onclick = () => {
+          appState.selectedCloudModel = item.id;
+          modelSearchInput.value = item.id;
+          renderCloudModels();
+        };
+        cloudModelList.appendChild(button);
+      }
+      if (onlyFree && appState.catalogChecked && !appState.cloudModels.length) {
+        const note = document.createElement("p");
+        note.className = "provider-note";
+        note.textContent = "No :free models were returned. Try again later or switch to Ollama or a template.";
+        cloudModelList.appendChild(note);
+      }
+    }
+
+    function destinationFields() {
+      const provider = providerSelect.value;
+      if (!provider) {
+        setCloudStatus("Choose a hosted provider first.", "error");
+        return null;
+      }
+      if (provider === "kilo") return { provider, freeOnly: true };
+      const baseUrl = provider === "custom" ? normalizeCustomBase(customBaseInput.value) : "";
+      if (provider === "custom" && !baseUrl) {
+        setCloudStatus("Use HTTPS or a loopback HTTP URL, with no embedded credentials, query or fragment.", "error");
+        return null;
+      }
+      const apiKey = apiKeyInput.value.trim();
+      const useSavedKey = !apiKey && matchesSavedDestination(provider, baseUrl);
+      if (!apiKey && !useSavedKey) {
+        setCloudStatus("Enter a key for this provider first.", "error");
+        return null;
+      }
+      return { provider, baseUrl, apiKey, useSavedKey, freeOnly: selectedFreeOnly() };
+    }
+
+    async function fetchCloudModels() {
+      const payload = destinationFields();
+      if (!payload || cloudCatalogRequest || savingProvider) return;
+      const controller = new AbortController();
+      cloudCatalogRequest = controller;
+      refreshProviderForm();
+      setCloudStatus("Fetching catalog…");
       try {
         const res = await fetch("/api/ai/models/cloud", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            provider: providerSelect.value,
-            apiKey: enteredKey,
-            baseUrl: customBaseInput.value.trim(),
-            useSavedKey,
-          }),
+          signal: controller.signal,
+          body: JSON.stringify(payload),
         });
         const data = await res.json();
-
-        if (!res.ok) {
-          setCloudStatus(data.error || "Fetch failed.", "error");
+        if (cloudCatalogRequest !== controller) return;
+        if (!res.ok || data.provider !== payload.provider || !Array.isArray(data.models)) {
+          setCloudStatus("Could not load this catalog. Check the provider key, permissions and quota.", "error");
           return;
         }
-
-        appState.resolvedCloudProvider = data.provider;
-        appState.resolvedCloudBaseUrl = data.baseUrl || "";
-        appState.cloudModels = data.models || [];
-        providerSelect.value = data.provider;
-        customBaseWrap.style.display = data.provider === "custom" ? "flex" : "none";
-
-        const hasSelected = appState.cloudModels.some((m) => m.id === appState.selectedCloudModel);
-        if (!hasSelected && appState.cloudModels.length > 0) {
-          appState.selectedCloudModel = appState.cloudModels[0].id;
+        appState.cloudModels = data.models
+          .filter(m => m && validModelId(m.id) && (!payload.freeOnly || freeId(m.id)))
+          .map(m => ({ id: m.id, name: typeof m.name === "string" ? m.name : m.id }));
+        appState.catalogChecked = true;
+        if (payload.freeOnly && !appState.cloudModels.length) {
+          appState.selectedCloudModel = "";
+          modelSearchInput.value = "";
         }
-
         renderCloudModels();
-        setCloudStatus(`${appState.cloudModels.length} models loaded.`, "ok");
-      } catch (err) {
-        setCloudStatus(err.message, "error");
+        setCloudStatus(appState.cloudModels.length ?
+          `${appState.cloudModels.length} model IDs loaded. Generation has not been tested.` : "No eligible model IDs found.",
+          appState.cloudModels.length ? "ok" : "");
+      } catch (error) {
+        if (error.name !== "AbortError" && cloudCatalogRequest === controller) {
+          setCloudStatus("Could not load this catalog. Check your workbench connection.", "error");
+        }
       } finally {
-        fetchCloudModelsBtn.disabled = false;
+        if (cloudCatalogRequest === controller) cloudCatalogRequest = null;
+        refreshProviderForm();
       }
     }
 
     async function saveCloudApiConfig() {
-      const enteredKey = apiKeyInput.value.trim();
-      const chosenModel = appState.selectedCloudModel || modelSearchInput.value.trim();
-      if (!enteredKey && !appState.ai.hasApiKey) {
-        setCloudStatus("Paste an API key first.", "error");
+      const payload = destinationFields();
+      if (!payload || savingProvider || cloudCatalogRequest || cloudTestRequest || appState.busy) return;
+      const model = modelSearchInput.value.trim() || appState.selectedCloudModel;
+      if (!validModelId(model)) {
+        setCloudStatus("Select a model or enter an exact model ID.", "error");
         return;
       }
-      if (!chosenModel) {
-        setCloudStatus("Select a model first.", "error");
+      if (payload.freeOnly && (!freeId(model) ||
+          appState.catalogChecked && !appState.cloudModels.some(item => item.id === model))) {
+        const hint = payload.provider === "kilo" ? "Choose an available :free ID from Kilo." :
+          "Choose an available :free ID, or turn off the free-only filter and review billing.";
+        setCloudStatus(hint, "error");
         return;
       }
+      if (payload.provider === "kilo" &&
+          !confirm("Use an anonymous hosted Kilo model? Typed prompts and project text leave this machine. Limits apply and no reference files are sent.")) return;
+      if (payload.provider === "openrouter" && !freeId(model) &&
+          !confirm("This model is not identified as free. Your OpenRouter account may be charged. Save and use it?")) return;
 
-      saveCloudApiBtn.disabled = true;
-      setCloudStatus("Saving...");
-
+      savingProvider = true;
+      refreshProviderForm();
+      setCloudStatus("Saving provider…");
       try {
         const res = await fetch("/api/ai/config", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            mode: "api",
-            provider:
-              providerSelect.value === "auto"
-                ? appState.resolvedCloudProvider || "auto"
-                : providerSelect.value,
-            apiKey: enteredKey || undefined,
-            baseUrl:
-              providerSelect.value === "custom"
-                ? customBaseInput.value.trim()
-                : appState.resolvedCloudBaseUrl || undefined,
-            model: chosenModel,
+            ...payload, apiKey: payload.apiKey || undefined, mode: "api", model,
+            allowCloudText: payload.provider === "kilo" ? true : undefined,
           }),
         });
         const data = await res.json();
-        if (!res.ok) {
-          setCloudStatus(data.error || "Save failed.", "error");
+        if (!res.ok || !data.settings?.ai) {
+          setCloudStatus("Could not save provider. Check the model, key and endpoint.", "error");
           return;
         }
-
         updateAiHeaderBadge(data.settings.ai);
-        savedKeyBadge.textContent = data.settings.ai.maskedKey;
         apiKeyInput.value = "";
-        setCloudStatus(`Saved: ${data.settings.ai.model}`, "ok");
+        setCloudStatus("Saved. Use Test active model to verify generation.", "ok");
+      } catch {
+        setCloudStatus("The local workbench could not save the provider.", "error");
       } finally {
-        saveCloudApiBtn.disabled = false;
+        savingProvider = false;
+        refreshProviderForm();
       }
     }
 
     async function testSavedAi() {
-      testApiBtn.disabled = true;
-      setCloudStatus("Testing...");
+      if (cloudTestRequest || savingProvider || appState.busy || !hostedActive(appState.ai)) return;
+      const controller = new AbortController();
+      cloudTestRequest = controller;
+      refreshProviderForm();
+      setCloudStatus(appState.ai.provider === "kilo" ? "Testing the anonymous hosted model…" : "Testing the active model. This uses provider quota…");
       try {
-        const res = await fetch("/api/ai/test", { method: "POST" });
+        const res = await fetch("/api/ai/test", { method: "POST", signal: controller.signal });
         const data = await res.json();
-        if (!res.ok) {
-          setCloudStatus(data.error || "Test failed.", "error");
+        if (cloudTestRequest !== controller) return;
+        if (!res.ok || !Number.isFinite(data.latencyMs)) {
+          setCloudStatus("The active model did not return a response. Check provider access, quota and credentials.", "error");
           return;
         }
-        setCloudStatus(`Connected (${data.latencyMs}ms)`, "ok");
-      } catch (err) {
-        setCloudStatus(err.message, "error");
+        setCloudStatus(`Active model responded (${Math.round(data.latencyMs)} ms).`, "ok");
+      } catch (error) {
+        if (error.name !== "AbortError") setCloudStatus("Could not reach the local workbench.", "error");
       } finally {
-        testApiBtn.disabled = false;
+        if (cloudTestRequest === controller) cloudTestRequest = null;
+        refreshProviderForm();
       }
     }
 
     async function loadLocalModels() {
+      if (loadLocalModelsBtn.disabled) return;
       loadLocalModelsBtn.disabled = true;
-      localStatusMsg.textContent = "Checking...";
+      useLocalBtn.disabled = true;
+      localModelSelect.disabled = true;
+      const previous = localModelSelect.value;
+      localStatusMsg.textContent = "Checking the configured Ollama address…";
       try {
         const res = await fetch("/api/ai/models/local");
         const data = await res.json();
-        if (!res.ok) {
-          localStatusMsg.textContent = data.error || "Ollama not running.";
+        if (!res.ok || !Array.isArray(data.models)) {
+          localModelSelect.replaceChildren(new Option("Ollama not available", ""));
+          localStatusMsg.textContent = "Ollama is unreachable. Start it and check your local address, or use a template.";
           return;
         }
-        localModelSelect.innerHTML = "";
-        const list = data.models || [];
-        if (list.length === 0) {
-          localModelSelect.innerHTML = `<option value="qwen2.5-coder:3b">qwen2.5-coder:3b</option>`;
-        } else {
-          for (const m of list) {
-            const opt = document.createElement("option");
-            opt.value = m.id;
-            opt.textContent = m.id;
-            if (appState.ai.mode === "local" && appState.ai.model === m.id) opt.selected = true;
-            localModelSelect.appendChild(opt);
-          }
+        const models = data.models.filter(m => m && validModelId(m.id));
+        localModelSelect.replaceChildren(...models.map(m => new Option(m.id, m.id)));
+        if (!models.length) {
+          localModelSelect.append(new Option("No installed models", ""));
+          localStatusMsg.textContent = "No local models found. Download a model with Ollama, then check again.";
+          return;
         }
-        localStatusMsg.textContent = `${list.length} local model(s).`;
-      } catch (err) {
-        localStatusMsg.textContent = err.message;
+        const chosen = appState.ai.mode === "local" ? appState.ai.model : previous;
+        if (models.some(m => m.id === chosen)) localModelSelect.value = chosen;
+        localModelSelect.disabled = false;
+        useLocalBtn.disabled = false;
+        localStatusMsg.textContent = `${models.length} installed model(s). No hosted API key needed.`;
+      } catch {
+        localModelSelect.replaceChildren(new Option("Ollama not available", ""));
+        localStatusMsg.textContent = "Could not reach the workbench. Templates and manual editing remain available.";
       } finally {
         loadLocalModelsBtn.disabled = false;
       }
     }
 
     async function switchToLocalMode() {
+      if (!localModelSelect.value || savingProvider || cloudTestRequest || appState.busy) return;
+      if (appState.ai.hasApiKey && !confirm("Switching to Ollama clears the saved hosted key from this workbench. Continue?")) return;
       useLocalBtn.disabled = true;
+      savingProvider = true;
+      refreshProviderForm();
       try {
         const res = await fetch("/api/ai/config", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            clearKey: true,
-            mode: "local",
-            model: localModelSelect.value || "qwen2.5-coder:3b",
-          }),
+          body: JSON.stringify({ clearKey: true, mode: "local", model: localModelSelect.value }),
         });
         const data = await res.json();
-        if (res.ok) {
-          updateAiHeaderBadge(data.settings.ai);
-          savedKeyBadge.textContent = "Local";
-          appState.cloudModels = [];
-          appState.selectedCloudModel = "";
-          cloudModelList.innerHTML = "";
-          setCloudStatus("");
-          localStatusMsg.textContent = `Active: ${data.settings.ai.model}`;
+        if (!res.ok || !data.settings?.ai) {
+          localStatusMsg.textContent = "Could not activate Ollama.";
+          return;
         }
+        updateAiHeaderBadge(data.settings.ai);
+        providerSelect.value = "";
+        customBaseInput.value = "";
+        resetCloudCatalog({ clearKey: true });
+        setCloudStatus("");
+        localStatusMsg.textContent = `Active local model: ${data.settings.ai.model}`;
+      } catch {
+        localStatusMsg.textContent = "Could not reach the local workbench to save Ollama settings.";
       } finally {
-        useLocalBtn.disabled = false;
+        savingProvider = false;
+        useLocalBtn.disabled = !localModelSelect.value;
+        refreshProviderForm();
       }
     }
 
@@ -2165,38 +2300,55 @@ ${css}
       computeModalOrigin();
       requestAnimationFrame(() => settingsModal.classList.add("open"));
 
-      const res = await fetch("/api/settings");
-      const data = await res.json();
-      const s = data.settings;
+      settingsRequest?.abort();
+      const controller = new AbortController();
+      settingsRequest = controller;
+      refreshProviderForm();
+      try {
+        const res = await fetch("/api/settings", { signal: controller.signal });
+        const data = await res.json();
+        if (settingsRequest !== controller) return;
+        if (!res.ok || !data.settings?.ai) throw new Error("Invalid settings response.");
+        const s = data.settings;
 
-      storageDirInput.value = s.storageDir;
-      resolutionSelect.value = s.resolution;
-      defaultFpsSelect.value = String(s.defaultFps);
-      memoryRulesInput.value = data.tasteRules || "";
-      renderStorageList(data.videos);
-      renderProjectList(data.projects);
+        storageDirInput.value = s.storageDir;
+        resolutionSelect.value = s.resolution;
+        defaultFpsSelect.value = String(s.defaultFps);
+        memoryRulesInput.value = data.tasteRules || "";
+        renderStorageList(data.videos);
+        renderProjectList(data.projects);
 
-      newProjectTemplate.innerHTML = "";
-      for (const t of data.templates || []) {
-        const opt = document.createElement("option");
-        opt.value = t.id;
-        opt.textContent = t.name;
-        newProjectTemplate.appendChild(opt);
-      }
+        newProjectTemplate.innerHTML = "";
+        for (const t of data.templates || []) {
+          const opt = document.createElement("option");
+          opt.value = t.id;
+          opt.textContent = t.name;
+          newProjectTemplate.appendChild(opt);
+        }
 
-      if (!loadLocalModelsBtn.disabled) void loadLocalModels();
-      if (s.ai.mode === "api" && s.ai.hasApiKey) {
-        savedKeyBadge.textContent = s.ai.maskedKey;
-        providerSelect.value = s.ai.provider || "auto";
-        customBaseInput.value = s.ai.provider === "custom" ? s.ai.baseUrl || "" : "";
-        customBaseWrap.style.display = s.ai.provider === "custom" ? "flex" : "none";
-        appState.selectedCloudModel = s.ai.model || "";
-        fetchCloudModels(true);
-      } else {
-        savedKeyBadge.textContent = "Local";
-        providerSelect.value = "auto";
-        customBaseWrap.style.display = "none";
-        cloudModelList.innerHTML = "";
+        updateAiHeaderBadge(s.ai);
+        resetCloudCatalog({ clearKey: true });
+        if (hostedActive(s.ai)) {
+          providerSelect.value = s.ai.provider;
+          customBaseInput.value = s.ai.provider === "custom" ? s.ai.baseUrl || "" : "";
+          appState.selectedCloudModel = s.ai.model || "";
+          modelSearchInput.value = appState.selectedCloudModel;
+          freeModelOnly.checked = s.ai.provider !== "openrouter" ||
+            (typeof s.ai.freeOnly === "boolean" ? s.ai.freeOnly : freeId(s.ai.model || ""));
+        } else {
+          providerSelect.value = "";
+          customBaseInput.value = "";
+          freeModelOnly.checked = true;
+        }
+        refreshProviderForm();
+        if (!loadLocalModelsBtn.disabled) void loadLocalModels();
+      } catch (error) {
+        if (error.name !== "AbortError" && settingsRequest === controller) {
+          setCloudStatus("Could not read settings from the local workbench.", "error");
+        }
+      } finally {
+        if (settingsRequest === controller) settingsRequest = null;
+        refreshProviderForm();
       }
     }
 
@@ -2302,7 +2454,7 @@ ${css}
           }),
         });
 
-        if (!res.ok || !res.body) throw new Error("Export stream failed.");
+        if (!res.ok || !res.body) throw new Error("Could not start the export.");
 
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
@@ -2565,9 +2717,13 @@ ${css}
         "webm": "WebM video. No narration.",
         "gif": "GIF animation. Up to 60 FPS.",
         "png-sequence": "ZIP of transparent PNG frames.",
-        "html": "Standalone HTML with CSS, without executable project scripts.",
+        "html": "Standalone HTML + CSS. Active markup is removed.",
+        "react": "React module wrapping this composition in a sandboxed iframe. Requires React in the destination app.",
+        "svg": "Export one inline SVG root with a viewBox in HTML and no separate CSS. Does not convert HTML to SVG.",
       };
-      exportFormat.title = note[exportFormat.value] || "";
+      const message = note[exportFormat.value] || "";
+      exportFormat.title = message;
+      document.getElementById("exportFormatHint").textContent = message;
     });
     durationInput.addEventListener("change", renderPreview);
 
@@ -2579,15 +2735,32 @@ ${css}
     // Settings modal closes strictly via its Close button
     settingsBtn.addEventListener("click", openSettingsModal);
     closeSettingsBtn.addEventListener("click", () => {
+      settingsRequest?.abort();
+      settingsRequest = null;
+      resetCloudCatalog({ clearKey: true, clearModel: false });
+      cloudTestRequest?.abort();
+      cloudTestRequest = null;
       computeModalOrigin();
       settingsModal.classList.remove("open");
     });
 
     providerSelect.addEventListener("change", () => {
-      customBaseWrap.style.display = providerSelect.value === "custom" ? "flex" : "none";
+      customBaseInput.value = "";
+      freeModelOnly.checked = true;
+      resetCloudCatalog({ clearKey: true });
+      setCloudStatus("");
     });
-    fetchCloudModelsBtn.addEventListener("click", () => fetchCloudModels(false));
-    modelSearchInput.addEventListener("input", renderCloudModels);
+    customBaseInput.addEventListener("input", () => {
+      resetCloudCatalog({ clearKey: true });
+      setCloudStatus("");
+    });
+    freeModelOnly.addEventListener("change", () => resetCloudCatalog());
+    apiKeyInput.addEventListener("input", () => resetCloudCatalog({ clearModel: false }));
+    fetchCloudModelsBtn.addEventListener("click", fetchCloudModels);
+    modelSearchInput.addEventListener("input", () => {
+      appState.selectedCloudModel = "";
+      renderCloudModels();
+    });
     saveCloudApiBtn.addEventListener("click", saveCloudApiConfig);
     testApiBtn.addEventListener("click", testSavedAi);
     loadLocalModelsBtn.addEventListener("click", loadLocalModels);
@@ -2722,6 +2895,7 @@ ${css}
 
     new ResizeObserver(updateStageScale).observe(stageContainer);
     window.addEventListener("resize", updateStageScale);
+    refreshProviderForm();
     loadInitialState();
   </script>
 </body>

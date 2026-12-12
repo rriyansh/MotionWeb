@@ -10,6 +10,7 @@ import { chromium } from "playwright";
 
 const enabled = process.env.MOTIONWEB_BROWSER_TEST === "1";
 const integrated = process.env.MOTIONWEB_STUDIO_TEST === "1";
+const sources = process.env.MOTIONWEB_SOURCE_TEST === "1";
 const root = fileURLToPath(new URL("../", import.meta.url));
 
 test("reference video stays local and turns into a live, undoable source draft", {
@@ -137,6 +138,29 @@ test("reference video stays local and turns into a live, undoable source draft",
       const request = unexpected.find(req => req.url().endsWith("/api/export/stream"));
       assert.equal(request.postDataJSON().resolution, "1080p");
       assert.equal(request.postDataJSON().format, "html");
+
+      if (sources) {
+        await page.getByLabel("Export format").selectOption("react");
+        const reactDownload = page.waitForEvent("download");
+        await page.getByRole("button", { name: "Export", exact: true }).click();
+        const react = await reactDownload;
+        assert.match(react.suggestedFilename(), /\.mjs$/);
+        const moduleSource = await readFile(await react.path(), "utf8");
+        assert.match(moduleSource, /export default function MotionWebComposition/);
+        assert.match(moduleSource, /Warm Motion/);
+
+        await page.getByRole("button", { name: "HTML", exact: true }).click();
+        await html.fill('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="20" fill="#00ff99"/></svg>');
+        await page.getByRole("button", { name: "CSS", exact: true }).click();
+        await page.getByLabel("Edit CSS source and keyframes").fill("");
+        await page.getByLabel("Export format").selectOption("svg");
+        await page.getByText(/Does not convert HTML to SVG/).waitFor();
+        const svgDownload = page.waitForEvent("download");
+        await page.getByRole("button", { name: "Export", exact: true }).click();
+        const svg = await svgDownload;
+        assert.match(svg.suggestedFilename(), /\.svg$/);
+        assert.match(await readFile(await svg.path(), "utf8"), /<circle.*r="20"/);
+      }
     }
   } finally {
     await browser?.close();

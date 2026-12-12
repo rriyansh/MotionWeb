@@ -34,4 +34,5 @@ jobs:
         env:
           MOTIONWEB_BROWSER_TEST: '1'
           MOTIONWEB_STUDIO_TEST: '1'
-        run: node --test tests/browser-reference.test.mjs
+          MOTIONWEB_SOURCE_TEST: '1'
+        run: node --test tests/browser-reference.test.mjs tests/browser-provider.test.mjs
