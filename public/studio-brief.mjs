@@ -1,3 +1,5 @@
+import { buildLayoutDirection } from "./layout-director.mjs";
+
 export const MAX_STUDIO_BRIEF_LENGTH = 3_000;
 
 const styles = Object.freeze({
@@ -80,7 +82,6 @@ export function createStudioBrief({ message, ratio, duration, fps, style }) {
     : /\b(app|launch|product|promo|interface|dashboard|feature|demo)\b/i.test(text) || /(?:ऐप|लॉन्च|प्रोडक्ट)/u.test(text) ? "product"
     : "editorial";
   const design = Object.hasOwn(styles, style) ? styles[style] : styles[defaultStyle];
-  const portrait = ratio === "9:16";
   const totalFrames = Math.round(span * fps);
   const frame = (fraction) => Math.round(totalFrames * fraction);
   const chapterTiming = design.beats && span >= 3
@@ -94,7 +95,8 @@ export function createStudioBrief({ message, ratio, duration, fps, style }) {
     "Copy: Preserve supplied names, numbers and verbatim on-screen wording. Never substitute generic text or invent a CTA.",
     `Scenes: ${design.action}`,
     `Timing: ${timing} Target ${fps} FPS; align animation and audio cues to frame boundaries.`,
-    `Layout: ${ratio}; ${portrait ? "use a central vertical stack and allow breathing room near top and bottom" : "keep a clear focal point and generous balanced margins"}. Keep type inside the safe area.`,
+    `Layout: ${ratio}.
+${buildLayoutDirection(ratio, { compact: true, duration: span, fps })}`,
     `Typography: ${design.type}`,
     `Palette: ${design.color}`,
     `Motion: ${design.easing}`,
