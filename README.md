@@ -37,14 +37,22 @@ flowchart LR
 
 ## Run locally
 
+With Node.js 24 and Git:
+
 ```sh
+git clone https://github.com/rriyansh/MotionWeb.git
+cd MotionWeb
 npm ci
 npm run setup:browser
-npm start
+npm run dev
 ```
 
-Open `http://127.0.0.1:3000`. The editor binds to loopback by default. If you deliberately change `MOTIONWEB_HOST` for a container or a trusted development environment, restrict access separately; the app does not authenticate clients. On a clean machine, Playwright downloads Chromium during setup; the npm install provides the FFmpeg dependency. The optional settings are listed in [`.env.example`](.env.example).
+Open `http://127.0.0.1:3000`. The editor binds to loopback by default. If you deliberately change `MOTIONWEB_HOST` for a container or a trusted development environment, restrict access separately; the app does not authenticate clients. On a clean machine, Playwright downloads Chromium during setup; the npm install provides the FFmpeg dependency. The first Chromium setup needs a network connection. Cloud AI and optional voice synthesis are not required to edit or export. The optional settings are listed in [`.env.example`](.env.example).
 
 ## Before you share the editor
 
 Run MotionWeb on a trusted machine and keep its port off the public internet. The server is intended as a personal workbench, not as an authenticated or multi-user service. Only render HTML and CSS you trust. Use the editor and export panel to test a short MP4 before relying on your browser and FFmpeg installation.
+
+## License
+
+MotionWeb source is available under the [MIT License](LICENSE). Downloaded models, tools, and media retain their own licenses.
