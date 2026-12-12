@@ -22,7 +22,7 @@ test("export sizes match the resolution and aspect ratio", () => {
   assert.deepEqual(getDimensions("16:9", "4k"), { width: 3840, height: 2160 });
 });
 
-async function workbench(run) {
+async function workbench(run, env = {}) {
   const directory = await mkdtemp(join(tmpdir(), "motionweb-export-test-"));
   try {
     for (const name of ["lib", "public", "server.mjs"]) {
@@ -31,7 +31,7 @@ async function workbench(run) {
     await symlink(resolve(root, "node_modules"), join(directory, "node_modules"), "junction");
     const child = spawn(process.execPath, ["server.mjs"], {
       cwd: directory,
-      env: { ...process.env, PORT: "0", MOTIONWEB_HOST: "127.0.0.1" },
+      env: { ...process.env, PORT: "0", MOTIONWEB_HOST: "127.0.0.1", ...env },
       stdio: ["ignore", "pipe", "pipe"],
     });
     const closed = once(child, "close");
@@ -80,6 +80,29 @@ async function request(address, options) {
     .filter((line) => line.startsWith("data: "))
     .map((line) => JSON.parse(line.slice(6)));
 }
+
+test("missing Playwright Chromium sends actionable setup help on the export stream", { timeout: 15_000 }, async () => {
+  const emptyCache = await mkdtemp(join(tmpdir(), "motionweb-empty-playwright-cache-"));
+  try {
+    await workbench(async (address) => {
+      const events = await request(address, { format: "mp4" });
+      assert.deepEqual(events.at(-1), {
+        type: "error",
+        error: "Chromium is missing. Run npm run setup:browser in the MotionWeb folder, then retry. You can leave MotionWeb running.",
+      });
+      assert.equal(events.some((event) => event.type === "done"), false);
+    }, { PLAYWRIGHT_BROWSERS_PATH: emptyCache, MOTIONWEB_CHROMIUM_EXECUTABLE: "" });
+    await workbench(async (address) => {
+      const events = await request(address, { format: "html" });
+      assert.deepEqual(events.at(-1), {
+        type: "error",
+        error: "Chromium is missing. Fix MOTIONWEB_CHROMIUM_EXECUTABLE and restart MotionWeb, or unset it and run npm run setup:browser.",
+      });
+    }, { MOTIONWEB_CHROMIUM_EXECUTABLE: join(emptyCache, "missing-chromium") });
+  } finally {
+    await rm(emptyCache, { recursive: true, force: true });
+  }
+});
 
 test("invalid formats never produce a downloadable file", { timeout: 15_000 }, async () => {
   await workbench(async (address, directory) => {

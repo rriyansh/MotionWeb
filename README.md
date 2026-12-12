@@ -18,7 +18,13 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The workbench binds to loopback; it is not a public hosting service. To render MP4, WebM, GIF, or PNG, install Chromium with `npm run setup:browser` and put FFmpeg on your PATH, or run `npm ci` to install the packaged FFmpeg binary when available. Source export does not need a renderer.
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The workbench binds to loopback; it is not a public hosting service. The preview works without Chromium setup. **All exports use Playwright's Chromium**, including source exports for validation. Run this once before exporting, or again after updating Playwright:
+
+```sh
+npm run setup:browser
+```
+
+You can run it in a second terminal without stopping MotionWeb. MP4, WebM, and GIF also need FFmpeg on your PATH (on macOS with Homebrew: `brew install ffmpeg`). PNG sequence and source exports do not use FFmpeg. If you use `MOTIONWEB_CHROMIUM_EXECUTABLE`, install a compatible executable there or unset the override and restart MotionWeb.
 
 ## Create your first clip
 
