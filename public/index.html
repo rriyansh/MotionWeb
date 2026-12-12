@@ -406,6 +406,25 @@
 
     .composer textarea::placeholder { color: var(--dim); }
 
+    .studio-enhance { font-size: .82rem; color: var(--muted); margin: 6px 2px; }
+    .studio-enhance label { display: inline-flex; align-items: center; gap: 6px; }
+    .studio-enhance input { accent-color: #a6a8f0; }
+    .studio-director {
+      display: grid; gap: 6px; min-width: 0;
+      margin-bottom: 8px; padding: 8px;
+      font-size: .8rem;
+      border: 1px solid rgba(255,255,255,.15); border-radius: 10px;
+    }
+    .studio-director[hidden], .studio-director textarea[hidden] { display: none; }
+    .studio-director textarea, .studio-director select {
+      width: 100%; min-width: 0; color: inherit; background: var(--panel, #181923);
+      border: 1px solid rgba(255,255,255,.18); padding: 6px; border-radius: 6px; font: inherit;
+    }
+    .studio-director textarea { min-height: 80px; max-height: 140px; resize: vertical; }
+    .studio-director p { margin: 0; }
+    .studio-director .btn { justify-self: start; }
+
+
     .btn {
       background: var(--glass-strong);
       border: 1px solid var(--border);
@@ -1006,6 +1025,22 @@
           <span id="refChipName"></span>
           <button class="btn compact" id="clearRefBtn" style="padding: 2px 9px;">×</button>
         </div>
+        <div class="studio-enhance">
+          <label><input type="checkbox" id="studioEnhance" aria-controls="studioDirector" /> Studio Auto-Enhance: <span id="studioEnhanceState">OFF</span></label>
+        </div>
+        <section class="studio-director" id="studioDirector" aria-label="Studio direction" hidden>
+          <label for="studioStyle">Direction</label>
+          <select id="studioStyle">
+            <option value="auto">Match the brief</option>
+            <option value="editorial">Editorial</option>
+            <option value="product">Product Reveal</option>
+            <option value="kinetic">Kinetic Type</option>
+          </select>
+          <label for="studioBrief">Review or edit the added direction before sending</label>
+          <textarea id="studioBrief" rows="4" maxlength="3000" hidden></textarea>
+          <p id="studioBriefStatus" role="status">Enter a motion request to draft direction locally.</p>
+          <button type="button" class="btn compact" id="studioBriefRefresh">Regenerate direction</button>
+        </section>
         <div class="composer">
           <input type="file" id="refFileInput" accept="image/png,image/jpeg,image/webp" style="display: none;" />
           <button class="btn compact" id="attachRefBtn" title="Attach an image to the chat request">Image</button>
@@ -1313,6 +1348,42 @@
 
     const messagesEl = document.getElementById("messages");
     const promptInput = document.getElementById("promptInput");
+    const studioEnhance = document.getElementById("studioEnhance");
+    const studioEnhanceState = document.getElementById("studioEnhanceState");
+    const studioDirector = document.getElementById("studioDirector");
+    const studioStyle = document.getElementById("studioStyle");
+    const studioBrief = document.getElementById("studioBrief");
+    const studioBriefStatus = document.getElementById("studioBriefStatus");
+    const studioBriefRefresh = document.getElementById("studioBriefRefresh");
+    let directorModule = null;
+    let studioBriefEdited = false;
+
+    function syncStudioBrief() {
+      studioEnhanceState.textContent = studioEnhance.checked ? "ON" : "OFF";
+      studioDirector.hidden = !studioEnhance.checked;
+      if (!studioEnhance.checked || !directorModule) return false;
+      const suggested = directorModule.createStudioBrief({
+        message: promptInput.value,
+        ratio: appState.aspectRatio,
+        duration: Number(durationInput.value),
+        fps: Number(fpsSelect.value),
+        style: studioStyle.value,
+      });
+      studioBrief.hidden = !suggested;
+      studioBriefRefresh.disabled = !suggested;
+      if (!suggested) {
+        studioBriefEdited = false;
+        studioBrief.value = "";
+        studioBriefStatus.textContent = "Add a motion request and valid timing. Chat and /script are sent as written.";
+        return false;
+      }
+      if (!studioBriefEdited) studioBrief.value = suggested;
+      studioBriefStatus.textContent = studioBriefEdited
+        ? "Your edits are kept if the prompt or timing changes. Regenerate to reset this draft."
+        : "Drafted locally. It goes to your selected provider only when you send.";
+      return true;
+    }
+
     const sendBtn = document.getElementById("sendBtn");
     const resetBtn = document.getElementById("resetBtn");
     const settingsBtn = document.getElementById("settingsBtn");
@@ -1758,6 +1829,8 @@ ${css}
       const localScript = /^\/script(?:\s|$)/i.test(text);
       const usingHosted = !localScript && hostedActive(appState.ai);
       const usingKilo = usingHosted && appState.ai.provider === "kilo";
+      if (!localScript && studioEnhance.checked && !directorModule) return;
+      const direction = !localScript && syncStudioBrief() ? studioBrief.value.trim() : "";
       const hostedFailure = "The hosted model could not finish. Check provider access, limits and the active model in Settings.";
       const attachedRef = appState.reference;
       if (attachedRef && localScript) {
@@ -1769,7 +1842,11 @@ ${css}
         return;
       }
       if (attachedRef && !confirm(`Send this image to the configured ${appState.ai.provider} API for analysis? Cancel to keep it local.`)) return;
-      if (usingKilo && !confirm("Send your typed prompt and project text to the hosted Kilo Gateway? Kilo Free is rate-limited. Reference files are not sent.")) return;
+      const cloudConsent = direction
+        ? "Send the original prompt and the visible studio direction to your selected hosted provider? A revision may include relevant project text."
+        : "Send your typed prompt and project text to the hosted Kilo Gateway?";
+      if ((usingKilo || (usingHosted && direction)) && !confirm(cloudConsent +
+        (usingKilo ? " Kilo Free is rate-limited. Reference files are not sent." : ""))) return;
 
       const controller = new AbortController();
       appState.chatAbort = controller;
@@ -1778,6 +1855,7 @@ ${css}
       sendBtn.textContent = "Stop";
       promptInput.value = "";
       promptInput.style.height = "auto";
+      syncStudioBrief();
 
       clearReference();
 
@@ -1793,6 +1871,7 @@ ${css}
           signal: controller.signal,
           body: JSON.stringify({
             message: text,
+            ...(direction ? { studioBrief: direction } : {}),
             aspectRatio: appState.aspectRatio,
             duration: Number(durationInput.value) || 12,
             fps: Number(fpsSelect.value) || 30,
@@ -2849,6 +2928,7 @@ ${css}
         document.querySelectorAll(".ratio-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         appState.aspectRatio = btn.dataset.ratio;
+        syncStudioBrief();
         renderPreview();
       });
     });
@@ -2869,7 +2949,36 @@ ${css}
       });
     });
 
+    studioEnhance.addEventListener("change", async () => {
+      syncStudioBrief();
+      if (!studioEnhance.checked || directorModule) return;
+      studioBriefStatus.textContent = "Loading the local studio presets…";
+      studioBrief.hidden = true;
+      try {
+        directorModule = await import("./studio-brief.mjs");
+        syncStudioBrief();
+      } catch {
+        studioEnhance.checked = false;
+        syncStudioBrief();
+        alert("Studio presets could not load. You can send the original prompt as written.");
+      }
+    });
+    studioStyle.addEventListener("change", () => {
+      studioBriefEdited = false;
+      syncStudioBrief();
+    });
+    studioBrief.addEventListener("input", () => {
+      studioBriefEdited = true;
+      syncStudioBrief();
+    });
+    studioBriefRefresh.addEventListener("click", () => {
+      studioBriefEdited = false;
+      syncStudioBrief();
+    });
+    durationInput.addEventListener("input", syncStudioBrief);
+    fpsSelect.addEventListener("change", syncStudioBrief);
     promptInput.addEventListener("input", () => {
+      syncStudioBrief();
       promptInput.style.height = "auto";
       promptInput.style.height = `${Math.min(promptInput.scrollHeight, 128)}px`;
     });

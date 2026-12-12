@@ -4,6 +4,9 @@ Turn an HTML/CSS animation or a reference clip into an editable short, then rend
 
 ![Current MotionWeb Studio split preview and source editor showing a built-in animation](docs/motionweb-studio.webp)
 
+
+[Studio Auto-Enhance](docs/studio-auto-enhance.md) helps you draft and review motion direction before sending it to a model. It is optional and runs locally.
+
 ## Quickstart: editor without an API key
 
 Requires Node.js 24 and npm. Open the default template, choose **HTML** or **CSS**, and edit while the preview updates.

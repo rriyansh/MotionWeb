@@ -38,6 +38,7 @@ import {
   resolveSavedVideo,
   saveSettings,
 } from "./lib/settings.mjs";
+import { normalizeStudioBrief } from "./public/studio-brief.mjs";
 import { TEMPLATES } from "./lib/templates.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -257,6 +258,12 @@ app.post("/api/chat/stream", async (req, res) => {
   if (reference?.dataUrl && /^\/script(?:\s|$)/i.test(message.trim())) {
     return res.status(400).json({ error: "Remove the reference attachment to use /script locally." });
   }
+  let studioBrief;
+  try {
+    studioBrief = normalizeStudioBrief(req.body?.studioBrief);
+  } catch (error) {
+    return res.status(400).json({ error: error.message });
+  }
   if (generationActive) {
     res.setHeader("Retry-After", "1");
     return res.status(429).json({ error: "A generation is running. Stop it or wait for it to finish." });
@@ -296,6 +303,7 @@ app.post("/api/chat/stream", async (req, res) => {
 
     const result = await streamChat({
       message: message.trim(),
+      studioBrief,
       project,
       config: {
         aspectRatio,

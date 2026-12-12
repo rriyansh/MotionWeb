@@ -12,6 +12,8 @@ test("fast model chunks produce bounded editor snapshots and do not share an unr
     const { messages } = JSON.parse(options.body);
     assert.equal(messages.length, 2);
     assert.doesNotMatch(messages[1].content, /previous scene|private history/i);
+    assert.match(messages[1].content, /USER REQUEST:\nCreate a brand new video/);
+    assert.match(messages[1].content, /OPTIONAL STUDIO DIRECTION.*\nOriginal editable direction with an exact timing cue/);
     return new Response(parts.map((content) =>
       `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`).join("") + "data: [DONE]\n\n");
   });
@@ -21,6 +23,7 @@ test("fast model chunks produce bounded editor snapshots and do not share an unr
       html: "<main>previous scene</main>", css: "main { color: grey; }",
       history: [{ role: "user", content: "private history" }],
     },
+    studioBrief: "Original editable direction with an exact timing cue",
     aiConfig: { provider: "nvidia", mode: "api", apiKey: "fixture", model: "nvidia/test-model" },
     config: { aspectRatio: "16:9", width: 1280, height: 720, duration: 12, fps: 60 },
     onEvent: (event) => events.push(event),
