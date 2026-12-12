@@ -64,7 +64,7 @@ export function describeVisualPreset(preset, { compact = false } = {}) {
     `Pacing (ms targets, not fixed if a clip is short): micro ${timing.micro}, exit ${timing.exit}, entry ${timing.entry}, narrative ${timing.narrative}, stagger ${timing.stagger}; preserve a readable hold and respect reduced motion.`,
   ];
   if (!compact) description.push(
-    "Check actual composited text backgrounds, including image/gradient states. WCAG AA: 4.5:1 normal and 3:1 large text; AAA: 7:1 normal and 4.5:1 large. Accent is not the only cue. Provide a readable reduced-motion fallback.",
+    "Check actual composited text backgrounds, including image/gradient states. WCAG AA: 4.5:1 normal and 3:1 large text; AAA: 7:1 normal and 4.5:1 large. Separately, meaningful non-text UI/state boundaries need 3:1 against adjacent colors at AA. Accent is not the only cue. Provide a readable reduced-motion fallback.",
     "Favor transform and opacity when practical; measure rendering instead of assuming filters or transforms always use the GPU. Shift decoration before content; keep motion meaningful.");
   return description.join("\n");
 }

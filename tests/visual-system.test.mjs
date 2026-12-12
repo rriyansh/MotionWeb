@@ -44,6 +44,7 @@ test("generation and editable Auto-Enhance share domain tokens without hiding th
     for (const prompt of [buildLocalMotionPrompt(config,message), buildFrontierMotionPrompt(config,message)]) {
       assert.ok(prompt.includes(`Visual system: ${expected.name}`));
       assert.match(prompt, /4\.5:1 normal and 3:1 large text; AAA: 7:1 normal and 4\.5:1 large/);
+      assert.match(prompt, /non-text UI\/state boundaries need 3:1/);
       assert.match(prompt, /instead of assuming filters or transforms always use the GPU/);
     }
   }
@@ -61,4 +62,14 @@ test("offline scene generator applies domain style and holds the last scene with
     assert.match(scene.css, /@keyframes kinetic-final/);
     assert.match(scene.css, /100% \{ opacity: 1; transform: none; \}/);
   }
+});
+
+test("crowded offline scenes report a timing tradeoff, never overwrite words or clip length", () => {
+  const fast = renderKineticScript("/script First beat | Second beat | Third beat", 1);
+  assert.match(fast.reply, /Timing note: try [0-9.]+s or fewer beats/);
+  assert.match(fast.css, /kinetic-beat 0.3333s/);
+  assert.equal(fast.voiceover, "First beat\nSecond beat\nThird beat");
+  const long = renderKineticScript("/script " + Array.from({length:6}, () => "Unchanged text ".repeat(8).trim()).join(" | "), 1);
+  assert.match(long.reply, /split this clip/);
+  assert.doesNotMatch(renderKineticScript("/script One short beat", 12).reply, /Timing note/);
 });
