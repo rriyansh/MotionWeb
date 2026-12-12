@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { cp, mkdtemp, rm, symlink } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,6 +9,7 @@ import { test } from "node:test";
 import { chromium } from "playwright";
 
 const enabled = process.env.MOTIONWEB_BROWSER_TEST === "1";
+const integrated = process.env.MOTIONWEB_STUDIO_TEST === "1";
 const root = fileURLToPath(new URL("../", import.meta.url));
 
 test("reference video stays local and turns into a live, undoable source draft", {
@@ -24,14 +25,21 @@ test("reference video stays local and turns into a live, undoable source draft",
     }
     await symlink(resolve(root, "node_modules"), join(workbench, "node_modules"), "junction");
     const fixture = join(workbench, "cuts.mp4");
+    const webm = join(workbench, "cuts.webm");
+    const mov = join(workbench, "cuts.mov");
     execFileSync(process.env.MOTIONWEB_TEST_FFMPEG || "ffmpeg", [
       "-y", "-f", "lavfi", "-i", "color=c=black:s=160x240:d=1:r=12",
       "-f", "lavfi", "-i", "color=c=white:s=160x240:d=1:r=12",
       "-filter_complex", "[0:v][1:v]concat=n=2:v=1[out]", "-map", "[out]",
       "-c:v", "libx264", "-pix_fmt", "yuv420p", fixture
     ], { stdio: "ignore" });
+    if (integrated) {
+      const ffmpeg = process.env.MOTIONWEB_TEST_FFMPEG || "ffmpeg";
+      execFileSync(ffmpeg, ["-y", "-i", fixture, "-c:v", "libvpx", "-b:v", "150k", webm], { stdio: "ignore" });
+      execFileSync(ffmpeg, ["-y", "-i", fixture, "-c", "copy", "-movflags", "+faststart", mov], { stdio: "ignore" });
+    }
     child = spawn(process.execPath, ["server.mjs"], {
-      cwd: workbench, env: { PORT: "0" }, stdio: ["ignore", "pipe", "pipe"],
+      cwd: workbench, env: { PORT: "0", MOTIONWEB_CHROMIUM_EXECUTABLE: process.env.MOTIONWEB_TEST_CHROMIUM }, stdio: ["ignore", "pipe", "pipe"],
     });
     closed = once(child, "close");
     const address = await new Promise((ok, fail) => {
@@ -60,7 +68,19 @@ test("reference video stays local and turns into a live, undoable source draft",
     await page.frameLocator("#previewFrame").locator("body > *").last().waitFor();
     const starter = await page.locator("#htmlEditor").inputValue();
     await page.getByText("Analyze reference video", { exact: true }).click();
-    await page.getByLabel("Choose local reference video").setInputFiles(fixture);
+    const upload = page.getByLabel("Choose local reference video");
+    if (integrated) {
+      await upload.setInputFiles({ name: "corrupt.mov", mimeType: "video/quicktime", buffer: Buffer.from("not a video") });
+      await page.getByText(/cannot decode the video/).waitFor();
+      await upload.setInputFiles(webm);
+      await page.getByText(/2 estimated scenes/).waitFor();
+      await upload.setInputFiles(mov);
+      await page.waitForFunction(() => /2 estimated scenes|cannot decode/.test(document.getElementById("referenceStatus").textContent));
+      const movStatus = await page.locator("#referenceStatus").textContent();
+      assert.match(movStatus, /2 estimated scenes|cannot decode/);
+      console.log("MOV browser decode:", /2 estimated scenes/.test(movStatus) ? "passed" : "codec not available, fallback explained");
+    }
+    await upload.setInputFiles(fixture);
     await page.getByText(/2 estimated scenes/).waitFor();
     assert.equal(unexpected.length, 0, "Analyzing video must not make any upload/save requests");
     await page.getByRole("button", { name: "Use as draft" }).click();
@@ -73,7 +93,9 @@ test("reference video stays local and turns into a live, undoable source draft",
     assert.doesNotMatch(importRequest.postData(), /blob:|data:video|cuts\.mp4/);
     await html.fill((await html.inputValue()).replace("Scene 2", "Edited layer"));
     await frame.getByText("Edited layer", { exact: true }).waitFor();
+    const saved = page.waitForResponse(response => response.url().endsWith("/api/code") && response.ok());
     await page.getByRole("button", { name: "Save draft" }).click();
+    await saved;
     await page.getByRole("button", { name: "Undo" }).click();
     await frame.getByText("Scene 2", { exact: true }).waitFor();
     assert.equal(await page.getByLabel("Duration in seconds").inputValue(), "2");
@@ -83,6 +105,39 @@ test("reference video stays local and turns into a live, undoable source draft",
     await page.getByRole("button", { name: "Redo" }).click();
     await frame.getByText("Scene 2", { exact: true }).waitFor();
     assert.equal(await page.getByLabel("Duration in seconds").inputValue(), "2");
+
+    if (integrated) {
+      // Use an actual test Worker transport, not a real model download or GPU.
+      await page.addInitScript(() => Object.defineProperty(navigator, "gpu", { value: {} }));
+      await page.route("**/gemma-worker.mjs", route => route.fulfill({
+        status: 200,
+        contentType: "text/javascript",
+        body: `self.onmessage = () => self.postMessage({
+          type: "result",
+          text: JSON.stringify({
+            title:"Warm Motion", subtitle:"A fixture", accent:"#ff5733", background:"#222222", motion:"rise"
+          })
+        })`,
+      }));
+      await page.reload();
+      await frame.getByText("Scene 2", { exact: true }).waitFor();
+      await page.getByText("Generate with Gemma on this device", { exact: true }).click();
+      await page.getByPlaceholder("Message Motion Web...").fill("A warm motion introduction");
+      await page.getByRole("button", { name: "Generate draft" }).click();
+      await page.getByText("Local Gemma draft saved.", { exact: false }).waitFor();
+      await frame.getByText("Warm Motion", { exact: true }).waitFor();
+
+      await page.getByLabel("Export format").selectOption("html");
+      await page.getByLabel("Export resolution").selectOption("1080p");
+      const exported = page.waitForEvent("download");
+      await page.getByRole("button", { name: "Export", exact: true }).click();
+      const download = await exported;
+      assert.match(download.suggestedFilename(), /\.html$/);
+      assert.match(await readFile(await download.path(), "utf8"), /Warm Motion/);
+      const request = unexpected.find(req => req.url().endsWith("/api/export/stream"));
+      assert.equal(request.postDataJSON().resolution, "1080p");
+      assert.equal(request.postDataJSON().format, "html");
+    }
   } finally {
     await browser?.close();
     if (child) {

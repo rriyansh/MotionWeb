@@ -27,3 +27,8 @@ jobs:
       - run: npx --no-install playwright install --with-deps chromium --only-shell
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg unzip
       - run: node --test tests/export.test.mjs
+      - name: Verify browser studio workflow and downloads
+        env:
+          MOTIONWEB_BROWSER_TEST: '1'
+          MOTIONWEB_STUDIO_TEST: '1'
+        run: node --test tests/browser-reference.test.mjs
