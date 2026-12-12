@@ -185,6 +185,12 @@ test("provider switcher is opt-in, validates free IDs and never reuses a key at 
     assert.match(await brief.inputValue(), /Direction: Product Reveal/);
     const bounds = await brief.boundingBox();
     assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 393);
+    await prompt.fill("App kaise kaam karta hai, ek video banao");
+    assert.match(await brief.inputValue(), /Direction: Workflow Explainer/);
+    await prompt.fill("Explain the trend in a chart without inventing data");
+    assert.match(await brief.inputValue(), /Direction: Data Story/);
+    assert.match(await brief.inputValue(), /Never invent a number/);
+    await prompt.fill("Make a launch video for my app");
     await page.locator("#studioStyle").selectOption("kinetic");
     assert.match(await brief.inputValue(), /Direction: Kinetic Type/);
     await brief.fill("Original request wins. Cut to the mark at 3.5 seconds.");
