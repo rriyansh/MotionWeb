@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "setup:browser": "npx playwright install chromium"
+    "setup:browser": "npx playwright install chromium",
+    "test": "node --test"
   },
   "dependencies": {
     "dotenv": "^16.4.7",

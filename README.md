@@ -38,7 +38,7 @@ flowchart LR
 ## Run locally
 
 ```sh
-npm install
+npm ci
 npm run setup:browser
 npm start
 ```
