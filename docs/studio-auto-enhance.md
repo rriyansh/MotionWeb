@@ -17,3 +17,12 @@ The presets encode editorial decisions, not benchmarked popularity, copied desig
 - [Pinterest's public video design guide](https://guide.pinterest.com/design/video-editor-names-for-instagram/) provided a supplementary readability reference, not a playback or performance benchmark.
 
 The fallback palettes, timing recipes and easing curves were authored for MotionWeb. Explicit brand colors, typography, copy, timing, and other directions always take priority over the suggestions.
+
+
+### Motion study: Moonb
+
+- **Product Reveal:** In the [Franz film](https://www.moonb.io/work/franz-chat-apps), the opening and reveal use separate shots for the cluttered stack of apps and the later brand reveal. The useful principle is to show the problem visually before showing one recognizable product action, not to duplicate the film's brand, graphics, or palette.
+- **Workflow Explainer:** Moonb's [animating an explainer guide](https://www.moonb.io/blog/how-to-make-an-explainer-video) informs a shot plan that pairs the spoken claim with a visible action and its result. MotionWeb keeps a visual anchor across shots so the viewer can follow the state change.
+- **Data Story:** Moonb's [animated infographic study](https://www.moonb.io/blog/animated-infographic) highlights how visual changes can mislead when labels and scales cannot be followed. Use consistent scales, explicit labels and a readable concluding hold. Without supplied figures, use a qualitative explanation, not fabricated chart data.
+
+In **Auto**, try “App kaise kaam karta hai, ek video banao” for Workflow Explainer, or “Explain this chart in a short animation” for Data Story. Intent detection uses local keyword rules, not another model call. If the request is ambiguous, choose a preset yourself and edit its direction. The article text and video are not bundled, downloaded by the app, or sent along with your project. These are original directions, not model training or video reconstruction.

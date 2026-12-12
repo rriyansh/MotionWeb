@@ -18,6 +18,23 @@ test("locally curated motion presets set readable hierarchy, concrete timing and
   assert.match(createStudioBrief({ ...defaults, duration: 1 }), /Skip additional scenes/);
 });
 
+test("auto direction distinguishes product launches, workflows and data stories in English and Hinglish", () => {
+  const workflow = createStudioBrief({ ...defaults, message: "App kaise kaam karta hai, ek video banao" });
+  assert.match(workflow, /Direction: Workflow Explainer/);
+  assert.match(workflow, /Frames 0–143.*144–561.*562–719/);
+  assert.match(workflow, /Reuse the same visual anchor/);
+  assert.match(workflow, /verbatim on-screen wording/);
+  const data = createStudioBrief({ ...defaults, message: "रिपोर्ट का चार्ट दिखाने के लिए वीडियो बनाओ" });
+  assert.match(data, /Direction: Data Story/);
+  assert.match(data, /Never invent a number/);
+  assert.match(data, /no numeric chart/);
+  assert.match(createStudioBrief({ ...defaults, message: "Make a product workflow tutorial" }), /Workflow Explainer/);
+  assert.match(createStudioBrief({ ...defaults, message: "Make a chart and animate the product metrics", style: "editorial" }), /Direction: Editorial/);
+  const short = createStudioBrief({ ...defaults, message: "Make a workflow video", duration: 2 });
+  assert.match(short, /Skip additional scenes/);
+  assert.doesNotMatch(short, /Frames 0–/);
+});
+
 test("plain chat, local scripts, empty prompts, and invalid timing receive no suggestions", () => {
   for (const message of ["Hi", "What can you do?", "", "/script Hook | CTA"]) {
     assert.equal(createStudioBrief({ ...defaults, message }), "", message);
