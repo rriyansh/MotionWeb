@@ -1,24 +1,21 @@
 # MotionWeb Studio
 
-A key-free motion graphics workbench for short HTML/CSS animations. Start from a template, edit the source beside a live preview, or turn a local reference video into an editable draft. Export the result as MP4, WebM, GIF, a transparent PNG sequence, or standalone HTML.
+Turn an HTML/CSS animation or a reference clip into an editable short, then render it frame by frame. **No account or API key is needed for templates, manual editing, reference analysis, or export.** Optional AI is local-first; hosted generation uses the key and limits of the provider you choose.
 
-![MotionWeb's original editor displaying its built-in Precision in Motion template](docs/motionweb-ui.webp)
+![Current MotionWeb Studio split preview and source editor showing a built-in animation](docs/motionweb-studio.webp)
 
-The image shows the original template workbench. The current editor adds split source panes, local reference analysis, scene cues, optional provider controls, and a format/resolution toolbar.
+## Quickstart: editor without an API key
 
-## Run locally
-
-Requires Node.js 24, npm, and Chromium for rendered media. The app binds to loopback. It does not need an AI model or API key for templates, manual editing, reference analysis, or exports.
+Requires Node.js 24 and npm. Open the default template, choose **HTML** or **CSS**, and edit while the preview updates.
 
 ```sh
 git clone https://github.com/rriyansh/MotionWeb.git
 cd MotionWeb
-npm ci
-npm run setup:browser
+npm ci --ignore-scripts
 npm run dev
 ```
 
-Open `http://127.0.0.1:3000`. Playwright downloads Chromium during setup. The npm package installs its FFmpeg binary; if it is unavailable on your platform, install FFmpeg on your PATH. For editor-only startup you can install with `npm ci --ignore-scripts`; export still needs a suitable browser and encoder.
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The workbench binds to loopback; it is not a public hosting service. To render MP4, WebM, GIF, or PNG, install Chromium with `npm run setup:browser` and put FFmpeg on your PATH, or run `npm ci` to install the packaged FFmpeg binary when available. Source export does not need a renderer.
 
 ## Create your first clip
 
@@ -33,11 +30,19 @@ Open **Analyze reference video** and choose an MP4, WebM, or MOV file. Decoding 
 
 Click **Use as draft** to save editable graphic elements, CSS keyframes, and clickable scene cues. It does not extract original graphics, camera paths or easing curves, and the source video does not leave the browser. The optional chat **Image** attachment is a separate feature and asks for consent before sending an image to a configured cloud API.
 
-### Optional AI
+### Choose an AI path in Settings → AI Models
 
-- **Ollama:** install and download a model yourself, then open **Settings → AI Models** to check model availability. Both discovery and generation use the configured local Ollama address.
-- **Gemma:** the experimental **Generate with Gemma on this device** panel uses WebGPU; first use downloads over 300 MiB of model assets. Only the typed brief is used. Generated structured design choices are validated before becoming editable source.
-- **NVIDIA NIM:** requires a key you obtain from NVIDIA. The app does not register accounts or fetch keys for you. The available models and free-tier limits depend on your account.
+| Path | What you need | What MotionWeb sends |
+| --- | --- | --- |
+| Templates and reference analysis | A browser. No model, account, or key. | Reference video stays in the browser; only the editable draft is saved by the local workbench. |
+| Ollama | A running Ollama process and a downloaded model. | Text and project context to your configured Ollama address; no hosted key. |
+| Browser Gemma | A supported WebGPU adapter and a first-use download over 300 MiB. | Only the typed brief to an in-browser model worker. |
+| Kilo Free (hosted) | No API key. An eligible free model and capacity under the anonymous rate limit. | Typed prompts and relevant project text go to Kilo Gateway after consent. No reference images are sent. |
+| Other hosted providers | Your own key for OpenRouter, Groq, Google AI Studio, Hugging Face Inference Providers, NVIDIA NIM, or another configured endpoint. | A request to the selected provider only when you ask to load its catalog, test the active model, or generate. |
+
+To try **Kilo Free**, choose it under **Hosted provider**, fetch the current catalog, select an eligible `:free` model, and acknowledge the hosted data notice. Text still leaves your machine. Anonymous usage is rate-limited, not unlimited.
+
+OpenRouter defaults to `:free` IDs, and does not silently select a paid fallback. That does not guarantee availability, speed, or an unlimited quota. Other hosted providers have account-, model-, region-, and plan-specific limits. MotionWeb never issues provider keys or signs up on your behalf. Catalog discovery is not an inference test; **Test active model** checks the selected model using your account allowance.
 
 See [optional AI setup and privacy boundaries](docs/local-ai.md).
 
@@ -49,9 +54,11 @@ See [optional AI setup and privacy boundaries](docs/local-ai.md).
 | WebM | VP9 video | Video only |
 | GIF | Animated GIF | Up to 60 FPS; large files take longer |
 | PNG sequence | ZIP of numbered PNG frames | Transparency where the composition leaves pixels empty |
-| Standalone HTML | Single document with embedded CSS | Runs without an AI service or Node.js; executable project scripts and remote assets are blocked |
+| Standalone HTML | Single document with embedded CSS | Runs without an AI service or Node.js; active content is removed |
+| React component | JavaScript module | A sandboxed iframe wrapper for the exported composition; React is required in the destination app |
+| Inline SVG | SVG document | Requires one inline SVG root with no separate CSS; does not convert arbitrary HTML into SVG |
 
-Resolution refers to the short side: 720p, 1080p, or 2160p (4K), at 16:9, 9:16, or 1:1. 30 FPS and 60 FPS are available. Renders sample a fixed animation timeline in Chromium; the displayed viewport is not recorded in real time. Inputs are bounded to 1–30 seconds. A local Chrome/FFmpeg build, codec availability, memory, and rendering complexity affect speed and output capacity. React and SVG are not separate export targets.
+Resolution refers to the short side: 720p, 1080p, or 2160p (4K), at 16:9, 9:16, or 1:1. 30 FPS and 60 FPS are available. Renders sample a fixed animation timeline in Chromium; the displayed viewport is not recorded in real time. Inputs are bounded to 1–30 seconds. A local Chrome/FFmpeg build, codec availability, memory, and rendering complexity affect speed and output capacity.
 
 ## Architecture
 
@@ -72,9 +79,9 @@ The workbench uses [Express routes](server.mjs), [saved project snapshots](lib/p
 
 ```sh
 npm test
-MOTIONWEB_BROWSER_TEST=1 MOTIONWEB_STUDIO_TEST=1 MOTIONWEB_TEST_RENDER=1 npm test
+MOTIONWEB_BROWSER_TEST=1 MOTIONWEB_STUDIO_TEST=1 MOTIONWEB_SOURCE_TEST=1 MOTIONWEB_TEST_RENDER=1 npm test
 ```
 
-The default suite runs fast local and server checks. The broader command additionally requires Chromium and FFmpeg. Browser Gemma tests use a deterministic test Worker to verify editor integration; they do not download or run actual weights on a GPU. Live NVIDIA requires a real user credential and is not part of tests. Use `MOTIONWEB_TEST_CHROMIUM` and `MOTIONWEB_CHROMIUM_EXECUTABLE` to point tests and renderer at an installed browser.
+The default suite runs fast local and server checks. The broader command additionally requires Chromium and FFmpeg. Browser Gemma and hosted provider UI tests use deterministic fixtures to verify transport, credential isolation, safe errors, and local fallback. They are not evidence of live GPU inference or a provider's current quota. Use a genuine provider credential only in the local settings panel to test that provider. Use `MOTIONWEB_TEST_CHROMIUM` and `MOTIONWEB_CHROMIUM_EXECUTABLE` to point tests and renderer at an installed browser.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSE](LICENSE).
