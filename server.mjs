@@ -376,6 +376,7 @@ app.post("/api/export/stream", async (req, res) => {
     voiceover = "",
     voice = "slt",
     audioCues = [],
+    geometryCheck = "off",
   } = req.body || {};
 
   res.setHeader("Content-Type", "text/event-stream");
@@ -404,6 +405,8 @@ app.post("/api/export/stream", async (req, res) => {
       voiceover,
       voice,
       audioCues,
+      geometryCheck,
+      onGeometry: (report) => sendEvent({ type: "geometry", report }),
       signal: controller.signal,
       onProgress: (prog) => sendEvent({ type: "progress", ...prog }),
     });

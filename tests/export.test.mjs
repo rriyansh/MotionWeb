@@ -310,3 +310,80 @@ test("SVG rejects HTML, stylesheets, external references, and event-driven anima
       assert.deepEqual(await readdir(join(directory, "exports")), []);
     });
   });
+
+test("SSE checks only declared geometry at actual sampled render-frame times",
+  { skip: !renderMedia, timeout: 90_000 }, async () => {
+    await workbench(async (address, directory) => {
+      const scene = {
+        html: '<main id="stage" data-motion-safe><div id="one" data-motion-safe data-motion-collision="ui"></div><div id="two" data-motion-safe data-motion-collision="ui"></div><div id="decor" data-motion-decoration data-motion-safe></div><div id="hidden" data-motion-safe></div><script>document.querySelector("#two").remove()</script></main>',
+        css: '#stage{position:absolute;inset:0} #one,#two,#decor,#hidden{position:absolute;top:0;width:70px;height:70px} #one{left:20px} #two{left:100px;animation:move 1s steps(1,end) both} #decor,#hidden{left:-100px} #hidden{opacity:0} @keyframes move{0%{left:100px}25%,65%{left:30px}85%,100%{left:710px}}',
+        fps: 15,
+      };
+      const strict = await request(address, { ...scene, geometryCheck: "strict" });
+      assert.equal(strict.at(-1).type, "error");
+      assert.match(strict.at(-1).error, /Geometry check failed at frame/);
+      const initial = strict.find((e) => e.type === "geometry").report;
+      const failing = strict.filter((e) => e.type === "geometry").at(-1).report;
+      assert.deepEqual(initial, { timeMs: 0, width: 720, height: 720, layerCount: 3, truncated: false, issues: [], frame: 0, checkedFrames: 1, totalFrames: 15 });
+      assert.equal(failing.issues[0].type, "collision");
+      assert.deepEqual(await readdir(join(directory, "exports")), []);
+      const report = await request(address, { ...scene, geometryCheck: "report" });
+      const samples = report.filter((e) => e.type === "geometry").map((e) => e.report);
+      assert.equal(samples.length, 9);
+      assert.equal(samples.at(-1).timeMs, 933.33);
+      assert.equal(report.at(-1).type, "done");
+      assert.ok(samples.some((sample) => sample.issues.some((issue) => issue.type === "collision")));
+      assert.ok(samples.some((sample) => sample.issues.some((issue) => issue.type === "overflow" && issue.layer === "two")));
+      for (const invalid of [{ geometryCheck: {} }, { geometryCheck: "report", format: "html" }]) {
+        assert.equal((await request(address, invalid)).at(-1).type, "error");
+      }
+    });
+  });
+
+test("strict geometry catches transient collisions between sampled report checkpoints",
+  { skip: !renderMedia, timeout: 60_000 }, async () => {
+    await workbench(async (address) => {
+      const scene = {
+        html: '<div id="one" data-motion-safe data-motion-collision="ui"></div><div id="two" data-motion-safe data-motion-collision="ui"></div>',
+        css: '#one,#two{position:absolute;top:0;width:70px;height:70px} #one{left:0} #two{left:100px;animation:blip 1s steps(1,end) both} @keyframes blip{0%{left:100px}5%{left:30px}10%,100%{left:100px}}',
+        fps: 15,
+      };
+      const sampled = await request(address, { ...scene, geometryCheck: "report" });
+      assert.equal(sampled.at(-1).type, "done");
+      assert.ok(sampled.filter((e) => e.type === "geometry").every(({ report }) => report.issues.length === 0));
+      const strict = await request(address, { ...scene, geometryCheck: "strict" });
+      assert.equal(strict.at(-1).type, "error");
+      const { report } = strict.at(-2);
+      assert.equal(report.frame, 1);
+      assert.equal(report.checkedFrames, 2);
+      assert.equal(report.timeMs, 66.67);
+      assert.equal(report.issues[0].type, "collision");
+      const clean = await request(address, { ...scene, css: scene.css.replace("left:30px", "left:130px"), geometryCheck: "strict" });
+      assert.equal(clean.at(-1).type, "done");
+      assert.equal(clean.at(-2).type, "progress");
+      const checked = clean.filter((e) => e.type === "geometry").at(-1).report;
+      assert.equal(checked.checkedFrames, checked.totalFrames);
+    });
+  });
+
+test("geometry reports bounded HTML clipping and does not certify unmarked videos",
+  { skip: !renderMedia, timeout: 60_000 }, async () => {
+    await workbench(async (address) => {
+      const scene = {
+        html: '<div id="container" data-motion-safe><div id="content" data-motion-safe></div></div>',
+        css: '#container{width:80px;height:120px;overflow:hidden} #content{width:100px;height:50px}',
+        fps: 15,
+      };
+      const result = await request(address, { ...scene, geometryCheck: "strict" });
+      assert.equal(result.at(-1).type, "error");
+      assert.deepEqual(result.at(-2).report.issues, [
+        { type: "clipping", layer: "container", axes: ["x"] },
+        { type: "clipping", layer: "content", ancestor: "container", axes: ["x"] },
+      ]);
+      const decorative = await request(address, { ...scene, html: scene.html.replace('id="content"', 'id="content" data-motion-decoration'), geometryCheck: "strict" });
+      assert.equal(decorative.at(-1).type, "done");
+      const empty = await request(address, { html: '<main>Unmarked</main>', css: "", fps: 15, geometryCheck: "strict" });
+      assert.match(empty.at(-1).error, /No visible declared layers/);
+      assert.equal(empty.at(-2).report.checkedFrames, 15);
+    });
+  });
