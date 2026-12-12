@@ -171,6 +171,40 @@ test("provider switcher is opt-in, validates free IDs and never reuses a key at 
     assert.equal(generation.message, "A simple title card");
     assert.equal(generation.reference, null);
     assert.equal(generation.allowCloudReference, false);
+    assert.equal(Object.hasOwn(generation, "studioBrief"), false);
+
+    // Review the local draft before any request, including on a narrow viewport.
+    await page.setViewportSize({ width: 393, height: 852 });
+    const enhancement = page.locator("#studioEnhance");
+    assert.equal(await enhancement.isChecked(), false);
+    await prompt.fill("Make a launch video for my app");
+    const beforeReview = calls.length;
+    await enhancement.check();
+    const brief = page.locator("#studioBrief");
+    await brief.waitFor();
+    assert.match(await brief.inputValue(), /Direction: Product Reveal/);
+    const bounds = await brief.boundingBox();
+    assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 393);
+    await page.locator("#studioStyle").selectOption("kinetic");
+    assert.match(await brief.inputValue(), /Direction: Kinetic Type/);
+    await brief.fill("Original request wins. Cut to the mark at 3.5 seconds.");
+    assert.equal(calls.length, beforeReview);
+
+    page.once("dialog", dialog => dialog.dismiss());
+    await page.getByRole("button", { name: "Send", exact: true }).click();
+    assert.equal(calls.length, beforeReview);
+    assert.match(await brief.inputValue(), /3\.5 seconds/);
+    page.once("dialog", dialog => dialog.accept());
+    await page.getByRole("button", { name: "Send", exact: true }).click();
+    await page.getByText("Anonymous fixture finished", { exact: true }).nth(1).waitFor();
+    assert.equal(calls.at(-1).data.message, "Make a launch video for my app");
+    assert.equal(calls.at(-1).data.studioBrief, "Original request wins. Cut to the mark at 3.5 seconds.");
+
+    await prompt.fill("/script One beat | Another beat");
+    assert.equal(await brief.isVisible(), false);
+    await page.getByRole("button", { name: "Send", exact: true }).click();
+    await page.getByText("Anonymous fixture finished", { exact: true }).nth(2).waitFor();
+    assert.equal(Object.hasOwn(calls.at(-1).data, "studioBrief"), false);
   } finally {
     await browser?.close();
     if (child) {
