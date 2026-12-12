@@ -23,10 +23,12 @@ export function buildLayoutDirection(ratio, { compact = false, duration = 12, fp
   const media = `Media & devices: preserve the supplied image/video aspect ratio with object-fit:contain. Use cover only for decorative backgrounds where crop cannot remove meaning. Match device to the requested format (${plan.device}); never stretch media or invent branding.`;
   const glass = "Glass: optional, never override a flat or matte brief. At most one static frosted layer per focal region: 1px alpha edge, restrained shadow, 12–18px static blur and near-opaque fallback. Never animate blur or stack frosted layers.";
   const timing = `Choreography: establish one focal hierarchy per beat. Separate outgoing/incoming text with non-overlapping visible windows. Hold the closing frame, including frame ${Math.round(time * rate) - 1}; aim for at least ${minimum} frames of final hold. Prefer transform/opacity with cubic-bezier(0.22,1,0.36,1). Use one contained anticipation or damped settle, not both repeatedly; stagger 60–100ms only if it fits the slot. Keep the camera still while reading or listening to narration.`;
-  if (compact) return [layout, media, glass, timing].join("\n");
+  const peers = 'Audit markers: assign data-motion-collision="content" to sibling readable boxes that must not touch or cross; give intentionally overlapping or independent visuals a separate group or no marker. Never use a wrapper and its child as collision peers.';
+  if (compact) return [layout, peers, media, glass, timing].join("\n");
   return [
     layout,
     "Frame contract: put [data-motion-safe] on the full-frame relative stage and on meaningful text/device/media content boxes; place those boxes within the inner padded safe grid. Reserve [data-motion-decoration] for clipped decorative backgrounds, not text or controls.",
+    peers,
     "Use box-sizing:border-box; stage inline-size:100%; block-size:100%; min-inline-size:0. Use bounded vmin or clamp() fonts, minmax(0,1fr) grid tracks and portrait-aware media queries. Do not position all text with fixed x/y coordinates or depend on clipping to hide a bad layout.",
     media,
     glass,

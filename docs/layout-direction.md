@@ -8,7 +8,7 @@ The shared director gives both generation and completion/repair prompts the same
 | 9:16 | Central vertical stack with space above and below | Phone, e.g. 9:19.5 or native input ratio |
 | 1:1 | One centered focal region with separate copy rows | Compact tablet, e.g. 4:3 or 3:4 |
 
-Keep important content in normal CSS layout, then animate child wrappers. Mark the full-frame container and important content with `data-motion-safe`; clip decorative backgrounds separately and mark them with `data-motion-decoration`. Use approximately 7% frame clearance as a starting target and test on the intended output. This is not a guarantee about every distribution platform's crop or any brand's protected area. Never use `cover` on a dashboard or device capture with meaningful content near the edges; preserve supplied media with `contain`.
+Keep important content in normal CSS layout, then animate child wrappers. Mark the full-frame container and important content with `data-motion-safe`; clip decorative backgrounds separately and mark them with `data-motion-decoration`. Give readable sibling boxes in one collision space a shared `data-motion-collision="content"` marker. A container and its own descendants are not peers; leave decorative or intentional overlays out of that group. Use approximately 7% frame clearance as a starting target and test on the intended output. This is not a guarantee about every distribution platform's crop or any brand's protected area. Never use `cover` on a dashboard or device capture with meaningful content near the edges; preserve supplied media with `contain`.
 
 ## Research translated into design rules
 

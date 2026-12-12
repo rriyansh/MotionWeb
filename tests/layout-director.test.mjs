@@ -14,11 +14,14 @@ test("prompt and editable direction share format-aware device, layout, glass and
     const brief = createStudioBrief({ ...opts, ratio, message: "Create a product release video" });
     assert.match(full, /\[data-motion-safe\].*\[data-motion-decoration\]/);
     assert.match(full, /object-fit:contain/);
+    assert.match(full, /data-motion-collision="content" to sibling/);
+    assert.match(full, /Never use a wrapper and its child as collision peers/);
     assert.match(full, /Never animate blur/);
     assert.match(full, /including frame 59; aim for at least 9 frames of final hold/);
     assert.match(brief, /normal grid\/flex flow/);
     assert.match(brief, /including frame 59/);
     assert.match(brief, /object-fit:contain/);
+    assert.match(brief, /data-motion-collision="content"/);
     assert.ok(brief.length < 3000);
   }
   assert.match(buildLayoutDirection("16:9", config), /laptop or desktop, 16:10/);
