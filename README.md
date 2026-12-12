@@ -2,6 +2,12 @@
 
 MotionWeb is a browser-based editor for turning HTML and CSS animations into short MP4 videos. Start from a template or edit your own code, preview the animation, and export in landscape (16:9), portrait (9:16), or square (1:1).
 
+## Editor preview
+
+![MotionWeb's actual editor displaying the built-in Precision in Motion template](docs/motionweb-ui.webp)
+
+Captured in local Chromium after the built-in template rendered, without an AI API key.
+
 ## Workflow preview
 
 ![MotionWeb architecture: editor, Express API, Chromium frame capture and FFmpeg export](docs/architecture.svg)
