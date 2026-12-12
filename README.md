@@ -17,3 +17,7 @@ npm start
 ```
 
 Open `http://localhost:3000`. The optional settings are listed in [`.env.example`](.env.example).
+
+## Before you share the editor
+
+Run MotionWeb on a trusted machine and keep its port off the public internet. The server is intended as a personal workbench, not as an authenticated or multi-user service. Only render HTML and CSS you trust. Use the editor and export panel to test a short MP4 before relying on your browser and FFmpeg installation.
