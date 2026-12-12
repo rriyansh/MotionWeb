@@ -668,6 +668,34 @@
     }
 
     .code-pane.active { display: flex; }
+    .work-area { display: flex; flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
+    .code-pane { min-width: 0; }
+    .work-area.is-split .code-pane { border-left: 1px solid var(--border); flex: 0 1 44%; }
+    .source-position { margin-left: auto; }
+    .reference-panel { margin: 12px 16px 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); }
+    .reference-panel summary { cursor: pointer; font-weight: 600; }
+    .reference-panel p { margin: 8px 0; line-height: 1.4; font-size: 12px; max-width: 40ch; }
+    .reference-panel .inline-row { flex-wrap: wrap; }
+    #referenceStatus { overflow-wrap: anywhere; color: var(--muted); }
+    .reference-results { max-height: 116px; overflow: auto; font-size: 12px; margin: 8px 0; padding-left: 22px; }
+    .reference-results li { margin-bottom: 5px; }
+    .reference-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-left: 4px; vertical-align: -1px; border: 1px solid #aaa; }
+    .actions { flex-wrap: wrap; }
+    .scene-track { display: flex; gap: 3px; padding: 8px 20px 0; overflow: auto; }
+    .scene-track[hidden] { display: none; }
+    .scene-track button { min-width: 66px; padding-inline: 7px; text-align: left; overflow: hidden; text-overflow: ellipsis; }
+    #localVideoInput { width: 100%; min-width: 0; color: var(--muted); }
+    @media (max-width: 1050px) {
+      .work-area.is-split { flex-direction: column; }
+      .work-area.is-split .code-pane { flex: 0 1 49%; border-left: 0; border-top: 1px solid var(--border); padding: 9px; gap: 6px; }
+    }
+    @media (max-width: 760px) {
+      html, body { overflow: auto; }
+      .app { display: flex; flex-direction: column; width: 100%; min-height: 100dvh; height: auto; }
+      .sidebar { min-height: 340px; max-height: 560px; }
+      .workspace { min-height: 620px; }
+      .work-area.is-split .code-pane { min-height: 230px; }
+    }
 
     .code-pane textarea {
       flex: 1;
@@ -892,7 +920,7 @@
           </div>
           <div class="param-group">
             <label class="param">
-              <input type="number" id="durationInput" value="12" min="1" max="30" />s
+              <input type="number" id="durationInput" aria-label="Duration in seconds" value="12" min="1" max="30" step="0.1" />s
             </label>
             <label class="param">
               <select id="fpsSelect">
@@ -915,6 +943,20 @@
         </div>
       </div>
 
+      <details class="reference-panel">
+        <summary>Analyze reference video</summary>
+        <p>MP4, WebM or MOV, up to 100 MiB. Video stays in this browser. Scene, color and motion estimates become editable shapes, not a copy of the original frames.</p>
+        <div class="inline-row">
+          <input type="file" id="localVideoInput" accept=".mp4,.webm,.mov,video/mp4,video/webm,video/quicktime" aria-label="Choose local reference video" />
+        </div>
+        <p id="referenceStatus" role="status">No video analyzed.</p>
+        <ol id="referenceResults" class="reference-results" hidden></ol>
+        <div class="inline-row">
+          <button class="btn compact" id="cancelReferenceBtn" type="button" hidden>Cancel analysis</button>
+          <button class="btn compact" id="applyReferenceBtn" type="button" disabled>Use as draft</button>
+        </div>
+      </details>
+
       <div class="messages" id="messages"></div>
 
       <div class="composer-wrap">
@@ -923,8 +965,8 @@
           <button class="btn compact" id="clearRefBtn" style="padding: 2px 9px;">×</button>
         </div>
         <div class="composer">
-          <input type="file" id="refFileInput" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm" style="display: none;" />
-          <button class="btn compact" id="attachRefBtn" title="Attach image or video">Ref</button>
+          <input type="file" id="refFileInput" accept="image/png,image/jpeg,image/webp" style="display: none;" />
+          <button class="btn compact" id="attachRefBtn" title="Attach an image to the chat request">Image</button>
           <textarea id="promptInput" rows="1" placeholder="Message Motion Web..."></textarea>
           <button class="btn primary" id="sendBtn">Send</button>
         </div>
@@ -946,6 +988,7 @@
         </div>
       </div>
 
+      <div class="work-area" id="workArea">
       <div class="preview-shell" id="previewPane">
         <div class="stage-container" id="stageContainer">
           <div class="frame-wrapper" id="frameWrapper">
@@ -953,9 +996,10 @@
           </div>
         </div>
 
+        <div class="scene-track" id="sceneTrack" aria-label="Estimated reference scenes" hidden></div>
         <div class="timeline-bar">
           <button class="btn compact" id="playPauseBtn">Pause</button>
-          <input type="range" class="timeline-slider" id="timelineSlider" min="0" max="12000" value="0" step="10" />
+          <input type="range" class="timeline-slider" id="timelineSlider" aria-label="Seek animation timeline" min="0" max="12000" value="0" step="10" />
           <span class="timeline-time" id="timelineTime">0.00s / 12.0s</span>
         </div>
 
@@ -997,19 +1041,22 @@
       </div>
 
       <div class="code-pane" id="htmlPane">
-        <textarea id="htmlEditor" spellcheck="false"></textarea>
+        <textarea id="htmlEditor" aria-label="Edit HTML source" spellcheck="false"></textarea>
         <div class="inline-row">
-          <button class="btn primary" id="applyHtmlBtn">Apply</button>
+          <button class="btn primary" id="applyHtmlBtn">Save draft</button>
           <button class="btn" id="copyHtmlBtn">Copy</button>
+          <output class="hint source-position" id="htmlPosition">Ln 1, Col 1</output>
         </div>
       </div>
 
       <div class="code-pane" id="cssPane">
-        <textarea id="cssEditor" spellcheck="false"></textarea>
+        <textarea id="cssEditor" aria-label="Edit CSS source and keyframes" spellcheck="false"></textarea>
         <div class="inline-row">
-          <button class="btn primary" id="applyCssBtn">Apply</button>
+          <button class="btn primary" id="applyCssBtn">Save draft</button>
           <button class="btn" id="copyCssBtn">Copy</button>
+          <output class="hint source-position" id="cssPosition">Ln 1, Col 1</output>
         </div>
+      </div>
       </div>
     </main>
   </div>
@@ -1253,16 +1300,49 @@
     const exportBtn = document.getElementById("exportBtn");
     const durationInput = document.getElementById("durationInput");
     const fpsSelect = document.getElementById("fpsSelect");
-    const previewPane = document.getElementById("previewPane");
     const stageContainer = document.getElementById("stageContainer");
     const frameWrapper = document.getElementById("frameWrapper");
     const previewFrame = document.getElementById("previewFrame");
+    const workArea = document.getElementById("workArea");
+    const localVideoInput = document.getElementById("localVideoInput");
+    const referenceStatus = document.getElementById("referenceStatus");
+    const referenceResults = document.getElementById("referenceResults");
+    const applyReferenceBtn = document.getElementById("applyReferenceBtn");
+    const cancelReferenceBtn = document.getElementById("cancelReferenceBtn");
+    let localVideoController;
+    let referenceDraft;
+    let previewTimer;
+    let savingDraft = false;
     const htmlEditor = document.getElementById("htmlEditor");
     const cssEditor = document.getElementById("cssEditor");
 
     const playPauseBtn = document.getElementById("playPauseBtn");
     const timelineSlider = document.getElementById("timelineSlider");
     const timelineTime = document.getElementById("timelineTime");
+    const sceneTrack = document.getElementById("sceneTrack");
+    function seekPreview(ms) {
+      appState.playing = false;
+      playPauseBtn.textContent = "Play";
+      updateTimelineDisplay(ms);
+      previewFrame.contentWindow?.postMessage({ type: "mw_seek", ms }, "*");
+    }
+    function showSceneTrack(source) {
+      sceneTrack.replaceChildren();
+      const ranges = source.matchAll(/data-mw-scene="([1-9]\d?)" data-mw-start="(\d{1,2}\.\d{4})" data-mw-end="(\d{1,2}\.\d{4})"/g);
+      for (const [, index, start, end] of ranges) {
+        const segment = Number(end) - Number(start);
+        if (segment <= 0 || segment > 30 || Number(end) > 30 || sceneTrack.children.length >= 12) continue;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "btn compact";
+        button.textContent = `Scene ${index}`;
+        button.title = `${Number(start).toFixed(2)}s – ${Number(end).toFixed(2)}s`;
+        button.style.flexGrow = String(segment);
+        button.addEventListener("click", () => seekPreview(Math.min(getDurationMs(), (Number(start) + 0.15) * 1000)));
+        sceneTrack.append(button);
+      }
+      sceneTrack.hidden = !sceneTrack.children.length;
+    }
 
     const centerHud = document.getElementById("centerHud");
     const genHudCard = document.getElementById("genHudCard");
@@ -1305,6 +1385,7 @@
     }
 
     function buildPreviewDoc(html, css, totalMs) {
+      const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, "0")).join("");
       const bridgeScript = `(function(){
         var TOTAL_MS = ${totalMs};
         var playing = true;
@@ -1340,6 +1421,7 @@
         }
 
         window.addEventListener("message", function(e) {
+          if (e.source !== window.parent) return;
           var msg = e.data || {};
           if (msg.type === "mw_seek") {
             playing = false;
@@ -1364,21 +1446,18 @@
 <html>
 <head>
 <meta charset="UTF-8" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,400&family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'">
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden; }
 ${css}
 </style>
 </head>
-<body>${html}<script>${bridgeScript}<\/script></body>
+<body><script nonce="${nonce}">${bridgeScript}<\/script>${html}</body>
 </html>`;
     }
 
     function updateStageScale() {
-      if (appState.activeTab !== "preview") return;
       const { width, height } = getLogicalDims(appState.aspectRatio, appState.resolution);
       const styles = getComputedStyle(stageContainer);
       const padX = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
@@ -1395,21 +1474,30 @@ ${css}
       previewFrame.style.transform = `scale(${scale})`;
     }
 
-    function renderPreview() {
-      htmlEditor.value = appState.html;
-      cssEditor.value = appState.css;
+    function renderPreview({ hydrateEditors = false } = {}) {
+      clearTimeout(previewTimer);
+      if (hydrateEditors) {
+        htmlEditor.value = appState.html;
+        cssEditor.value = appState.css;
+      }
       appState.playing = true;
       playPauseBtn.textContent = "Pause";
       updateTimelineDisplay(0);
+      showSceneTrack(htmlEditor.value);
+      requestAnimationFrame(updateStageScale);
+      previewFrame.srcdoc = buildPreviewDoc(htmlEditor.value, cssEditor.value, getDurationMs());
+    }
 
-      requestAnimationFrame(() => {
-        updateStageScale();
-        const doc = buildPreviewDoc(appState.html, appState.css, getDurationMs());
-        previewFrame.srcdoc = "";
-        requestAnimationFrame(() => {
-          previewFrame.srcdoc = doc;
-        });
-      });
+    function schedulePreview() {
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(() => renderPreview(), 180);
+    }
+
+    function updateSourcePosition(editor, output) {
+      const preceding = editor.value.slice(0, editor.selectionStart);
+      const line = preceding.split("\n").length;
+      const column = preceding.length - preceding.lastIndexOf("\n");
+      output.textContent = `Ln ${line}, Col ${column}`;
     }
 
     function removeEmptyState() {
@@ -1452,7 +1540,7 @@ ${css}
       undoBtn.disabled = !project.canUndo;
       redoBtn.disabled = !project.canRedo;
       renderChatHistory(project.history);
-      renderPreview();
+      renderPreview({ hydrateEditors: true });
     }
 
     function setActiveTab(tab) {
@@ -1460,10 +1548,10 @@ ${css}
       document.querySelectorAll(".toolbar .tab-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.tab === tab);
       });
-      previewPane.style.display = tab === "preview" ? "flex" : "none";
+      workArea.classList.toggle("is-split", tab !== "preview");
       document.getElementById("htmlPane").classList.toggle("active", tab === "html");
       document.getElementById("cssPane").classList.toggle("active", tab === "css");
-      if (tab === "preview") requestAnimationFrame(updateStageScale);
+      requestAnimationFrame(updateStageScale);
     }
 
     function updateAiHeaderBadge(ai) {
@@ -1565,6 +1653,13 @@ ${css}
       const text = promptInput.value.trim();
       if (!text) return;
 
+      const attachedRef = appState.reference;
+      if (attachedRef && (appState.ai.mode !== "api" || !appState.ai.hasApiKey)) {
+        alert("An image can only be sent to a configured API model. Remove the image to send text only.");
+        return;
+      }
+      if (attachedRef && !confirm(`Send this image to the configured ${appState.ai.provider} API for analysis? Cancel to keep it local.`)) return;
+
       const controller = new AbortController();
       appState.chatAbort = controller;
       appState.busy = true;
@@ -1572,7 +1667,6 @@ ${css}
       promptInput.value = "";
       promptInput.style.height = "auto";
 
-      const attachedRef = appState.reference;
       clearReference();
 
       appendUserMessage(attachedRef ? `[${attachedRef.fileName}]\n${text}` : text);
@@ -1591,6 +1685,7 @@ ${css}
             duration: Number(durationInput.value) || 12,
             fps: Number(fpsSelect.value) || 120,
             reference: attachedRef,
+            allowCloudReference: Boolean(attachedRef),
           }),
         });
 
@@ -1661,7 +1756,7 @@ ${css}
                   appState.html = payload.project.html;
                   appState.css = payload.project.css;
                   setActiveTab("preview");
-                  renderPreview();
+                  renderPreview({ hydrateEditors: true });
                 }
               }
               hideCenterHud();
@@ -1691,28 +1786,37 @@ ${css}
       }
     }
 
-    async function syncManualCode() {
-      appState.html = htmlEditor.value;
-      appState.css = cssEditor.value;
-      appState.voiceover = voiceoverInput.value;
-      const res = await fetch("/api/code", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          html: appState.html,
-          css: appState.css,
-          voiceover: appState.voiceover,
-          aspectRatio: appState.aspectRatio,
-          duration: Number(durationInput.value) || 12,
-        }),
-      });
-      const data = await res.json();
-      if (data.project) {
+    async function syncManualCode({ openPreview = false } = {}) {
+      if (savingDraft || appState.busy || appState.exportAbort) return false;
+      savingDraft = true;
+      const buttons = ["applyHtmlBtn", "applyCssBtn", "applyReferenceBtn"].map(id => document.getElementById(id));
+      buttons.forEach(b => { b.disabled = true; });
+      const payload = {
+        html: htmlEditor.value, css: cssEditor.value, voiceover: voiceoverInput.value,
+        aspectRatio: appState.aspectRatio, duration: Number(durationInput.value) || 12,
+      };
+      try {
+        const res = await fetch("/api/code", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.project) throw new Error(data.error || "Could not save draft.");
+        Object.assign(appState, { html: data.project.html, css: data.project.css, voiceover: data.project.voiceover });
         undoBtn.disabled = !data.project.canUndo;
         redoBtn.disabled = !data.project.canRedo;
+        if (openPreview) setActiveTab("preview");
+        renderPreview();
+        return true;
+      } catch (error) {
+        alert(error.message || "Could not save draft.");
+        return false;
+      } finally {
+        savingDraft = false;
+        buttons.forEach(b => { b.disabled = false; });
+        applyReferenceBtn.disabled = !referenceDraft;
       }
-      setActiveTab("preview");
-      renderPreview();
     }
 
     async function stepHistory(direction) {
@@ -2122,7 +2226,10 @@ ${css}
     }
 
     async function exportMp4() {
-      if (appState.exportAbort) return;
+      if (appState.exportAbort || savingDraft || appState.busy) return;
+      if (htmlEditor.value !== appState.html || cssEditor.value !== appState.css) {
+        if (!await syncManualCode()) return;
+      }
 
       const controller = new AbortController();
       appState.exportAbort = controller;
@@ -2239,7 +2346,9 @@ ${css}
     }
 
     window.addEventListener("message", (e) => {
-      if (e.data && e.data.type === "mw_time") updateTimelineDisplay(e.data.ms);
+      if (e.source === previewFrame.contentWindow && e.data?.type === "mw_time" && Number.isFinite(e.data.ms)) {
+        updateTimelineDisplay(e.data.ms);
+      }
     });
 
     window.addEventListener("keydown", (e) => {
@@ -2263,11 +2372,7 @@ ${css}
 
     timelineSlider.addEventListener("input", () => {
       appState.scrubbing = true;
-      appState.playing = false;
-      playPauseBtn.textContent = "Play";
-      const ms = Number(timelineSlider.value) || 0;
-      updateTimelineDisplay(ms);
-      previewFrame.contentWindow?.postMessage({ type: "mw_seek", ms }, "*");
+      seekPreview(Number(timelineSlider.value) || 0);
     });
 
     timelineSlider.addEventListener("change", () => {
@@ -2286,6 +2391,11 @@ ${css}
     refFileInput.addEventListener("change", () => {
       const file = refFileInput.files?.[0];
       if (!file) return;
+      if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+        alert("Use Analyze reference video to keep your video local.");
+        clearReference();
+        return;
+      }
       if (file.size > 18 * 1024 * 1024) {
         alert("File must be under 18 MB.");
         clearReference();
@@ -2404,8 +2514,87 @@ ${css}
       }
     });
 
-    document.getElementById("applyHtmlBtn").addEventListener("click", syncManualCode);
-    document.getElementById("applyCssBtn").addEventListener("click", syncManualCode);
+    for (const [source, id] of [[htmlEditor, "htmlPosition"], [cssEditor, "cssPosition"]]) {
+      const update = () => updateSourcePosition(source, document.getElementById(id));
+      for (const type of ["input", "select", "click", "keyup", "focus"]) source.addEventListener(type, update);
+      source.addEventListener("input", schedulePreview);
+      source.addEventListener("keydown", (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key === "s") {
+          event.preventDefault();
+          void syncManualCode();
+        }
+      });
+    }
+
+    localVideoInput.addEventListener("change", async () => {
+      const file = localVideoInput.files?.[0];
+      if (!file) return;
+      localVideoController?.abort();
+      const controller = new AbortController();
+      localVideoController = controller;
+      referenceDraft = null;
+      referenceResults.replaceChildren();
+      referenceResults.hidden = true;
+      applyReferenceBtn.disabled = true;
+      cancelReferenceBtn.hidden = false;
+      referenceStatus.textContent = "Reading video metadata…";
+      try {
+        const { analyzeVideo, buildMotionDraft } = await import("./reference-analysis.mjs");
+        const result = await analyzeVideo(file, {
+          signal: controller.signal,
+          progress: (fraction) => {
+            if (localVideoController === controller) referenceStatus.textContent = `Analyzing locally… ${Math.round(100 * fraction)}%`;
+          }
+        });
+        if (localVideoController !== controller) return;
+        referenceDraft = buildMotionDraft(result);
+        for (const [i, scene] of result.scenes.entries()) {
+          const row = document.createElement("li");
+          row.textContent = `Scene ${i + 1}: ${scene.start.toFixed(2)}–${scene.end.toFixed(2)}s · motion ${Math.round(scene.motion * 100)}%`;
+          for (const color of scene.palette) {
+            const swatch = document.createElement("span");
+            swatch.className = "reference-swatch";
+            swatch.style.backgroundColor = color;
+            swatch.title = color;
+            swatch.setAttribute("aria-label", color);
+            row.append(swatch);
+          }
+          referenceResults.append(row);
+        }
+        referenceResults.hidden = false;
+        const limit = result.durationUsed !== result.duration ? " First 30s used." : "";
+        referenceStatus.textContent = `${result.scenes.length} estimated scenes, ${result.sampleCount} samples, ${result.width}×${result.height}.${limit}`;
+        applyReferenceBtn.disabled = false;
+      } catch (error) {
+        if (localVideoController === controller) referenceStatus.textContent = error.name === "AbortError" ? "Analysis canceled." : error.message;
+      } finally {
+        if (localVideoController === controller) {
+          localVideoController = null;
+          cancelReferenceBtn.hidden = true;
+          localVideoInput.value = "";
+        }
+      }
+    });
+    cancelReferenceBtn.addEventListener("click", () => localVideoController?.abort());
+    applyReferenceBtn.addEventListener("click", async () => {
+      if (!referenceDraft || savingDraft || appState.busy || appState.exportAbort) return;
+      const previous = [htmlEditor.value, cssEditor.value, durationInput.value, appState.aspectRatio];
+      htmlEditor.value = referenceDraft.html;
+      cssEditor.value = referenceDraft.css;
+      durationInput.value = String(referenceDraft.duration);
+      appState.aspectRatio = referenceDraft.aspectRatio;
+      const saved = await syncManualCode();
+      if (!saved) {
+        [htmlEditor.value, cssEditor.value, durationInput.value, appState.aspectRatio] = previous;
+        return;
+      }
+      document.querySelectorAll(".ratio-btn").forEach(b => b.classList.toggle("active", b.dataset.ratio === appState.aspectRatio));
+      setActiveTab("html");
+      referenceStatus.textContent = "Draft added. Edit the scene HTML and keyframes in the split view; Undo restores the previous version.";
+    });
+
+    document.getElementById("applyHtmlBtn").addEventListener("click", () => syncManualCode());
+    document.getElementById("applyCssBtn").addEventListener("click", () => syncManualCode());
     document.getElementById("copyHtmlBtn").addEventListener("click", () =>
       navigator.clipboard.writeText(htmlEditor.value)
     );
