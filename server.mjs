@@ -40,7 +40,11 @@ import { TEMPLATES } from "./lib/templates.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT?.trim() || 3000);
+const HOST = process.env.MOTIONWEB_HOST?.trim() || "127.0.0.1";
+if (!Number.isInteger(PORT) || PORT < 0 || PORT > 65_535) {
+  throw new Error("PORT must be an integer between 0 and 65535.");
+}
 
 app.use(express.json({ limit: "25mb" }));
 app.use(express.static(path.join(__dirname, "public")));
@@ -378,9 +382,11 @@ app.post("/api/export/stream", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, HOST, () => {
+  const address = server.address();
+  const ip = address.address.includes(":") ? `[${address.address}]` : address.address;
   const s = loadSettings();
   console.log(
-    `Motion Web running at http://localhost:${PORT} [${s.ai.mode === "api" ? `${s.ai.provider}:${s.ai.model}` : `local:${s.ai.model}`}]`
+    `Motion Web running at http://${ip}:${address.port} [${s.ai.mode === "api" ? `${s.ai.provider}:${s.ai.model}` : `local:${s.ai.model}`}]`
   );
 });
