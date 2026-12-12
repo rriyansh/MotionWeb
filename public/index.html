@@ -978,9 +978,10 @@
         <div class="composer">
           <input type="file" id="refFileInput" accept="image/png,image/jpeg,image/webp" style="display: none;" />
           <button class="btn compact" id="attachRefBtn" title="Attach an image to the chat request">Image</button>
-          <textarea id="promptInput" rows="1" placeholder="Message Motion Web or type /script Hook | Caption | CTA…"></textarea>
+          <textarea id="promptInput" rows="1" placeholder="Message Motion Web..." aria-describedby="kineticScriptHint"></textarea>
           <button class="btn primary" id="sendBtn">Send</button>
         </div>
+        <div id="kineticScriptHint" style="font-size: .75rem; color: var(--dim); overflow-wrap: anywhere; margin: 4px 6px 0;">Offline: type /script Hook | Caption | CTA</div>
       </div>
     </aside>
 
