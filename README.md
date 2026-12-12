@@ -43,7 +43,7 @@ npm run setup:browser
 npm start
 ```
 
-Open `http://localhost:3000`. On a clean machine, Playwright downloads Chromium during setup; the npm install provides the FFmpeg dependency. The optional settings are listed in [`.env.example`](.env.example).
+Open `http://127.0.0.1:3000`. The editor binds to loopback by default. If you deliberately change `MOTIONWEB_HOST` for a container or a trusted development environment, restrict access separately; the app does not authenticate clients. On a clean machine, Playwright downloads Chromium during setup; the npm install provides the FFmpeg dependency. The optional settings are listed in [`.env.example`](.env.example).
 
 ## Before you share the editor
 
