@@ -22,7 +22,7 @@ Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The workbench binds to loop
 1. Choose a built-in template in **Settings → Projects**, or enter a brief into a configured optional AI provider.
 2. Use **HTML** or **CSS** to open the source beside the live preview. Edit text, colors, layout, transforms, or keyframes. **Save draft** creates a project snapshot; **Undo** and **Redo** restore source, duration, and aspect ratio.
 3. Set the duration and FPS. Scrub the timeline to see how motion lands. Start with 1–2 seconds at 720p to check local rendering prerequisites.
-4. Choose format and resolution, then **Export**. Larger renders take longer. Narration is optional, MP4-only, and uses Python's `edge-tts` package and its network service.
+4. Choose format and resolution, then **Export**. Larger renders take longer. MP4 and WebM can include offline sound effects and optional offline narration.
 
 ### Analyze a reference video without uploading it
 
@@ -46,12 +46,18 @@ OpenRouter defaults to `:free` IDs, and does not silently select a paid fallback
 
 See [optional AI setup and privacy boundaries](docs/local-ai.md).
 
+## Offline audio
+
+Open **Audio** to preview a script with an installed offline browser voice or to generate an English rendered voice. Rendered audio starts at the beginning and is trimmed to the clip duration. Browser voices are preview-only; their availability depends on your operating system and browser. Rendered narration is processed offline by FFmpeg's `flite` filter (four English voices), and is included in MP4 and WebM. Check `ffmpeg -filters` for `flite` or launch with `MOTIONWEB_FFMPEG=/path/to/ffmpeg npm run dev` to select a compatible FFmpeg build. Without this filter, leave the script empty for effects-only exports.
+
+Seek to a keyframe or scene to add a beat, click, or whoosh. Cue time and volume are editable; add a 120 BPM beat with one click. Toggle **Hear timeline effects** to play them with the timeline, or download a standalone PCM WAV. Cue edits are retained for that project in the current browser. MP4 and WebM carry the procedural track; GIF, PNG sequence, HTML, React, and SVG do not. No audio service key or network call is used for either effects or rendered narration.
+
 ## Export behavior
 
 | Format | Output | Notes |
 | --- | --- | --- |
-| MP4 | H.264 video | Optional narration; flattened background |
-| WebM | VP9 video | Video only |
+| MP4 | H.264 video | Optional narration and effects (AAC); flattened background |
+| WebM | VP9 video | Optional narration and effects (Opus) |
 | GIF | Animated GIF | Up to 60 FPS; large files take longer |
 | PNG sequence | ZIP of numbered PNG frames | Transparency where the composition leaves pixels empty |
 | Standalone HTML | Single document with embedded CSS | Runs without an AI service or Node.js; active content is removed |

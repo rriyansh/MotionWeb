@@ -332,7 +332,8 @@ app.post("/api/export/stream", async (req, res) => {
     format = "mp4",
     resolution = settings.resolution,
     voiceover = "",
-    voice = "en-IN-PrabhatNeural",
+    voice = "slt",
+    audioCues = [],
   } = req.body || {};
 
   res.setHeader("Content-Type", "text/event-stream");
@@ -360,6 +361,7 @@ app.post("/api/export/stream", async (req, res) => {
       format,
       voiceover,
       voice,
+      audioCues,
       signal: controller.signal,
       onProgress: (prog) => sendEvent({ type: "progress", ...prog }),
     });

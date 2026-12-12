@@ -4,8 +4,8 @@ MotionWeb captures CSS animation at explicit frame times in Chromium. It does no
 
 | Format | Download | Contents |
 | --- | --- | --- |
-| MP4 | `.mp4` | H.264, 4:2:0; optional narration |
-| WebM | `.webm` | VP9, 4:2:0; no narration or alpha |
+| MP4 | `.mp4` | H.264, 4:2:0; optional offline narration and effects (AAC) |
+| WebM | `.webm` | VP9, 4:2:0; optional offline narration and effects (Opus); no alpha |
 | GIF | `.gif` | Looping palette animation, at most 60 sampled frames a second |
 | PNG sequence | `.zip` | Ordered `frame-000000.png` files, with the composition's transparent background and alpha retained |
 | HTML/CSS | `.html` | Standalone, editable HTML with inline CSS; active markup and navigation are removed |
@@ -39,7 +39,7 @@ The fixture opens the same export HTTP route as the editor and downloads actual 
 
 `POST /api/export/stream` accepts HTML/CSS source (or defaults to the active project), `format` (`mp4`, `webm`, `gif`, `png-sequence`, `html`, `react`, `svg`), `resolution` (`720p`, `1080p`, `4k`), `aspectRatio` (`16:9`, `9:16`, `1:1`), `duration`, and `fps`. The SSE stream reports progress and ends with either a `done` event (including `downloadUrl`) or an `error`.
 
-Render with trusted local compositions. The renderer intentionally disables scripts and remote browser requests; use inline CSS, system fonts, or embedded data images/fonts. Rendering does not capture JavaScript-driven canvas, remote media, or live streaming resources. Optional narration is a separate network-backed `edge-tts` step and only available for MP4. Keep the unauthenticated workbench on loopback.
+Render with trusted local compositions. The renderer intentionally disables scripts and remote browser requests; use inline CSS, system fonts, or embedded data images/fonts. Rendering does not capture JavaScript-driven canvas, remote media, or live streaming resources. Optional narration uses a local FFmpeg build with the `flite` filter. MP4 and WebM can export procedural audio with or without narration. Keep the unauthenticated workbench on loopback.
 
 
 ## Reuse HTML and React source

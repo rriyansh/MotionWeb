@@ -36,3 +36,5 @@ jobs:
           MOTIONWEB_STUDIO_TEST: '1'
           MOTIONWEB_SOURCE_TEST: '1'
         run: node --test tests/browser-reference.test.mjs tests/browser-provider.test.mjs
+      - name: Verify offline browser audio and mixed exports
+        run: MOTIONWEB_AUDIO_TEST=1 MOTIONWEB_FFMPEG=/usr/bin/ffmpeg node --test tests/audio-studio.test.mjs tests/browser-audio.test.mjs
