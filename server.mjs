@@ -212,10 +212,10 @@ app.post("/api/ai/test", async (_req, res) => {
   }
 });
 
-app.post("/api/voiceover/preview", (req, res) => {
+app.post("/api/voiceover/preview", async (req, res) => {
   try {
     const { text, voice } = req.body || {};
-    const { buffer, durationSeconds } = synthesizeVoiceoverPreview({ text, voice });
+    const { buffer, durationSeconds } = await synthesizeVoiceoverPreview({ text, voice });
     res.setHeader("Content-Type", "audio/mpeg");
     if (durationSeconds) res.setHeader("X-Audio-Duration", String(durationSeconds.toFixed(2)));
     res.send(buffer);
@@ -229,6 +229,7 @@ app.post("/api/voiceover/preview", (req, res) => {
 app.get("/api/storage/:filename", (req, res) => {
   const found = resolveSavedVideo(req.params.filename);
   if (!found) return res.status(404).json({ error: "Not found." });
+  res.setHeader("X-Content-Type-Options", "nosniff");
   res.download(found.fullPath, found.safeName);
 });
 
@@ -340,6 +341,8 @@ app.post("/api/export/stream", async (req, res) => {
     aspectRatio = project.aspectRatio || "16:9",
     duration = project.duration || 12,
     fps = settings.defaultFps,
+    format = "mp4",
+    resolution = settings.resolution,
     voiceover = "",
     voice = "en-IN-PrabhatNeural",
   } = req.body || {};
@@ -359,13 +362,14 @@ app.post("/api/export/stream", async (req, res) => {
   };
 
   try {
-    const { fileName } = await exportVideo({
+    const { fileName, format: exportedFormat, duration: exportedDuration } = await exportVideo({
       html: typeof html === "string" ? html : project.html,
       css: typeof css === "string" ? css : project.css,
       aspectRatio,
       duration,
       fps,
-      resolution: settings.resolution,
+      resolution,
+      format,
       voiceover,
       voice,
       signal: controller.signal,
@@ -375,6 +379,8 @@ app.post("/api/export/stream", async (req, res) => {
     sendEvent({
       type: "done",
       fileName,
+      format: exportedFormat,
+      duration: exportedDuration,
       downloadUrl: `/api/storage/${encodeURIComponent(fileName)}`,
     });
   } catch (err) {
