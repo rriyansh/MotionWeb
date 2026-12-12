@@ -2,6 +2,27 @@
 
 MotionWeb is a browser-based editor for turning HTML and CSS animations into short MP4 videos. Start from a template or edit your own code, preview the animation, and export in landscape (16:9), portrait (9:16), or square (1:1).
 
+## Workflow preview
+
+![MotionWeb architecture: editor, Express API, Chromium frame capture and FFmpeg export](docs/architecture.svg)
+
+Open the [tested source beta](https://github.com/rriyansh/MotionWeb/releases/tag/v1.0.0-beta.1) for the verified H.264 export details and platform limitations. The diagram above is an architecture illustration, not a product screenshot.
+
+```mermaid
+flowchart LR
+  A["Template or HTML/CSS"] --> B["Browser preview and saved project"]
+  B --> C["Export settings"]
+  C --> D["Playwright captures Chromium frames"]
+  D --> E["FFmpeg encodes H.264 MP4"]
+  E --> F["Local download"]
+```
+
+1. Open the editor and start from a template. Adjust the HTML or CSS and check the browser preview.
+2. Set the aspect ratio and duration. Start with a one-second square export to smoke-test the installation.
+3. Download the MP4 and check that it opens. Test your intended resolution and audio separately before a longer export.
+
+**Source:** [editor](public/index.html) · [project persistence and revisions](lib/projects.mjs) · [export renderer](lib/exporter.mjs) · [Express routes](server.mjs)
+
 ## How it works
 
 - The Node.js/Express app serves the editor and manages projects and revisions.
@@ -16,7 +37,7 @@ npm run setup:browser
 npm start
 ```
 
-Open `http://localhost:3000`. The optional settings are listed in [`.env.example`](.env.example).
+Open `http://localhost:3000`. On a clean machine, Playwright downloads Chromium during setup; the npm install provides the FFmpeg dependency. The optional settings are listed in [`.env.example`](.env.example).
 
 ## Before you share the editor
 

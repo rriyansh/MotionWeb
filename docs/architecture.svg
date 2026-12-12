@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="412" viewBox="0 0 960 412" role="img" aria-labelledby="title desc">
+<title id="title">MotionWeb rendering workflow</title>
+<desc id="desc">Documented local workbench architecture · illustration, not a screenshot. Editor then Express API then Chromium then FFmpeg.</desc>
+<defs>
+  <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0c1221"/><stop offset="1" stop-color="#101e2c"/></linearGradient>
+  <marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M1 1l4 2.5L1 6" fill="none" stroke="#a69cfa" stroke-width="1.2" stroke-linecap="round"/></marker>
+</defs>
+<rect x="1" y="1" width="958" height="410" rx="30" fill="url(#bg)" stroke="#334155"/>
+<text x="39" y="60" fill="#a69cfa" font-size="14" font-family="system-ui,sans-serif" font-weight="700" letter-spacing="2">EDITOR TO MP4</text>
+<text x="39" y="116" fill="#f1f5f9" font-size="42" font-family="system-ui,sans-serif" font-weight="700">MotionWeb rendering workflow</text>
+<text x="40" y="149" fill="#aebfd2" font-size="17" font-family="system-ui,sans-serif">Documented local workbench architecture · illustration, not a screenshot</text>
+<g transform="translate(40 192)">
+  <rect width="196" height="123" rx="16" fill="#192638" stroke="#354560"/>
+  <text x="15" y="34" fill="#a69cfa" font-size="14" font-family="system-ui,sans-serif">01</text>
+  <text x="15" y="69" fill="#fff" font-size="19" font-family="system-ui,sans-serif" font-weight="650">Editor</text>
+  <text x="15" y="96" fill="#bdcada" font-size="13.5" font-family="system-ui,sans-serif">Templates · HTML/CSS</text>
+  <path d="M201 61H222" fill="none" stroke="#a69cfa" stroke-width="2" marker-end="url(#arrow)"/>
+</g>
+<g transform="translate(268 192)">
+  <rect width="196" height="123" rx="16" fill="#192638" stroke="#354560"/>
+  <text x="15" y="34" fill="#a69cfa" font-size="14" font-family="system-ui,sans-serif">02</text>
+  <text x="15" y="69" fill="#fff" font-size="19" font-family="system-ui,sans-serif" font-weight="650">Express API</text>
+  <text x="15" y="96" fill="#bdcada" font-size="13.5" font-family="system-ui,sans-serif">Projects · Versions</text>
+  <path d="M201 61H222" fill="none" stroke="#a69cfa" stroke-width="2" marker-end="url(#arrow)"/>
+</g>
+<g transform="translate(496 192)">
+  <rect width="196" height="123" rx="16" fill="#192638" stroke="#354560"/>
+  <text x="15" y="34" fill="#a69cfa" font-size="14" font-family="system-ui,sans-serif">03</text>
+  <text x="15" y="69" fill="#fff" font-size="19" font-family="system-ui,sans-serif" font-weight="650">Chromium</text>
+  <text x="15" y="96" fill="#bdcada" font-size="13.5" font-family="system-ui,sans-serif">Playwright frames</text>
+  <path d="M201 61H222" fill="none" stroke="#a69cfa" stroke-width="2" marker-end="url(#arrow)"/>
+</g>
+<g transform="translate(724 192)">
+  <rect width="196" height="123" rx="16" fill="#192638" stroke="#354560"/>
+  <text x="15" y="34" fill="#a69cfa" font-size="14" font-family="system-ui,sans-serif">04</text>
+  <text x="15" y="69" fill="#fff" font-size="19" font-family="system-ui,sans-serif" font-weight="650">FFmpeg</text>
+  <text x="15" y="96" fill="#bdcada" font-size="13.5" font-family="system-ui,sans-serif">MP4 download</text>
+  
+</g>
+<text x="40" y="366" fill="#bdcada" font-size="15" font-family="system-ui,sans-serif">Optional: local/cloud AI edits and generated voiceover. Manual export needs no AI account.</text>
+</svg>
