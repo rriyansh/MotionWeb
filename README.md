@@ -1,43 +1,14 @@
-# MotionWeb: HTML/CSS Motion Graphics Editor and MP4 Exporter
+# MotionWeb Studio
 
-MotionWeb is a browser-based editor for turning HTML and CSS animations into short MP4 videos. Start from a template or edit your own code, preview the animation, and export in landscape (16:9), portrait (9:16), or square (1:1).
+A key-free motion graphics workbench for short HTML/CSS animations. Start from a template, edit the source beside a live preview, or turn a local reference video into an editable draft. Export the result as MP4, WebM, GIF, a transparent PNG sequence, or standalone HTML.
 
-## Editor preview
+![MotionWeb's original editor displaying its built-in Precision in Motion template](docs/motionweb-ui.webp)
 
-![MotionWeb's actual editor displaying the built-in Precision in Motion template](docs/motionweb-ui.webp)
-
-Captured in local Chromium after the built-in template rendered, without an AI API key.
-
-## Workflow preview
-
-![MotionWeb architecture: editor, Express API, Chromium frame capture and FFmpeg export](docs/architecture.svg)
-
-Open the [tested source beta](https://github.com/rriyansh/MotionWeb/releases/tag/v1.0.0-beta.1) for the verified H.264 export details and platform limitations. The diagram above is an architecture illustration, not a product screenshot.
-
-```mermaid
-flowchart LR
-  A["Template or HTML/CSS"] --> B["Browser preview and saved project"]
-  B --> C["Export settings"]
-  C --> D["Playwright captures Chromium frames"]
-  D --> E["FFmpeg encodes H.264 MP4"]
-  E --> F["Local download"]
-```
-
-1. Open the editor and start from a template. Adjust the HTML or CSS and check the browser preview.
-2. Set the aspect ratio and duration. Start with a one-second square export to smoke-test the installation.
-3. Download the MP4 and check that it opens. Test your intended resolution and audio separately before a longer export.
-
-**Source:** [editor](public/index.html) · [project persistence and revisions](lib/projects.mjs) · [export renderer](lib/exporter.mjs) · [Express routes](server.mjs)
-
-## How it works
-
-- The Node.js/Express app serves the editor and manages projects and revisions.
-- Playwright renders animation frames in Chromium. FFmpeg encodes those frames as MP4. Exports are limited to 30 seconds.
-- Manual editing and video export do not require an AI provider key. Optional AI editing supports local Ollama and cloud providers. Optional generated voiceover uses Python's `edge-tts`.
+The image shows the original template workbench. The current editor adds split source panes, local reference analysis, scene cues, optional provider controls, and a format/resolution toolbar.
 
 ## Run locally
 
-With Node.js 24 and Git:
+Requires Node.js 24, npm, and Chromium for rendered media. The app binds to loopback. It does not need an AI model or API key for templates, manual editing, reference analysis, or exports.
 
 ```sh
 git clone https://github.com/rriyansh/MotionWeb.git
@@ -47,12 +18,63 @@ npm run setup:browser
 npm run dev
 ```
 
-Open `http://127.0.0.1:3000`. The editor binds to loopback by default. If you deliberately change `MOTIONWEB_HOST` for a container or a trusted development environment, restrict access separately; the app does not authenticate clients. On a clean machine, Playwright downloads Chromium during setup; the npm install provides the FFmpeg dependency. The first Chromium setup needs a network connection. Cloud AI and optional voice synthesis are not required to edit or export. The optional settings are listed in [`.env.example`](.env.example).
+Open `http://127.0.0.1:3000`. Playwright downloads Chromium during setup. The npm package installs its FFmpeg binary; if it is unavailable on your platform, install FFmpeg on your PATH. For editor-only startup you can install with `npm ci --ignore-scripts`; export still needs a suitable browser and encoder.
 
-## Before you share the editor
+## Create your first clip
 
-Run MotionWeb on a trusted machine and keep its port off the public internet. The server is intended as a personal workbench, not as an authenticated or multi-user service. Only render HTML and CSS you trust. Use the editor and export panel to test a short MP4 before relying on your browser and FFmpeg installation.
+1. Choose a built-in template in **Settings → Projects**, or enter a brief into a configured optional AI provider.
+2. Use **HTML** or **CSS** to open the source beside the live preview. Edit text, colors, layout, transforms, or keyframes. **Save draft** creates a project snapshot; **Undo** and **Redo** restore source, duration, and aspect ratio.
+3. Set the duration and FPS. Scrub the timeline to see how motion lands. Start with 1–2 seconds at 720p to check local rendering prerequisites.
+4. Choose format and resolution, then **Export**. Larger renders take longer. Narration is optional, MP4-only, and uses Python's `edge-tts` package and its network service.
 
-## License
+### Analyze a reference video without uploading it
 
-MotionWeb source is available under the [MIT License](LICENSE). Downloaded models, tools, and media retain their own licenses.
+Open **Analyze reference video** and choose an MP4, WebM, or MOV file. Decoding uses the browser's installed codec support; a MOV container or uncommon codec may need conversion to H.264 MP4 or VP8/VP9 WebM. The analyzer samples up to 48 frames from the first 30 seconds, within its 100 MiB and 180-second input limits. It estimates cuts, palette, motion intensity and approximate position from small frame samples.
+
+Click **Use as draft** to save editable graphic elements, CSS keyframes, and clickable scene cues. It does not extract original graphics, camera paths or easing curves, and the source video does not leave the browser. The optional chat **Image** attachment is a separate feature and asks for consent before sending an image to a configured cloud API.
+
+### Optional AI
+
+- **Ollama:** install and download a model yourself, then open **Settings → AI Models** to check model availability. Both discovery and generation use the configured local Ollama address.
+- **Gemma:** the experimental **Generate with Gemma on this device** panel uses WebGPU; first use downloads over 300 MiB of model assets. Only the typed brief is used. Generated structured design choices are validated before becoming editable source.
+- **NVIDIA NIM:** requires a key you obtain from NVIDIA. The app does not register accounts or fetch keys for you. The available models and free-tier limits depend on your account.
+
+See [optional AI setup and privacy boundaries](docs/local-ai.md).
+
+## Export behavior
+
+| Format | Output | Notes |
+| --- | --- | --- |
+| MP4 | H.264 video | Optional narration; flattened background |
+| WebM | VP9 video | Video only |
+| GIF | Animated GIF | Up to 60 FPS; large files take longer |
+| PNG sequence | ZIP of numbered PNG frames | Transparency where the composition leaves pixels empty |
+| Standalone HTML | Single document with embedded CSS | Runs without an AI service or Node.js; executable project scripts and remote assets are blocked |
+
+Resolution refers to the short side: 720p, 1080p, or 2160p (4K), at 16:9, 9:16, or 1:1. 30 FPS and 60 FPS are available. Renders sample a fixed animation timeline in Chromium; the displayed viewport is not recorded in real time. Inputs are bounded to 1–30 seconds. A local Chrome/FFmpeg build, codec availability, memory, and rendering complexity affect speed and output capacity. React and SVG are not separate export targets.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A["Template, text brief, or local video"] --> B["Browser source editor and preview"]
+  A --> L["Local frame sampling"]
+  L --> B
+  B --> C["Local project snapshots"]
+  B --> D["Fixed-time Chromium capture"]
+  D --> E["FFmpeg video / GIF or PNG ZIP"]
+  B --> F["Single-file HTML"]
+```
+
+The workbench uses [Express routes](server.mjs), [saved project snapshots](lib/projects.mjs), a [sandboxed browser editor](public/index.html), [local reference sampling](public/reference-analysis.mjs), and an [export renderer](lib/exporter.mjs). Keep it on loopback. It is not an authenticated multi-user service.
+
+## Verification
+
+```sh
+npm test
+MOTIONWEB_BROWSER_TEST=1 MOTIONWEB_STUDIO_TEST=1 MOTIONWEB_TEST_RENDER=1 npm test
+```
+
+The default suite runs fast local and server checks. The broader command additionally requires Chromium and FFmpeg. Browser Gemma tests use a deterministic test Worker to verify editor integration; they do not download or run actual weights on a GPU. Live NVIDIA requires a real user credential and is not part of tests. Use `MOTIONWEB_TEST_CHROMIUM` and `MOTIONWEB_CHROMIUM_EXECUTABLE` to point tests and renderer at an installed browser.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSE](LICENSE).

@@ -957,6 +957,14 @@
         </div>
       </details>
 
+      <details class="reference-panel">
+        <summary>Generate with Gemma on this device</summary>
+        <p>Optional WebGPU model. First use downloads over 300 MiB of model files. Only your typed brief is used; no AI API or video upload. <a href="https://gemma.ai/resources/terms/" target="_blank" rel="noopener noreferrer">Gemma terms</a>.</p>
+        <p>Enter a motion brief in the chat field. Generation saves a draft to the current local project; Undo restores your previous version.</p>
+        <button class="btn compact" id="gemmaDraftBtn" type="button">Generate draft</button>
+        <p id="gemmaStatus" role="status">Ready when a supported WebGPU adapter is available.</p>
+      </details>
+
       <div class="messages" id="messages"></div>
 
       <div class="composer-wrap">
@@ -984,7 +992,19 @@
           <button class="btn compact" id="undoBtn" disabled>Undo</button>
           <button class="btn compact" id="redoBtn" disabled>Redo</button>
           <button class="btn" id="replayBtn">Replay</button>
-          <button class="btn primary" id="exportBtn">Download MP4</button>
+          <select class="btn compact" id="exportResolution" aria-label="Export resolution">
+            <option value="720p">720p</option>
+            <option value="1080p">1080p</option>
+            <option value="4k">4K</option>
+          </select>
+          <select class="btn compact" id="exportFormat" aria-label="Export format">
+            <option value="mp4">MP4</option>
+            <option value="webm">WebM</option>
+            <option value="gif">GIF</option>
+            <option value="png-sequence">PNG sequence ZIP</option>
+            <option value="html">Standalone HTML + CSS</option>
+          </select>
+          <button class="btn primary" id="exportBtn" type="button">Export</button>
         </div>
       </div>
 
@@ -1070,7 +1090,7 @@
 
       <div class="settings-tabs">
         <div class="tabs">
-          <button class="tab-btn active" data-stab="ai">API Key</button>
+          <button class="tab-btn active" data-stab="ai">AI Models</button>
           <button class="tab-btn" data-stab="storage">Storage</button>
           <button class="tab-btn" data-stab="projects">Projects</button>
           <button class="tab-btn" data-stab="memory">Memory</button>
@@ -1298,6 +1318,15 @@
     const redoBtn = document.getElementById("redoBtn");
     const replayBtn = document.getElementById("replayBtn");
     const exportBtn = document.getElementById("exportBtn");
+    const exportFormat = document.getElementById("exportFormat");
+    const exportResolution = document.getElementById("exportResolution");
+    const gemmaDraftBtn = document.getElementById("gemmaDraftBtn");
+    const gemmaStatus = document.getElementById("gemmaStatus");
+    let gemmaController;
+    if (!navigator.gpu) {
+      gemmaDraftBtn.disabled = true;
+      gemmaStatus.textContent = "Gemma requires WebGPU in a secure browser context. Templates and reference analysis work without it.";
+    }
     const durationInput = document.getElementById("durationInput");
     const fpsSelect = document.getElementById("fpsSelect");
     const stageContainer = document.getElementById("stageContainer");
@@ -1365,10 +1394,11 @@
     }
 
     function getLogicalDims(ratio, resolution) {
-      const hd = resolution === "1080p";
-      if (ratio === "9:16") return hd ? { width: 1080, height: 1920 } : { width: 720, height: 1280 };
-      if (ratio === "1:1") return { width: 1080, height: 1080 };
-      return hd ? { width: 1920, height: 1080 } : { width: 1280, height: 720 };
+      const short = { "720p": 720, "1080p": 1080, "4k": 2160 }[resolution] || 720;
+      const long = short * 16 / 9;
+      if (ratio === "9:16") return { width: short, height: long };
+      if (ratio === "1:1") return { width: short, height: short };
+      return { width: long, height: short };
     }
 
     function getDurationMs() {
@@ -2154,6 +2184,7 @@ ${css}
         newProjectTemplate.appendChild(opt);
       }
 
+      if (!loadLocalModelsBtn.disabled) void loadLocalModels();
       if (s.ai.mode === "api" && s.ai.hasApiKey) {
         savedKeyBadge.textContent = s.ai.maskedKey;
         providerSelect.value = s.ai.provider || "auto";
@@ -2188,6 +2219,8 @@ ${css}
           return;
         }
         appState.resolution = data.settings.resolution;
+        exportResolution.value = appState.resolution;
+        if (!exportResolution.value) exportResolution.value = "720p";
         fpsSelect.value = String(data.settings.defaultFps);
         storageDirInput.value = data.settings.storageDir;
         renderStorageList(data.videos);
@@ -2225,7 +2258,7 @@ ${css}
       }
     }
 
-    async function exportMp4() {
+    async function exportMotion() {
       if (appState.exportAbort || savingDraft || appState.busy) return;
       if (htmlEditor.value !== appState.html || cssEditor.value !== appState.css) {
         if (!await syncManualCode()) return;
@@ -2234,7 +2267,11 @@ ${css}
       const controller = new AbortController();
       appState.exportAbort = controller;
       exportBtn.disabled = true;
+      exportFormat.disabled = true;
+      exportResolution.disabled = true;
       exportBtn.textContent = "Exporting...";
+      const format = exportFormat.value;
+      const fps = Number(fpsSelect.value) || 60;
 
       setActiveTab("preview");
       genHudCard.style.display = "none";
@@ -2257,8 +2294,10 @@ ${css}
             css: appState.css,
             aspectRatio: appState.aspectRatio,
             duration: Number(durationInput.value) || 12,
-            fps: Number(fpsSelect.value) || 120,
-            voiceover: voiceoverInput.value.trim(),
+            format,
+            resolution: exportResolution.value,
+            fps: format === "gif" ? Math.min(60, fps) : fps,
+            voiceover: format === "mp4" ? voiceoverInput.value.trim() : "",
             voice: voiceSelect.value,
           }),
         });
@@ -2297,7 +2336,11 @@ ${css}
               exportHudBar.style.width = "100%";
               exportHudDetail.textContent = payload.fileName;
               const a = document.createElement("a");
-              a.href = payload.downloadUrl;
+              const destination = new URL(payload.downloadUrl, location.href);
+              if (destination.origin !== location.origin || !destination.pathname.startsWith("/api/storage/")) {
+                throw new Error("Export returned an invalid download path.");
+              }
+              a.href = destination.href;
               a.download = payload.fileName;
               document.body.appendChild(a);
               a.click();
@@ -2321,7 +2364,9 @@ ${css}
       } finally {
         appState.exportAbort = null;
         exportBtn.disabled = false;
-        exportBtn.textContent = "Download MP4";
+        exportFormat.disabled = false;
+        exportResolution.disabled = false;
+        exportBtn.textContent = "Export";
       }
     }
 
@@ -2339,6 +2384,8 @@ ${css}
 
       if (data.settings) {
         appState.resolution = data.settings.resolution || "720p";
+        exportResolution.value = appState.resolution;
+        if (!exportResolution.value) exportResolution.value = "720p";
         fpsSelect.value = String(data.settings.defaultFps || 120);
         if (data.settings.ai) updateAiHeaderBadge(data.settings.ai);
       }
@@ -2451,12 +2498,77 @@ ${css}
       }
     });
 
+    gemmaDraftBtn.addEventListener("click", async () => {
+      if (gemmaController) {
+        gemmaController.abort();
+        return;
+      }
+      if (savingDraft || appState.busy || appState.exportAbort) return;
+      const brief = promptInput.value.trim();
+      if (!brief) {
+        gemmaStatus.textContent = "Enter a short motion brief first.";
+        promptInput.focus();
+        return;
+      }
+      const controller = new AbortController();
+      const { projectId, aspectRatio } = appState;
+      const duration = durationInput.value;
+      const previous = [htmlEditor.value, cssEditor.value];
+      gemmaController = controller;
+      gemmaDraftBtn.textContent = "Cancel generation";
+      gemmaStatus.textContent = "Preparing the local model…";
+      try {
+        const { generateGemmaMotion } = await import("./gemma.mjs");
+        const draft = await generateGemmaMotion(brief, {
+          duration: Number(duration),
+          signal: controller.signal,
+          onProgress: (message) => { gemmaStatus.textContent = message; },
+        });
+        if (controller.signal.aborted) return;
+        if (appState.projectId !== projectId || appState.aspectRatio !== aspectRatio ||
+            durationInput.value !== duration || htmlEditor.value !== previous[0] ||
+            cssEditor.value !== previous[1] || savingDraft || appState.busy || appState.exportAbort) {
+          gemmaStatus.textContent = "The active draft changed. Generate again to avoid overwriting your edits.";
+          return;
+        }
+        htmlEditor.value = draft.html;
+        cssEditor.value = draft.css;
+        const saved = await syncManualCode();
+        if (!saved) {
+          [htmlEditor.value, cssEditor.value] = previous;
+          gemmaStatus.textContent = "Draft could not be saved. Your previous source was kept.";
+          return;
+        }
+        setActiveTab("html");
+        gemmaStatus.textContent = "Local Gemma draft saved. Edit its HTML and keyframes in the split view.";
+      } catch (error) {
+        gemmaStatus.textContent = error.name === "AbortError" ? "Gemma generation canceled. Draft unchanged." : error.message;
+      } finally {
+        gemmaController = null;
+        gemmaDraftBtn.textContent = "Generate draft";
+      }
+    });
+
     sendBtn.addEventListener("click", sendChat);
     hudStopBtn.addEventListener("click", stopGeneration);
     undoBtn.addEventListener("click", () => stepHistory("undo"));
     redoBtn.addEventListener("click", () => stepHistory("redo"));
     replayBtn.addEventListener("click", renderPreview);
-    exportBtn.addEventListener("click", exportMp4);
+    exportBtn.addEventListener("click", exportMotion);
+    exportResolution.addEventListener("change", () => {
+      appState.resolution = exportResolution.value;
+      updateStageScale();
+    });
+    exportFormat.addEventListener("change", () => {
+      const note = {
+        "mp4": "MP4 video. Supports optional narration.",
+        "webm": "WebM video. No narration.",
+        "gif": "GIF animation. Up to 60 FPS.",
+        "png-sequence": "ZIP of transparent PNG frames.",
+        "html": "Standalone HTML with CSS, without executable project scripts.",
+      };
+      exportFormat.title = note[exportFormat.value] || "";
+    });
     durationInput.addEventListener("change", renderPreview);
 
     cancelExportBtn.addEventListener("click", () => {
