@@ -125,6 +125,17 @@ test("SSE exports real MP4, WebM, GIF, and transparent PNG archive",
           const late = await readFile(join(directory, "png", "frame-000029.png"));
           assert.equal(first[25], 6, "PNG has an alpha channel");
           assert.notDeepEqual(first, late, "CSS animation actually advances between frames");
+          async function pixel(frame, x, y) {
+            const framePath = join(directory, "png", `frame-${String(frame).padStart(6, "0")}.png`);
+            const { stdout } = await exec("ffmpeg", ["-v", "error", "-i", framePath, "-frames:v", "1",
+              "-vf", `crop=1:1:${x}:${y}`, "-f", "rawvideo", "-pix_fmt", "rgba", "pipe:1"],
+              { encoding: "buffer" });
+            return [...stdout];
+          }
+          assert.deepEqual(await pixel(0, 10, 10), [255, 0, 0, 255]);
+          assert.deepEqual(await pixel(14, 10, 10), [255, 0, 0, 255]);
+          assert.deepEqual(await pixel(15, 10, 10), [0, 0, 255, 255]);
+          assert.equal((await pixel(0, 100, 100))[3], 0, "transparent pixels remain transparent");
         }
       }
       const saved = await readdir(join(directory, "exports"));

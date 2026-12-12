@@ -21,7 +21,7 @@ Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The workbench binds to loop
 
 1. Choose a built-in template in **Settings → Projects**, or enter a brief into a configured optional AI provider.
 2. Use **HTML** or **CSS** to open the source beside the live preview. Edit text, colors, layout, transforms, or keyframes. **Save draft** creates a project snapshot; **Undo** and **Redo** restore source, duration, and aspect ratio.
-3. Set the duration and FPS. Scrub the timeline to see how motion lands. Start with 1–2 seconds at 720p to check local rendering prerequisites.
+3. Set the duration and FPS. Scrub the timeline to see how motion lands. Start with 1–2 seconds at the new-install default of 720p / 30 FPS for a quick draft. Choose 60 FPS when faster motion needs more detail. Existing saved preferences remain unchanged.
 4. Choose format and resolution, then **Export**. Larger renders take longer. MP4 and WebM can include offline sound effects and optional offline narration.
 
 ### Analyze a reference video without uploading it
@@ -91,3 +91,9 @@ MOTIONWEB_BROWSER_TEST=1 MOTIONWEB_STUDIO_TEST=1 MOTIONWEB_SOURCE_TEST=1 MOTIONW
 The default suite runs fast local and server checks. The broader command additionally requires Chromium and FFmpeg. Browser Gemma and hosted provider UI tests use deterministic fixtures to verify transport, credential isolation, safe errors, and local fallback. They are not evidence of live GPU inference or a provider's current quota. Use a genuine provider credential only in the local settings panel to test that provider. Use `MOTIONWEB_TEST_CHROMIUM` and `MOTIONWEB_CHROMIUM_EXECUTABLE` to point tests and renderer at an installed browser.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSE](LICENSE).
+
+### Running the studio beyond localhost
+
+MotionWeb is a single-user editor with shared local projects and settings, not a multi-tenant hosted service. Keep the default loopback bind for personal use. The editor serves its API on the same origin without enabling cross-origin access. It blocks unrecognized hosts and cross-origin browser API requests, and prevents other sites from embedding the editor.
+
+If you intentionally run it behind a reverse proxy, keep the Node process on loopback or a private service network, set `MOTIONWEB_PUBLIC_ORIGIN=https://studio.example` to your exact external HTTPS origin, preserve the public `Host` header, and enforce authentication at the proxy for **all** paths. Do not publish the Node port. These browser boundaries are not user authentication or a substitute for HTTPS and access control.
