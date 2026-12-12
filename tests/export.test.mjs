@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
 import { once } from "node:events";
+import { createRequire } from "node:module";
 import { cp, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { test } from "node:test";
+import { chromium } from "playwright";
 import { getDimensions } from "../lib/exporter.mjs";
 
 const exec = promisify(execFile);
@@ -79,24 +81,13 @@ async function request(address, options) {
     .map((line) => JSON.parse(line.slice(6)));
 }
 
-test("HTML export keeps a restrictive document CSP, preserves CSS, and is downloadable", { timeout: 30_000 }, async () => {
+test("invalid formats never produce a downloadable file", { timeout: 15_000 }, async () => {
   await workbench(async (address, directory) => {
-    const messages = await request(address, { format: "html" });
-    const result = messages.at(-1);
-    assert.equal(result.type, "done");
-    assert.equal(result.format, "html");
-    assert.ok(result.fileName.endsWith(".html"));
-    const file = await fetch(new URL(result.downloadUrl, address));
-    assert.equal(file.status, 200);
-    assert.match(file.headers.get("content-disposition"), /^attachment;/);
-    const source = await file.text();
-    assert.match(source, /Content-Security-Policy/);
-    assert.match(source, /default-src 'none'/);
-    assert.match(source, /@keyframes phase/);
-    assert.deepEqual(await readdir(join(directory, "exports")), [result.fileName]);
-    const invalid = await request(address, { format: "../../not-a-format" });
-    assert.equal(invalid.at(-1).type, "error");
-    assert.deepEqual(await readdir(join(directory, "exports")), [result.fileName]);
+    for (const options of [{ format: "../../not-a-format" }, { format: ["svg"] }, { resolution: ["720p"] }]) {
+      const invalid = await request(address, options);
+      assert.equal(invalid.at(-1).type, "error");
+    }
+    assert.equal((await readdir(directory)).includes("exports"), false);
   });
 });
 
@@ -162,5 +153,149 @@ test("disconnect cancels rendering and clears the staging directory",
         await new Promise((resume) => setTimeout(resume, 100));
       }
       assert.deepEqual(await readdir(storage), []);
+    });
+  });
+
+async function runInBrowser(check) {
+  const browser = await chromium.launch({
+    executablePath: process.env.MOTIONWEB_CHROMIUM_EXECUTABLE || undefined,
+    headless: true,
+  });
+  try {
+    const context = await browser.newContext();
+    const requests = [];
+    await context.route(/^https?:\//, (route) => {
+      requests.push(route.request().url());
+      return route.abort();
+    });
+    const page = await context.newPage();
+    await check(page);
+    assert.deepEqual(requests, [], "standalone output does not request remote resources");
+  } finally {
+    await browser.close();
+  }
+}
+
+async function downloadSource(address, options) {
+  const exported = (await request(address, options)).at(-1);
+  assert.equal(exported.type, "done", JSON.stringify(exported));
+  const response = await fetch(new URL(exported.downloadUrl, address));
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-disposition"), /^attachment;/);
+  return { filename: exported.fileName, source: await response.text() };
+}
+
+const inactiveSource = [
+  '<h1 id="sample" onclick="globalThis.injected=true">MotionWeb source</h1>',
+  '<script>globalThis.injected=true</script>',
+  '<meta http-equiv="refresh" content="0;url=https://example.invalid/refresh">',
+  '<img id="image" src="https://example.invalid/image.png">',
+  '<a id="link" href="https://example.invalid/link">View</a>',
+  '<p id="literal">`${globalThis.injected=true}`</p>',
+].join("");
+
+test("standalone HTML retains safe styling and strips active markup",
+  { skip: !renderMedia, timeout: 30_000 }, async () => {
+    await workbench(async (address) => {
+      const downloaded = await downloadSource(address, {
+        format: "html", html: inactiveSource, css: "#sample{color:rgb(192,0,0);background-image:url(https://example.invalid/from-css)}",
+      });
+      assert.match(downloaded.filename, /\.html$/);
+      assert.match(downloaded.source, /default-src 'none'/);
+      assert.doesNotMatch(downloaded.source, /<script|<meta http-equiv="refresh"|onclick=/i);
+      await runInBrowser(async (page) => {
+        await page.setContent(downloaded.source, { waitUntil: "load" });
+        assert.equal(await page.locator("#sample").textContent(), "MotionWeb source");
+        assert.equal(await page.locator("#sample").evaluate((element) => getComputedStyle(element).color), "rgb(192, 0, 0)");
+        assert.equal(await page.locator("#link").getAttribute("href"), null);
+        assert.equal(await page.locator("#image").getAttribute("src"), null);
+        assert.equal(await page.evaluate(() => globalThis.injected), undefined);
+      });
+    });
+  });
+
+test("downloaded source mounts in a real React render with a sandboxed composition frame",
+  { skip: !renderMedia, timeout: 30_000 }, async () => {
+    assert.ok(process.env.MOTIONWEB_REACT_TEST_ROOT, "Set MOTIONWEB_REACT_TEST_ROOT to the test React install prefix.");
+    await workbench(async (address) => {
+      const downloaded = await downloadSource(address, {
+        format: "react", html: inactiveSource, css: "#sample{color:rgb(0,64,192)}",
+      });
+      assert.match(downloaded.filename, /\.mjs$/);
+      const directory = await mkdtemp(join(tmpdir(), "motionweb-react-test-"));
+      try {
+        await symlink(join(process.env.MOTIONWEB_REACT_TEST_ROOT, "node_modules"), join(directory, "node_modules"), "junction");
+        const modulePath = join(directory, "motion.mjs");
+        await writeFile(modulePath, downloaded.source);
+        const { default: MotionWebComposition } = await import(pathToFileURL(modulePath).href);
+        const require = createRequire(pathToFileURL(modulePath));
+        const { createElement } = require("react");
+        const { renderToStaticMarkup } = require("react-dom/server");
+        const markup = renderToStaticMarkup(createElement(MotionWebComposition, { title: "Verified composition" }));
+        assert.equal(globalThis.injected, undefined, "source text was not evaluated as a JS expression");
+        await runInBrowser(async (page) => {
+          await page.setContent(markup, { waitUntil: "load" });
+          const iframe = page.locator("iframe");
+          assert.equal(await iframe.getAttribute("sandbox"), "");
+          assert.equal(await iframe.getAttribute("title"), "Verified composition");
+          const embedded = page.frameLocator("iframe");
+          const label = embedded.locator("#sample");
+          assert.equal(await label.textContent(), "MotionWeb source");
+          assert.equal(await label.evaluate((element) => getComputedStyle(element).color), "rgb(0, 64, 192)");
+          assert.equal(await embedded.locator("#literal").textContent(), '`${globalThis.injected=true}`');
+          assert.equal(await embedded.locator("#link").getAttribute("href"), null);
+          assert.equal(await embedded.locator("#image").getAttribute("src"), null);
+        });
+      } finally {
+        await rm(directory, { recursive: true, force: true });
+      }
+    });
+  });
+
+const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60" width="100" height="60">'
+  + '<defs><linearGradient id="fade"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#999"/></linearGradient></defs>'
+  + '<rect id="tile" width="20" height="20" y="5" fill="url(#fade)"><animate attributeName="x" from="0" to="40" dur="1s"/></rect>'
+  + '</svg>';
+
+test("downloaded SVG renders and animates its verified vector elements in Chromium",
+  { skip: !renderMedia, timeout: 30_000 }, async () => {
+    await workbench(async (address) => {
+      const downloaded = await downloadSource(address, { format: "svg", html: svg, css: "" });
+      assert.match(downloaded.filename, /\.svg$/);
+      await runInBrowser(async (page) => {
+        await page.setContent(downloaded.source, { waitUntil: "load" });
+        const tile = page.locator("#tile");
+        assert.equal(await tile.getAttribute("fill"), "url(#fade)");
+        assert.ok(Math.abs((await tile.boundingBox()).width - 20) < 0.01);
+        const positions = await page.locator("svg").evaluate((element) => {
+          element.pauseAnimations();
+          const rect = element.querySelector("rect");
+          element.setCurrentTime(0);
+          const first = rect.x.animVal.value;
+          element.setCurrentTime(0.5);
+          return [first, rect.x.animVal.value];
+        });
+        assert.ok(Math.abs(positions[0]) < 0.01);
+        assert.ok(Math.abs(positions[1] - 20) < 0.01, `Expected 20 on the SVG timeline, got ${positions[1]}`);
+      });
+    });
+  });
+
+test("SVG rejects HTML, stylesheets, external references, and event-driven animation",
+  { skip: !renderMedia, timeout: 35_000 }, async () => {
+    await workbench(async (address, directory) => {
+      for (const [html, css, error] of [
+        ["<div>Not an SVG</div>", "", /one root/],
+        [svg, ".not-an-svg {}", /without separate CSS/],
+        [svg.replace('viewBox="0 0 100 60"', 'viewBox="0 0 0x10 60"'), "", /valid viewBox/],
+        [svg.replace("<defs>", "<style>rect{}</style><defs>"), "", /outside the supported vector subset/],
+        [svg.replace("url(#fade)", "url(https://example.invalid/paint.svg#gradient)"), "", /reference only local IDs/],
+        [svg.replace('dur="1s"', 'begin="click" dur="1s"'), "", /without event triggers/],
+      ]) {
+        const messages = await request(address, { format: "svg", html, css });
+        assert.equal(messages.at(-1).type, "error");
+        assert.match(messages.at(-1).error, error);
+      }
+      assert.deepEqual(await readdir(join(directory, "exports")), []);
     });
   });
