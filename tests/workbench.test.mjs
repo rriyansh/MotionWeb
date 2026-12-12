@@ -44,6 +44,53 @@ test("editor starts on loopback and serves a template without API keys", { timeo
       assert.ok(state.project.id);
       assert.ok(state.project.html.length > 0);
       assert.ok(state.templates.length > 0);
+      assert.match(await (await fetch(address)).text(), /type \/script Hook/);
+      const generate = (payload) => fetch(new URL("/api/chat/stream", address), {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+      });
+      for (const invalid of [
+        { message: "test", duration: "1" }, { message: "test", duration: 31 },
+        { message: "test", fps: 23 }, { message: "test", aspectRatio: "100:1" },
+        { message: "x".repeat(12_001) },
+        { message: "/script Hello", reference: { dataUrl: "data:image/png;base64,AA==" } },
+      ]) {
+        assert.equal((await generate(invalid)).status, 400);
+      }
+      const result = await generate({
+        message: "/script Hello <img src=x> | See you soon", duration: 7, aspectRatio: "9:16",
+      });
+      assert.equal(result.status, 200);
+      assert.match(result.headers.get("content-type"), /text\/event-stream/);
+      const events = (await result.text()).trim().split("\n\n")
+        .map((chunk) => JSON.parse(chunk.slice(6)));
+      assert.equal(events.at(-1).type, "done");
+      const generated = events.at(-1).project;
+      assert.match(generated.html, /Hello &lt;img src=x&gt;/);
+      assert.doesNotMatch(generated.html, /<img/);
+      assert.match(generated.css, /animation-delay: 3.5000s/);
+      assert.equal(generated.voiceover, "Hello <img src=x>\nSee you soon");
+      assert.equal(generated.duration, 7);
+      assert.equal(generated.aspectRatio, "9:16");
+      assert.equal(generated.canUndo, true);
+
+      if (process.env.MOTIONWEB_BROWSER_TEST === "1") {
+        const { chromium } = await import("playwright");
+        const browser = await chromium.launch({
+          executablePath: process.env.MOTIONWEB_TEST_CHROMIUM || undefined,
+          args: ["--no-sandbox"],
+        });
+        try {
+          const page = await browser.newPage();
+          await page.goto(address.href);
+          await page.locator("#promptInput").fill("/script Browser hook | Browser caption | Browser CTA");
+          await page.locator("#promptInput").press("Enter");
+          await page.getByText(/Created an editable 3-beat script/).waitFor();
+          assert.equal(await page.locator("#voiceoverInput").inputValue(),
+            "Browser hook\nBrowser caption\nBrowser CTA");
+        } finally {
+          await browser.close();
+        }
+      }
       assert.equal(state.settings.resolution, "720p");
       assert.equal(state.settings.defaultFps, 30);
       const editor = await fetch(address);

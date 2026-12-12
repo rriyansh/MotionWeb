@@ -231,14 +231,36 @@ app.delete("/api/storage/:filename", (req, res) => {
   res.json({ ok: true, videos: listSavedVideos() });
 });
 
+let generationActive = false;
+
 app.post("/api/chat/stream", async (req, res) => {
+  const settings = loadSettings();
   const {
-    message, aspectRatio = "16:9", duration = 12, fps = 120, reference, allowCloudReference,
+    message, aspectRatio = "16:9", duration = 12, fps = settings.defaultFps, reference, allowCloudReference,
   } = req.body || {};
   if (typeof message !== "string" || !message.trim()) {
     return res.status(400).json({ error: "Message is required." });
   }
-  const settings = loadSettings();
+  if (message.length > 12_000) {
+    return res.status(400).json({ error: "The prompt must be 12,000 characters or fewer." });
+  }
+  if (!["16:9", "9:16", "1:1"].includes(aspectRatio) ||
+      typeof duration !== "number" || !Number.isFinite(duration) || duration < 1 || duration > 30 ||
+      ![30, 60, 120].includes(fps)) {
+    return res.status(400).json({ error: "Choose a valid aspect ratio, a duration of 1–30 seconds, and 30, 60, or 120 FPS." });
+  }
+  if (reference != null && (typeof reference !== "object" ||
+      typeof reference.dataUrl !== "string" || !reference.dataUrl ||
+      reference.dataUrl.length > 12 * 1024 * 1024)) {
+    return res.status(400).json({ error: "Reference must be an encoded media attachment under 12 MiB." });
+  }
+  if (reference?.dataUrl && /^\/script(?:\s|$)/i.test(message.trim())) {
+    return res.status(400).json({ error: "Remove the reference attachment to use /script locally." });
+  }
+  if (generationActive) {
+    res.setHeader("Retry-After", "1");
+    return res.status(429).json({ error: "A generation is running. Stop it or wait for it to finish." });
+  }
   if (reference?.dataUrl &&
       (settings.ai.mode !== "api" || !settings.ai.apiKey || allowCloudReference !== true)) {
     return res.status(400).json({
@@ -250,6 +272,7 @@ app.post("/api/chat/stream", async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Connection", "keep-alive");
   res.flushHeaders();
+  generationActive = true;
 
   const controller = new AbortController();
   // Listen on res (not req) because req emits "close" as soon as POST body parsing finishes
@@ -278,8 +301,8 @@ app.post("/api/chat/stream", async (req, res) => {
         aspectRatio,
         width,
         height,
-        duration: Number(duration) || 12,
-        fps: Number(fps) || 120,
+        duration,
+        fps,
       },
       aiConfig: settings.ai,
       referenceFrames,
@@ -287,10 +310,17 @@ app.post("/api/chat/stream", async (req, res) => {
       onEvent: sendEvent,
     });
 
+    if (controller.signal.aborted) return;
+    const current = getActiveProject();
+    if (current.id !== project.id || current.html !== project.html || current.css !== project.css ||
+        current.voiceover !== project.voiceover || current.duration !== project.duration || current.aspectRatio !== project.aspectRatio) {
+      sendEvent({ type: "error", error: "The project changed during generation. Retry against the current version." });
+      return;
+    }
     const updated = updateActiveProject((p) => {
-      p.aspectRatio = aspectRatio;
-      p.duration = Number(duration) || 12;
       if (result.codeUpdated) {
+        p.aspectRatio = aspectRatio;
+        p.duration = duration;
         p.html = result.html;
         p.css = result.css;
         if (result.voiceover !== null) p.voiceover = result.voiceover;
@@ -319,6 +349,7 @@ app.post("/api/chat/stream", async (req, res) => {
       });
     }
   } finally {
+    generationActive = false;
     if (!res.writableEnded) res.end();
   }
 });

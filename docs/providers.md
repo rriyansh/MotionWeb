@@ -25,3 +25,9 @@ Kilo is the anonymous hosted option. Choosing it requires confirmation that your
 The selected key is persisted in the local, ignored settings file. New settings writes use owner-only POSIX permissions and atomic replacement; this is **not encrypted** storage. The browser gets a masked indicator, not the key. A saved key can be reused only for the same provider and, for Custom, the exact normalized endpoint including its path.
 
 Live account eligibility is separate from integration tests. Automated tests exercise official request and response shapes with fixtures and real loopback endpoints. They do not assert that an unconfigured hosted account can generate, that its quota is unlimited, or that every Gemma/WebGPU browser works. See [local setup and model caveats](local-ai.md).
+
+### Offline script drafts
+
+Type `/script Hook | Caption | Call to action` in the composer. MotionWeb turns one to six written beats into editable HTML and CSS with evenly spaced animation and a voiceover text draft. This is deterministic and works without a key, model download, or provider request, even if a cloud provider is selected. A model-written draft is a separate workflow: select Ollama or a configured cloud provider and send a regular prompt (for example, “Create a three-scene 9:16 demo intro with a hook, a feature caption, a call to action and matching narration”). Ollama must be installed locally; hosted access, quotas and latency vary.
+
+NVIDIA NIM discovery lists compatible model IDs returned to your account by the API; this is not an entitlement to every model NVIDIA publishes. The studio uses an OpenAI-compatible streaming chat request. It does not use NIM's distinct embedding, image-generation or speech APIs. Only attach reference images to a model you know supports images, and confirm the hosted transfer in the workbench.

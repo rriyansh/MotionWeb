@@ -19,6 +19,8 @@ test("provider switcher protects persisted credentials through real HTTP routes"
   await symlink(resolve(root, "node_modules"), join(sandbox, "node_modules"), "junction");
 
   const requests = [];
+  let holdNext = false;
+  const openStreams = new EventTarget();
   const backend = createServer(async (req, res) => {
     let payload = "";
     for await (const piece of req) payload += piece;
@@ -26,6 +28,12 @@ test("provider switcher protects persisted credentials through real HTTP routes"
     if (req.url === "/v1/models") {
       res.setHeader("Content-Type", "application/json");
       res.end(JSON.stringify({ data: [{ id: "test/model" }] }));
+    } else if (holdNext) {
+      holdNext = false;
+      res.setHeader("Content-Type", "text/event-stream");
+      res.flushHeaders();
+      openStreams.dispatchEvent(new Event("held"));
+      res.on("close", () => openStreams.dispatchEvent(new Event("closed")));
     } else {
       res.setHeader("Content-Type", "text/event-stream");
       res.end('data: {"choices":[{"delta":{"content":"OK"}}]}\n\ndata: [DONE]\n\n');
@@ -88,6 +96,25 @@ test("provider switcher protects persisted credentials through real HTTP routes"
   assert.ok(requests.every(([, auth]) => auth === `Bearer ${fixtureKey}`));
   assert.equal(requests.at(-1)[2].model, "test/model");
 
+  const held = once(openStreams, "held");
+  const closedStream = once(openStreams, "closed");
+  holdNext = true;
+  const cancel = new AbortController();
+  const generate = (data, signal = AbortSignal.timeout(3000)) => fetch(new URL("/api/chat/stream", web), {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data), signal,
+  });
+  const running = await generate({ message: "Hi" }, cancel.signal);
+  assert.equal(running.status, 200);
+  assert.equal(running.headers.get("cache-control"), "no-store");
+  await held;
+  const overlap = await generate({ message: "/script Overlap must not start" });
+  assert.equal(overlap.status, 429);
+  assert.equal(overlap.headers.get("retry-after"), "1");
+  cancel.abort();
+  await closedStream;
+  const recovered = await generate({ message: "/script Released after cancel" });
+  assert.match(await recovered.text(), /Released after cancel/);
+
   const kilo = { mode: "api", provider: "kilo", model: "test/model:free" };
   assert.equal((await post(configure, kilo))[0], 400);
   assert.equal((await post(configure, { ...kilo, allowCloudText: true, apiKey: fixtureKey }))[0], 400);
@@ -101,5 +128,5 @@ test("provider switcher protects persisted credentials through real HTTP routes"
     message: "Fixture", reference: { dataUrl: "data:video/mock;base64,AA==" }, allowCloudReference: true,
   });
   assert.equal(deniedReference[0], 400);
-  assert.equal(requests.length, 2);
+  assert.equal(requests.length, 3);
 });
