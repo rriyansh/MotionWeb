@@ -44,6 +44,8 @@ test("editor starts on loopback and serves a template without API keys", { timeo
       assert.ok(state.project.id);
       assert.ok(state.project.html.length > 0);
       assert.ok(state.templates.length > 0);
+      assert.equal(state.settings.resolution, "720p");
+      assert.equal(state.settings.defaultFps, 30);
       const editor = await fetch(address);
       assert.equal(editor.status, 200);
       assert.equal(editor.headers.get("x-powered-by"), null);
@@ -60,9 +62,11 @@ test("editor starts on loopback and serves a template without API keys", { timeo
       const fromStudio = await fetch(settingsUrl, {
         method: "POST",
         headers: { Origin: address.origin, "Sec-Fetch-Site": "same-origin", "Content-Type": "application/json" },
-        body: "{}",
+        body: JSON.stringify({ defaultFps: 120 }),
       });
       assert.equal(fromStudio.status, 200);
+      assert.equal((await fromStudio.json()).settings.defaultFps, 120);
+      assert.equal((await (await fetch(settingsUrl)).json()).settings.defaultFps, 120);
     } finally {
       child.kill();
       await closed;

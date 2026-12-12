@@ -21,7 +21,7 @@ Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The workbench binds to loop
 
 1. Choose a built-in template in **Settings → Projects**, or enter a brief into a configured optional AI provider.
 2. Use **HTML** or **CSS** to open the source beside the live preview. Edit text, colors, layout, transforms, or keyframes. **Save draft** creates a project snapshot; **Undo** and **Redo** restore source, duration, and aspect ratio.
-3. Set the duration and FPS. Scrub the timeline to see how motion lands. Start with 1–2 seconds at 720p to check local rendering prerequisites.
+3. Set the duration and FPS. Scrub the timeline to see how motion lands. Start with 1–2 seconds at the new-install default of 720p / 30 FPS for a quick draft. Choose 60 FPS when faster motion needs more detail. Existing saved preferences remain unchanged.
 4. Choose format and resolution, then **Export**. Larger renders take longer. Narration is optional, MP4-only, and uses Python's `edge-tts` package and its network service.
 
 ### Analyze a reference video without uploading it
