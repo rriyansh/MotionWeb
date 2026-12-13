@@ -8,7 +8,14 @@ Turn an HTML/CSS animation or a reference clip into an editable short, then rend
 
 [Studio Auto-Enhance](docs/studio-auto-enhance.md) helps you draft and review motion direction before sending it to a model. It is optional and runs locally.
 
-## Watch the MCP API Bridge demo
+## Try the MCP API Bridge demo
+
+Open [`public/try.html`](public/try.html) from a clone or ZIP in your browser. No
+server or install is needed. If MotionWeb is already running, use
+[http://127.0.0.1:3000/try.html](http://127.0.0.1:3000/try.html). Change the end
+card title, accent, and aspect ratio, then download the editable, standalone
+HTML. All editing stays in the browser. This preview edits an authored scene; it
+doesn't run a model, make an API call, or render video.
 
 A 12-second editable scene with a real server-rack photo, staggered kinetic
 type, an endpoint-to-tool morph, and a request/response sequence.
