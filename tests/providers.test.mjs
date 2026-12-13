@@ -52,6 +52,7 @@ test("discovery and real native Ollama chat use the same configured origin", asy
   assert.deepEqual(deltas, ["Motion é", "studio"]);
   assert.deepEqual(requests, [
     { url: "/proxy/api/tags", method: "GET", auth: undefined, body: null },
+    { url: "/proxy/api/tags", method: "GET", auth: undefined, body: null },
     { url: "/proxy/api/chat", method: "POST", auth: undefined,
       body: { model: "gemma3:270m", messages: [
         { role: "system", content: "Keep it short." }, { role: "user", content: "Draft a title." },
@@ -80,7 +81,8 @@ test("invalid, unfinished and empty streams are not reported as a successful mod
     new Response(JSON.stringify({ done: true })),
     new Response("data: [DONE]\n\n"),
   ];
-  t.mock.method(globalThis, "fetch", async () => replies.shift());
+  t.mock.method(globalThis, "fetch", async (url) => url.endsWith("/api/tags")
+    ? Response.json({ models: [{ name: "gemma3:270m" }] }) : replies.shift());
   const ai = { mode: "local", model: "gemma3:270m", baseUrl: "http://127.0.0.1:11434" };
   for (const error of [/could not find/, /invalid streaming JSON/, /before generation completed/, /no text/]) {
     await assert.rejects(testAiConnection(ai), error);

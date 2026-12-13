@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node server.mjs",
     "dev": "node server.mjs",
-    "setup:browser": "npx playwright install chromium",
+    "setup:browser": "playwright install chromium",
+    "setup:browser:check": "node scripts/check-export-browser.mjs",
     "test": "node --test",
     "build:timeline": "tsc -p tsconfig.timeline.json",
     "build:timeline-wasm": "node scripts/build-timeline-wasm.mjs",

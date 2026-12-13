@@ -81,23 +81,17 @@ async function request(address, options) {
     .map((line) => JSON.parse(line.slice(6)));
 }
 
-test("missing Playwright Chromium sends actionable setup help on the export stream", { timeout: 15_000 }, async () => {
+test("missing explicit Chromium path gives setup help and leaves the server running", { timeout: 15_000 }, async () => {
   const emptyCache = await mkdtemp(join(tmpdir(), "motionweb-empty-playwright-cache-"));
   try {
-    await workbench(async (address) => {
-      const events = await request(address, { format: "mp4" });
-      assert.deepEqual(events.at(-1), {
-        type: "error",
-        error: "Chromium is missing. Run npm run setup:browser in the MotionWeb folder, then retry. You can leave MotionWeb running.",
-      });
-      assert.equal(events.some((event) => event.type === "done"), false);
-    }, { PLAYWRIGHT_BROWSERS_PATH: emptyCache, MOTIONWEB_CHROMIUM_EXECUTABLE: "" });
     await workbench(async (address) => {
       const events = await request(address, { format: "html" });
       assert.deepEqual(events.at(-1), {
         type: "error",
-        error: "Chromium is missing. Fix MOTIONWEB_CHROMIUM_EXECUTABLE and restart MotionWeb, or unset it and run npm run setup:browser.",
+        error: "Chromium is missing. Fix MOTIONWEB_CHROMIUM_EXECUTABLE and restart MotionWeb, or unset it to use automatic browser discovery.",
       });
+      assert.equal(events.some((event) => event.type === "done"), false);
+      assert.equal((await fetch(address)).status, 200);
     }, { MOTIONWEB_CHROMIUM_EXECUTABLE: join(emptyCache, "missing-chromium") });
   } finally {
     await rm(emptyCache, { recursive: true, force: true });

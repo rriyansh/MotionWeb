@@ -79,17 +79,19 @@ For longer generated scenes, the cloud output budget is 16,384 tokens by default
 (8,192 on Kilo Free), and Ollama requests 8,192. Set
 `MOTIONWEB_CLOUD_OUTPUT_TOKENS` (2,048–32,768) or
 `MOTIONWEB_LOCAL_OUTPUT_TOKENS` (2,048–16,384) in `.env` and restart.
-Provider and model limits still apply. If a draft's CSS is cut off or has no
-changing animation for an explicit motion brief, MotionWeb attempts one repair.
-If the repair also fails, it keeps the previous scene instead of saving partial code.
+Provider and model limits still apply. If generated scene code is truncated or
+missing required motion, MotionWeb can make one repair or compact retry with the
+same configured provider and model. If it still cannot validate the result, it
+keeps the previous scene rather than saving partial code.
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The workbench binds to loopback; it is not a public hosting service. The preview works without Chromium setup. **All exports use Playwright's Chromium**, including source exports for validation. Run this once before exporting, or again after updating Playwright:
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The workbench binds to loopback; it is not a public hosting service. The preview works without Chromium setup. **All exports use a local Chromium browser through Playwright**, including source exports for validation. MotionWeb tries Playwright Chromium first, then Chrome or Edge and common system browser paths. To check what is available or explicitly install the Playwright browser:
 
 ```sh
+npm run setup:browser:check
 npm run setup:browser
 ```
 
-You can run it in a second terminal without stopping MotionWeb. MP4, WebM, and GIF also need FFmpeg on your PATH (on macOS with Homebrew: `brew install ffmpeg`). PNG sequence and source exports do not use FFmpeg. If you use `MOTIONWEB_CHROMIUM_EXECUTABLE`, install a compatible executable there or unset the override and restart MotionWeb.
+The check does not download anything. You can install the browser in a second terminal without stopping MotionWeb. MP4, WebM, and GIF also need FFmpeg on your PATH (on macOS with Homebrew: `brew install ffmpeg`). PNG sequence and source exports do not use FFmpeg. If you use `MOTIONWEB_CHROMIUM_EXECUTABLE`, install a compatible executable there or unset the override and restart MotionWeb.
 
 ## Create your first clip
 

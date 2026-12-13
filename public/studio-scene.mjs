@@ -4,6 +4,9 @@ import { selectVisualPreset } from "./visual-system.mjs";
 const escape = text => text.replace(/[&<>"']/g, c =>
   ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]);
 const safe = 'data-motion-safe data-motion-collision="content"';
+const titleLimit = 64;
+const sentenceSegmenter = new Intl.Segmenter(undefined, { granularity: "sentence" });
+const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const curves = {
   smooth: "cubic-bezier(.22,1,.36,1)",
   snap: "cubic-bezier(.13,.93,.23,1)",
@@ -23,10 +26,37 @@ const cards = {
 
 function headline(text, type) {
   const wave = type === "wave";
-  const units = wave ? Array.from(new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(text), x=>x.segment)
+  const units = wave ? Array.from(graphemeSegmenter.segment(text), x=>x.segment)
     : type === "words" ? text.split(/(\s+)/) : [text];
   return units.map((word,i) => !word.trim() ? " " :
     `<span style="--i:${Math.min(i,8)}"><b>${escape(word)}</b></span>`).join("");
+}
+
+function fitTitle(text) {
+  if ([...text].length <= titleLimit) return text;
+  let prefix = "";
+  let count = 0;
+  for (const {segment} of graphemeSegmenter.segment(text)) {
+    count += [...segment].length;
+    if (count > titleLimit) break;
+    prefix += segment;
+  }
+  if (!prefix) return "Studio draft";
+  // Keep an entire word if the cut falls inside it. A single long word (or
+  // text without spaces) still fits at the preceding grapheme boundary.
+  if (/\s/u.test(text[prefix.length] ?? "") || /\s$/u.test(prefix)) return prefix.trimEnd();
+  return prefix.replace(/\s+\S+$/u, "").trimEnd() || prefix.trimEnd();
+}
+
+function deriveTitle(brief, literalTitle) {
+  const literal = literalTitle?.trim();
+  const quoted = brief.match(/"([^"]+)"|“([^”]+)”|‘([^’]+)’|(?:^|[\s(])'([^'\r\n]+)'(?=\s|[.,;:!?)]|$)/u);
+  const candidate = literal || (quoted?.[1] ?? quoted?.[2] ?? quoted?.[3] ?? quoted?.[4])?.trim();
+  if (candidate) return fitTitle(candidate);
+  if ([...brief].length <= titleLimit) return brief;
+  const sentence = sentenceSegmenter.segment(brief)[Symbol.iterator]().next().value?.segment ?? brief;
+  const clause = sentence.split(/[;,:](?=\s|$)|\s+[–—]\s+/u, 1)[0].trim();
+  return fitTitle(clause || sentence.trim() || brief);
 }
 
 function dashboard() {
@@ -57,8 +87,12 @@ export function composeStudio(message, { duration = 6, fps = 30, literalTitle, .
   const look = resolveLook(message, options);
   const { theme, scene, card, type, curve, finish, life } = look;
   const p = selectVisualPreset(message, theme);
-  const title = (literalTitle || message.match(/["“]([^"”]+)["”]/u)?.[1] || message).trim();
-  if (!title || [...title].length > 64) throw new Error("Enter a title up to 64 characters, or put it in quotes.");
+  const brief = message.trim();
+  if (!brief && !literalTitle?.trim()) throw new Error("Enter a studio brief or title.");
+  const title = deriveTitle(brief, literalTitle);
+  // Keep the original brief in the scene while bounding its visual footprint.
+  // The full message above still drives the preset and choreography choices.
+  const copy = [...brief].length > titleLimit ? `<p class="brief" dir="auto">${escape(brief)}</p>` : "";
   const size = [...title].length <= 10 ? 10 : [...title].length <= 24 ? 7.4 : 4.6;
   const ms = s => Math.round(s*fps)*1000/fps + "ms";
   const at = fraction => ms(duration*fraction);
@@ -67,7 +101,7 @@ export function composeStudio(message, { duration = 6, fps = 30, literalTitle, .
   const drawing = scene === "dashboard" ? dashboard() : artwork(scene);
   const html = `<main class="studio ${scene} ${card} ${type} ${finish} ${life}" data-motion-layout="studio" data-motion-safe data-mw-grain>
   <div class="wash" data-motion-decoration></div>
-  <div class="copy" ${safe}><div class="mark" aria-hidden="true"></div><h1 dir="auto">${headline(title,type)}</h1></div>
+  <div class="copy" ${safe}><div class="mark" aria-hidden="true"></div><h1 dir="auto">${headline(title,type)}</h1>${copy}</div>
   ${drawing}
 </main>`;
   const css = `.studio {
@@ -88,6 +122,9 @@ export function composeStudio(message, { duration = 6, fps = 30, literalTitle, .
 h1 { font: ${p.weight} ${size}vmin/1.13 ${p.heading}; margin:0; letter-spacing:-.045em; overflow-wrap:anywhere }
 h1 span { display:inline-block; max-width:100%; vertical-align:bottom; clip-path:inset(-.12em -.09em) }
 h1 b { display:block; font-weight:inherit; animation:${type === "pop" ? "pop" : "reveal"} var(--enter) var(--ease) calc(var(--i)*var(--step)) both }
+.brief { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden;
+ margin:2vmin 0 0; font:500 clamp(9px,2.4vmin,26px)/1.35 system-ui,sans-serif;
+ overflow-wrap:anywhere; color:${p.muted}; animation:lift var(--enter) var(--ease) ${at(.16)} both }
 .underline h1:after { content:""; display:block; width:36%; height:.06em; margin-top:.28em; background:var(--accent); transform-origin:left; animation:grow var(--enter) var(--ease) ${at(.23)} both }
 .surface { background:var(--panel); border:1px solid ${p.text}30; box-shadow:inset 0 1px #ffffff45,0 1vmin 2vmin #0002,0 3vmin 7vmin #0003 }
 .glass .surface { background:${p.surface}eb; backdrop-filter:blur(14px) }

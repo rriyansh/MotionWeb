@@ -23,8 +23,27 @@ test("manual choices win over defaults, untrusted values cannot enter CSS", () =
   const scene = composeStudio("Brand <img> & ✦",{type:"line",card:"url(evil)",curve:"constructor"});
   assert.match(scene.html,/&lt;img&gt; &amp;/);
   assert.doesNotMatch(scene.html+scene.css,/evil|undefined|NaN/);
-  assert.throws(()=>composeStudio("x".repeat(65)),/64/);
   assert.throws(()=>composeStudio("Title",{fps:-1}),/fps/);
+});
+
+test("studio long briefs use a short title without discarding or interpreting the original prompt", () => {
+  const brief = "Make a SaaS dashboard, animate the progress from left to right and add an <img> & label only after the final sync.";
+  const scene = composeStudio(brief, {type:"line"});
+  assert.match(scene.html, /<h1[^>]*><span[^>]*><b>Make a SaaS dashboard<\/b>/);
+  assert.ok(scene.html.includes('<p class="brief" dir="auto">'+brief.replace("<img>", "&lt;img&gt;").replace("& ", "&amp; ")+'</p>'));
+  assert.doesNotMatch(scene.html, /<img>/);
+  assert.match(scene.css, /-webkit-line-clamp:3/);
+
+  const subtitle = "Create an elegant animation for an engineering portfolio to explain the build process and make the pacing accessible.";
+  const getTitle = message => composeStudio(message, {type:"line"}).html.match(/<h1[^>]*><span[^>]*><b>([^<]+)/)[1];
+  const title = getTitle(subtitle);
+  assert.equal(title, "Create an elegant animation for an engineering portfolio to");
+  assert.ok([...title].length <= 64);
+  assert.equal(getTitle('Kinetic “Élan 👩🏽‍🚀” '+subtitle), "Élan 👩🏽‍🚀");
+  const glyph = "👩🏽‍🚀";
+  assert.equal(getTitle('"'+glyph.repeat(25)+'" '+subtitle), glyph.repeat(16));
+  assert.equal(getTitle("x".repeat(65)), "x".repeat(64));
+  assert.throws(()=>composeStudio("  "),/brief or title/);
 });
 
 test("local compose avoids inference and short offline briefs disclose the fallback", async t => {
@@ -74,6 +93,14 @@ test("studio checks transformed peers, deterministic holds and reduced motion", 
           assert.deepEqual(report.issues,[],card+" "+width+"×"+height+" frame "+frame+" "+JSON.stringify(report.issues));
         }
       }
+      const long = 'Animate a SaaS dashboard with a phased progress reveal, prove it is readable on portrait and landscape screens, and finish with a brief sync confirmation.';
+      const scene = composeStudio(long, {duration:3, type:"line"});
+      await page.setContent(buildExportDocument(scene.html,scene.css));
+      assert.equal(await page.locator(".brief").textContent(),long);
+      await page.evaluate(()=>{
+        for(const a of document.getAnimations()) { a.pause(); a.currentTime=1500; }
+      });
+      assert.deepEqual((await page.evaluate(measureMotionGeometry)).issues,[],`long brief at ${width}×${height}`);
     }
     await page.emulateMedia({reducedMotion:"reduce"});
     assert.equal(await page.evaluate(()=>document.getAnimations().length),0);
