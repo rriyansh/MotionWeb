@@ -9,6 +9,15 @@ test("preview stepping clamps to the first and last frames", () => {
   assert.equal(stepFrameTime(500, 1000, 30, 1), 16 * 1000 / 30);
 });
 
+test("preview can reach the final exported frame of a fractional clip", () => {
+  for (const [duration, fps] of [[1.01, 30], [1.005, 60], [12.005, 24]]) {
+    const schedule = scheduleFrames(duration, fps);
+    const final = schedule.at(-1);
+    assert.equal(stepFrameTime(schedule.at(-2), duration * 1000, fps, 1), final);
+    assert.equal(stepFrameTime(final, duration * 1000, fps, 1), final);
+  }
+});
+
 test("Rust and TypeScript use the same deterministic millisecond timestamps", async () => {
   const kernel = await loadTimelineKernel();
   assert.ok(kernel instanceof WebAssembly.Instance);

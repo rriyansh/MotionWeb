@@ -2,8 +2,12 @@
 const MAX_FRAMES = 30 * 120;
 const MIN_FPS = 15;
 const MAX_FPS = 120;
+// The exporter samples every frame whose timestamp is inside the clip.
+function countScheduledFrames(durationSeconds, fps) {
+    return Math.ceil(durationSeconds * fps);
+}
 export function stepFrameTime(currentMs, durationMs, fps, delta) {
-    const last = Math.max(0, Math.round(durationMs * fps / 1000) - 1);
+    const last = Math.max(0, countScheduledFrames(durationMs / 1000, fps) - 1);
     const index = Math.min(last, Math.max(0, Math.round(currentMs * fps / 1000) + delta));
     return index * 1000 / fps;
 }
@@ -12,7 +16,7 @@ export function scheduleFrames(durationSeconds, fps, kernel) {
         !Number.isInteger(fps) || fps < MIN_FPS || fps > MAX_FPS) {
         throw new RangeError("Frame schedule requires 1–30 seconds and an integer frame rate of 15–120 fps.");
     }
-    const count = Math.ceil(durationSeconds * fps);
+    const count = countScheduledFrames(durationSeconds, fps);
     if (kernel && count <= MAX_FRAMES) {
         try {
             const { memory, frame_times: write } = kernel.exports;
