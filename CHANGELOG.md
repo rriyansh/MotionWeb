@@ -1,4 +1,9 @@
 # Changelog
+
+## Unreleased
+
+- Run CodeQL weekly on the default branch and include GitHub Actions workflow analysis alongside existing language scans.
+
 ## 1.0.1-rc.1
 
 - Request a larger configurable output budget for custom motion scenes, within each provider's own limits.
