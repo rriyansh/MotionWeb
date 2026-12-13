@@ -1,5 +1,5 @@
 # MotionWeb Studio
-[Stable release v1.0.0](https://github.com/rriyansh/MotionWeb/releases/tag/v1.0.0) · [Changelog](CHANGELOG.md) · [Workbench CI](https://github.com/rriyansh/MotionWeb/actions/workflows/ci.yml) · [Render CI](https://github.com/rriyansh/MotionWeb/actions/workflows/render.yml)
+[Release candidate: v1.0.1-rc.1](https://github.com/rriyansh/MotionWeb/releases/tag/v1.0.1-rc.1) · [Stable release v1.0.0](https://github.com/rriyansh/MotionWeb/releases/tag/v1.0.0) · [Changelog](CHANGELOG.md) · [Workbench CI](https://github.com/rriyansh/MotionWeb/actions/workflows/ci.yml) · [Render CI](https://github.com/rriyansh/MotionWeb/actions/workflows/render.yml)
 
 Turn an HTML/CSS animation or a reference clip into an editable short, then render it frame by frame. **No account or API key is needed for templates, manual editing, reference analysis, or export.** Optional AI is local-first; hosted generation uses the key and limits of the provider you choose.
 
@@ -7,6 +7,29 @@ Turn an HTML/CSS animation or a reference clip into an editable short, then rend
 
 
 [Studio Auto-Enhance](docs/studio-auto-enhance.md) helps you draft and review motion direction before sending it to a model. It is optional and runs locally.
+
+## Watch the MCP API Bridge demo
+
+A 12-second editable scene with a real server-rack photo, staggered kinetic
+type, an endpoint-to-tool morph, and a request/response sequence.
+Both videos were exported from MotionWeb at 60 fps; strict layout validation
+checked all 720 frames per export.
+
+| Download | Format |
+| --- | --- |
+| [Landscape MP4](https://github.com/rriyansh/MotionWeb/releases/download/v1.0.1-rc.1/MCP-API-Bridge-16x9.mp4) | 1280 × 720 |
+| [Portrait MP4](https://github.com/rriyansh/MotionWeb/releases/download/v1.0.1-rc.1/MCP-API-Bridge-9x16.mp4) | 720 × 1280 |
+| [Editable scene](https://github.com/rriyansh/MotionWeb/releases/download/v1.0.1-rc.1/MCP-API-Bridge-Editable.zip) | Split HTML/CSS, embedded photo, standalone preview and editing instructions |
+
+The demo is authored source, not a claim that every AI provider produces the
+same output. To try the generation fixes before the stable release:
+
+```sh
+git clone --branch v1.0.1-rc.1 https://github.com/rriyansh/MotionWeb.git
+cd MotionWeb
+npm ci --ignore-scripts
+npm run dev
+```
 
 ## Pick a starting point
 
