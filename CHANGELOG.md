@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Run CodeQL weekly on the default branch and include GitHub Actions workflow analysis alongside existing language scans.
+- Add an offline interactive preview and run its real browser checks in render CI, including the script-free HTML download.
 
 ## 1.0.1-rc.1
 
