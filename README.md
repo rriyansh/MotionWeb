@@ -130,6 +130,11 @@ Seek to a keyframe or scene to add a beat, click, or whoosh. Cue time and volume
 
 ## Export behavior
 
+MotionWeb runs one export at a time per local server. If another tab is exporting,
+wait for it to finish or cancel it in that tab before retrying. Closing the
+exporting tab cancels its export when the connection closes; wait for cleanup
+before starting another render.
+
 | Format | Output | Notes |
 | --- | --- | --- |
 | MP4 | H.264 video | Optional narration and effects (AAC); flattened background |

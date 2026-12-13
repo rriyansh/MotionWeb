@@ -386,7 +386,19 @@ app.post("/api/chat/stream", async (req, res) => {
   }
 });
 
+// The editor is single-user, but multiple tabs can still start exports.
+let exportActive = false;
+
 app.post("/api/export/stream", async (req, res) => {
+  if (exportActive) {
+    // Keep the established SSE contract so the Export button shows the reason.
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-store");
+    return res.end(`data: ${JSON.stringify({
+      type: "error",
+      error: "Another export is running. Wait for it to finish, or cancel it in the tab that started it.",
+    })}\n\n`);
+  }
   const settings = loadSettings();
   const project = getActiveProject();
   const {
@@ -408,6 +420,7 @@ app.post("/api/export/stream", async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Connection", "keep-alive");
   res.flushHeaders();
+  exportActive = true;
 
   const controller = new AbortController();
   res.on("close", () => {
@@ -452,6 +465,7 @@ app.post("/api/export/stream", async (req, res) => {
       });
     }
   } finally {
+    exportActive = false;
     if (!res.writableEnded) res.end();
   }
 });

@@ -22,13 +22,14 @@ test("export sizes match the resolution and aspect ratio", () => {
   assert.deepEqual(getDimensions("16:9", "4k"), { width: 3840, height: 2160 });
 });
 
-async function workbench(run, env = {}) {
+async function workbench(run, env = {}, arrange) {
   const directory = await mkdtemp(join(tmpdir(), "motionweb-export-test-"));
   try {
     for (const name of ["lib", "public", "server.mjs"]) {
       await cp(resolve(root, name), join(directory, name), { recursive: true });
     }
     await symlink(resolve(root, "node_modules"), join(directory, "node_modules"), "junction");
+    await arrange?.(directory);
     const child = spawn(process.execPath, ["server.mjs"], {
       cwd: directory,
       env: { ...process.env, PORT: "0", MOTIONWEB_HOST: "127.0.0.1", ...env },
@@ -105,6 +106,59 @@ test("invalid formats never produce a downloadable file", { timeout: 15_000 }, a
       assert.equal(invalid.at(-1).type, "error");
     }
     assert.equal((await readdir(directory)).includes("exports"), false);
+  });
+});
+
+test("one export owns the renderer until it fails or disconnects", { timeout: 15_000 }, async () => {
+  await workbench(async (address, directory) => {
+    const controller = new AbortController();
+    const response = await fetch(new URL("/api/export/stream", address), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...fixture, format: "mp4" }),
+      signal: controller.signal,
+    });
+    try {
+      const reader = response.body.getReader();
+      assert.match(Buffer.from((await reader.read()).value).toString(), /Renderer started/);
+      assert.deepEqual(await request(address, { format: "html" }), [{
+        type: "error",
+        error: "Another export is running. Wait for it to finish, or cancel it in the tab that started it.",
+      }]);
+      assert.deepEqual(await readdir(directory).then((entries) =>
+        entries.filter((name) => name === "unexpected-export")), []);
+    } finally {
+      controller.abort();
+    }
+    const deadline = Date.now() + 3000;
+    let retried;
+    do {
+      retried = (await request(address, { format: "zip" })).at(-1);
+      if (!retried.error.startsWith("Another export")) break;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    } while (Date.now() < deadline);
+    assert.deepEqual(retried, { type: "error", error: "Fixture encoding failed" });
+    assert.equal((await request(address, { format: "html" })).at(-1).type, "done");
+  }, {}, async (directory) => {
+    // Keep the HTTP route, back-pressure and disconnect handling real without
+    // needing the opt-in media-render dependencies for this regression.
+    await writeFile(join(directory, "lib", "exporter.mjs"), `
+      import { writeFile } from "node:fs/promises";
+      import { once } from "node:events";
+      export const VOICE_OPTIONS = [];
+      export const getDimensions = () => ({ width: 1, height: 1 });
+      export const synthesizeVoiceoverPreview = () => {};
+      export async function exportVideo({ format, signal, onProgress }) {
+        if (format === "mp4") {
+          onProgress({ stage: "Renderer started" });
+          await once(signal, "abort");
+          throw new Error("Fixture renderer cancelled");
+        }
+        if (format === "zip") throw new Error("Fixture encoding failed");
+        await writeFile("unexpected-export", "");
+        return { fileName: "fixture.html", format, duration: 1 };
+      }
+    `);
   });
 });
 
