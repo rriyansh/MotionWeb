@@ -30,3 +30,13 @@ test("animated requests need changing, referenced keyframes; stills do not", () 
   assert.equal(asksForVisibleMotion("Add एनिमेशन and stagger"), true);
   assert.equal(asksForVisibleMotion("Make a static poster for a motion graphic"), false);
 });
+
+test("reads nested media rules, quoted braces and comments in valid keyframes", () => {
+  assert.equal(hasChangingKeyframes(`
+    @media (min-width: 400px) {
+      @keyframes intro { 0% { content: "{"; opacity: 0 } /* middle */
+        100% { content: "}"; opacity: 1 } }
+      .hero { animation: intro 1s both; }
+    }
+  `), true);
+});
