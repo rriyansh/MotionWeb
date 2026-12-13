@@ -1,4 +1,30 @@
 # MotionWeb Studio
+
+![Excerpt from the checked-in Cloud Sync motion export.](docs/readme-live-demo.gif)
+
+[Open the local editor](http://127.0.0.1:3000/)
+
+### Three-command quickstart
+
+Node.js 24 and npm.
+
+```sh
+git clone https://github.com/rriyansh/MotionWeb.git && cd MotionWeb
+npm ci --ignore-scripts
+npm run dev
+```
+
+### How the pieces fit together
+
+```mermaid
+flowchart LR
+  A["Editable HTML and CSS"] --> B["Timeline and frame controller"] --> C["Chromium render"] --> D["FFmpeg export"]
+```
+
+### What I learned
+
+Separate the editor and render concerns. An exported file is a useful end-to-end check, but it does not measure the responsiveness of the interactive timeline.
+
 [Release candidate: v1.0.1-rc.1](https://github.com/rriyansh/MotionWeb/releases/tag/v1.0.1-rc.1) · [Stable release v1.0.0](https://github.com/rriyansh/MotionWeb/releases/tag/v1.0.0) · [Changelog](CHANGELOG.md) · [Workbench CI](https://github.com/rriyansh/MotionWeb/actions/workflows/ci.yml) · [Render CI](https://github.com/rriyansh/MotionWeb/actions/workflows/render.yml)
 
 Turn an HTML/CSS animation or a reference clip into an editable short, then render it frame by frame. **No account or API key is needed for templates, manual editing, reference analysis, or export.** Optional AI is local-first; hosted generation uses the key and limits of the provider you choose.
