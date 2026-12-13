@@ -1,7 +1,7 @@
 import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
-import { gzipSync } from "node:zlib";
+import { gzip, gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { createHttpBoundary } from "./lib/http-boundary.mjs";
@@ -81,9 +81,9 @@ function serializeProject(project) {
   };
 }
 
-app.get("/api/state", (_req, res) => {
+app.get("/api/state", (req, res, next) => {
   const project = getActiveProject();
-  res.json({
+  const state = {
     project: serializeProject(project),
     projects: listProjects(),
     templates: TEMPLATES.map((t) => ({ id: t.id, name: t.name, duration: t.duration })),
@@ -91,6 +91,16 @@ app.get("/api/state", (_req, res) => {
     providers: PROVIDER_PRESETS,
     voices: VOICE_OPTIONS,
     tasteRules: loadTasteRules(),
+  };
+  res.vary("Accept-Encoding");
+  if (req.acceptsEncodings("gzip", "identity") !== "gzip") {
+    res.json(state);
+    return;
+  }
+  // Only the startup snapshot is compressed. Streamed generation is not buffered or compressed.
+  gzip(JSON.stringify(state), (error, encoded) => {
+    if (error) return next(error);
+    res.type("application/json").set("Content-Encoding", "gzip").send(encoded);
   });
 });
 

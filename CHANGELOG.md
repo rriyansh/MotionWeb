@@ -5,6 +5,7 @@
 - Start the local project request early, serve a compressed workbench shell, and avoid third-party fonts on startup.
 - Edit and undo the starter title directly in the workbench without opening a code editor or configuring AI.
 - Stop polling preview animation frames while paused and release the voice preview URL when leaving the page.
+- Preload layout geometry and compress the startup state response. Preserve the glass rim and smaller overlays but remove full-panel backdrop blur in the editor. Use lighter glow and transitions in the built-in starter; saved sources are unchanged.
 
 ## 1.0.1-rc.1
 

@@ -44,6 +44,13 @@ test("editor starts on loopback and serves a template without API keys", { timeo
       assert.ok(state.project.id);
       assert.ok(state.project.html.length > 0);
       assert.ok(state.templates.length > 0);
+      const stateCompressed = await fetch(new URL("/api/state", address), { headers: { "Accept-Encoding": "gzip" } });
+      const stateIdentity = await fetch(new URL("/api/state", address), { headers: { "Accept-Encoding": "identity" } });
+      assert.equal(stateCompressed.headers.get("content-encoding"), "gzip");
+      assert.equal(stateCompressed.headers.get("cache-control"), "no-store");
+      assert.match(stateCompressed.headers.get("vary"), /Accept-Encoding/i);
+      assert.equal(stateIdentity.headers.get("content-encoding"), null);
+      assert.deepEqual(await stateCompressed.json(), await stateIdentity.json());
       assert.match(await (await fetch(address)).text(), /type \/script Hook/);
       const generate = (payload) => fetch(new URL("/api/chat/stream", address), {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),

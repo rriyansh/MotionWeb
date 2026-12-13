@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Motion Web</title>
+  <link rel="modulepreload" href="/layout-geometry.mjs" />
   <script>
     // Start the local project request while the editor UI is still being parsed.
     const initialStateRequest = fetch("/api/state").then(
@@ -89,6 +90,13 @@
       box-shadow:
         0 24px 70px rgba(0, 0, 0, 0.72),
         inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    /* Large workbench panes keep their translucent fill and rim without resampling
+       the moving preview. Smaller overlays and user-authored scenes are unaffected. */
+    .app > .glass-panel {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
     }
 
     .sidebar {
