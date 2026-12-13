@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cp, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -48,6 +48,28 @@ test("missing and malformed indexes recover saved projects and ignore invalid fi
     assert.deepEqual(store.listProjects().projects.map(p => p.id), [older.id]);
     assert.equal(store.getActiveProject().id, older.id);
     assert.equal((await readdir(data)).some(name => name.endsWith(".tmp")), false);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("a structurally damaged active project does not prevent startup or selection", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "motionweb-projects-"));
+  try {
+    const lib = join(directory, "lib");
+    await cp(new URL("../lib/", import.meta.url), lib, { recursive: true });
+    await cp(new URL("../public/", import.meta.url), join(directory, "public"), { recursive: true });
+    const store = await import(pathToFileURL(join(lib, "projects.mjs")).href);
+    const good = store.createProject({ name: "Still usable" });
+    const damaged = store.createProject({ name: "Damaged" });
+    const path = join(directory, "projects", damaged.id + ".json");
+    const malformed = { ...damaged, versionIndex: damaged.versions.length };
+    await writeFile(path, JSON.stringify(malformed));
+    const active = store.getActiveProject();
+    assert.equal(active.id, good.id);
+    assert.equal(store.listProjects().activeId, good.id);
+    assert.throws(() => store.switchProject(damaged.id), /Project not found/);
+    assert.equal(await readFile(path, "utf8"), JSON.stringify(malformed));
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
