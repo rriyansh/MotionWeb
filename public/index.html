@@ -1367,6 +1367,7 @@
   </div>
 
   <script>
+    const timelineModule = import("/timeline.mjs");
     const appState = {
       projectId: "",
       aspectRatio: "16:9",
@@ -1619,11 +1620,10 @@
       }, "*"), 65);
     }
 
-    function stepPreviewFrame(delta) {
+    async function stepPreviewFrame(delta) {
+      const { stepFrameTime } = await timelineModule;
       const fps = Number(fpsSelect.value) || 30;
-      const end = Math.max(0, Math.round(getDurationMs() * fps / 1000) - 1);
-      const next = Math.max(0, Math.min(end, Math.round(previewTimeMs * fps / 1000) + delta));
-      seekPreview(next * 1000 / fps);
+      seekPreview(stepFrameTime(previewTimeMs, getDurationMs(), fps, delta));
     }
 
     function syncLayoutControls() {
@@ -1712,6 +1712,7 @@
         var currentMs = 0;
         var lastTick = performance.now();
         var tracked = new Set();
+        var lastHudTick = -Infinity;
 
         function syncAnims(ms, pause) {
           var list = document.getAnimations({ subtree: true });
@@ -1734,7 +1735,11 @@
             } else {
               currentMs = next;
             }
-            window.parent.postMessage({ type: "mw_time", ms: currentMs }, "*");
+            // Keep the CSS animation clock at display refresh; send fewer HUD updates.
+            if (now - lastHudTick >= 30) {
+              window.parent.postMessage({ type: "mw_time", ms: currentMs }, "*");
+              lastHudTick = now;
+            }
           }
           lastTick = now;
           requestAnimationFrame(tick);
