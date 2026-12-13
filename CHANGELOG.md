@@ -1,4 +1,9 @@
 # Changelog
+
+## Unreleased
+
+- Add an offline interactive preview and run its real browser checks in render CI, including the script-free HTML download.
+
 ## 1.0.1-rc.1
 
 - Request a larger configurable output budget for custom motion scenes, within each provider's own limits.

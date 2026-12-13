@@ -12,10 +12,15 @@ const location = new URL("../public/try.html", import.meta.url);
 
 test("the standalone demo's single controller matches the CSP hash", async () => {
   const html = await readFile(location, "utf8");
-  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-  assert.equal(scripts.length, 1);
-  assert.doesNotThrow(() => new Script(scripts[0][1]));
-  const hash = createHash("sha256").update(scripts[0][1]).digest("base64");
+  // This is the authored fixture's source boundary, not an HTML filter.
+  const opening = "<script>";
+  const closing = "</script>";
+  const start = html.indexOf(opening);
+  const end = html.indexOf(closing, start + opening.length);
+  assert.ok(start >= 0 && end > start);
+  const controller = html.slice(start + opening.length, end);
+  assert.doesNotThrow(() => new Script(controller));
+  const hash = createHash("sha256").update(controller).digest("base64");
   assert.ok(html.includes("'sha256-" + hash + "'"));
   assert.ok(html.includes("default-src 'none';"));
   assert.ok(html.includes('src="data:image/webp;base64,') || html.includes('src="data:image/jpeg;base64,'));
@@ -43,6 +48,7 @@ test("the Try demo edits, plays and exports offline on desktop and mobile", {
       if (message.type() === "error") errors.push(message.text());
     });
     await page.goto(location.href);
+    assert.equal(await page.locator("script").count(), 1);
     const scene = page.locator(".mcp-reel");
     const clip = page.locator("#demo-clip");
     const ratio = async () => {
@@ -83,10 +89,10 @@ test("the Try demo edits, plays and exports offline on desktop and mobile", {
     await download.saveAs(downloadedPath);
     const exported = await readFile(downloadedPath, "utf8");
     assert.ok(exported.includes("&lt;img"));
-    assert.ok(!exported.includes("<script"));
     assert.ok(exported.includes('data-ratio="tall"'));
     assert.ok(exported.includes("#d1b8ff"));
     await page.goto(pathToFileURL(downloadedPath).href);
+    assert.equal(await page.locator("script").count(), 0);
     assert.equal(await page.locator(".mcp-demo-title-text").textContent(), customTitle);
     assert.equal(await page.locator("img").count(), 1);
     assert.equal(await page.locator("img").evaluate(el => el.complete && el.naturalWidth > 0), true);
