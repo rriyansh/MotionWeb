@@ -1,6 +1,7 @@
 import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
+import { gzip, gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { createHttpBoundary } from "./lib/http-boundary.mjs";
@@ -52,6 +53,18 @@ if (!Number.isInteger(PORT) || PORT < 0 || PORT > 65_535) {
 app.disable("x-powered-by");
 app.use(createHttpBoundary(process.env.MOTIONWEB_PUBLIC_ORIGIN));
 app.use(express.json({ limit: "25mb" }));
+// Compress the workbench shell once, not on the first visitor's critical path.
+const workbenchShell = fs.readFileSync(path.join(__dirname, "public", "index.html"));
+const compressedShell = gzipSync(workbenchShell);
+app.get(["/", "/index.html"], (req, res) => {
+  res.vary("Accept-Encoding");
+  res.set("Cache-Control", "no-cache").type("html");
+  if (req.acceptsEncodings("gzip", "identity") === "gzip") {
+    res.set("Content-Encoding", "gzip").send(compressedShell);
+  } else {
+    res.send(workbenchShell);
+  }
+});
 app.use(express.static(path.join(__dirname, "public")));
 
 function serializeProject(project) {
@@ -68,9 +81,9 @@ function serializeProject(project) {
   };
 }
 
-app.get("/api/state", (_req, res) => {
+app.get("/api/state", (req, res, next) => {
   const project = getActiveProject();
-  res.json({
+  const state = {
     project: serializeProject(project),
     projects: listProjects(),
     templates: TEMPLATES.map((t) => ({ id: t.id, name: t.name, duration: t.duration })),
@@ -78,6 +91,16 @@ app.get("/api/state", (_req, res) => {
     providers: PROVIDER_PRESETS,
     voices: VOICE_OPTIONS,
     tasteRules: loadTasteRules(),
+  };
+  res.vary("Accept-Encoding");
+  if (req.acceptsEncodings("gzip", "identity") !== "gzip") {
+    res.json(state);
+    return;
+  }
+  // Only the startup snapshot is compressed. Streamed generation is not buffered or compressed.
+  gzip(JSON.stringify(state), (error, encoded) => {
+    if (error) return next(error);
+    res.type("application/json").set("Content-Encoding", "gzip").send(encoded);
   });
 });
 

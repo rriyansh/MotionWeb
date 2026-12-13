@@ -61,7 +61,7 @@ Use quotes for the visible title, up to 64 characters. The offline composer supp
 
 ## Quickstart: editor without an API key
 
-Requires Node.js 24 and npm. Open the default template, choose **HTML** or **CSS**, and edit while the preview updates.
+Requires Node.js 24 and npm. On a fresh workspace, edit **Starter title** and choose **Apply title** to make your first saved change. **Undo** restores the original. Use **HTML** or **CSS** for further edits; no provider setup is needed.
 
 ```sh
 git clone https://github.com/rriyansh/MotionWeb.git
