@@ -44,6 +44,13 @@ test("editor starts on loopback and serves a template without API keys", { timeo
       assert.ok(state.project.id);
       assert.ok(state.project.html.length > 0);
       assert.ok(state.templates.length > 0);
+      const stateCompressed = await fetch(new URL("/api/state", address), { headers: { "Accept-Encoding": "gzip" } });
+      const stateIdentity = await fetch(new URL("/api/state", address), { headers: { "Accept-Encoding": "identity" } });
+      assert.equal(stateCompressed.headers.get("content-encoding"), "gzip");
+      assert.equal(stateCompressed.headers.get("cache-control"), "no-store");
+      assert.match(stateCompressed.headers.get("vary"), /Accept-Encoding/i);
+      assert.equal(stateIdentity.headers.get("content-encoding"), null);
+      assert.deepEqual(await stateCompressed.json(), await stateIdentity.json());
       assert.match(await (await fetch(address)).text(), /type \/script Hook/);
       const generate = (payload) => fetch(new URL("/api/chat/stream", address), {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
@@ -73,6 +80,14 @@ test("editor starts on loopback and serves a template without API keys", { timeo
       assert.equal(generated.aspectRatio, "9:16");
       assert.equal(generated.canUndo, true);
 
+      // A normal browser gets a compressed shell; direct identity clients still work.
+      const compressed = await fetch(address, { headers: { "Accept-Encoding": "gzip" } });
+      const identity = await fetch(address, { headers: { "Accept-Encoding": "identity" } });
+      assert.equal(compressed.headers.get("content-encoding"), "gzip");
+      assert.match(compressed.headers.get("vary"), /Accept-Encoding/i);
+      assert.equal(identity.headers.get("content-encoding"), null);
+      assert.equal(await compressed.text(), await identity.text());
+
       if (process.env.MOTIONWEB_BROWSER_TEST === "1") {
         const { chromium } = await import("playwright");
         const browser = await chromium.launch({
@@ -81,7 +96,41 @@ test("editor starts on loopback and serves a template without API keys", { timeo
         });
         try {
           const page = await browser.newPage();
+          await page.addInitScript(() => {
+            const request = window.requestAnimationFrame.bind(window);
+            window.frameCallbacksForTest = 0;
+            window.requestAnimationFrame = cb => request(time => {
+              window.frameCallbacksForTest++;
+              return cb(time);
+            });
+          });
+          await fetch(new URL("/api/reset", address), { method: "POST" });
+          const external = [];
+          page.on("request", request => {
+            if (new URL(request.url()).origin !== address.origin && /^https?:/.test(request.url())) external.push(request.url());
+          });
           await page.goto(address.href);
+          const preview = page.frameLocator("#previewFrame");
+          const title = page.getByLabel("Starter title", { exact: true });
+          await title.fill("Spring & summer");
+          await page.getByRole("button", { name: "Apply title", exact: true }).click();
+          await preview.getByRole("heading", { name: "Spring & summer", exact: true }).waitFor({ state: "attached" });
+          const savedTitle = await (await fetch(new URL("/api/state", address))).json();
+          assert.match(savedTitle.project.html, /Spring &amp; summer/);
+          await page.getByRole("button", { name: "Undo", exact: true }).click();
+          await preview.getByRole("heading", { name: "Precision in Motion.", exact: true }).waitFor({ state: "attached" });
+          assert.equal(await title.inputValue(), "Precision in Motion.");
+          await page.getByRole("button", { name: "Pause", exact: true }).click();
+          const previewBody = preview.locator("body");
+          await previewBody.evaluate(() => new Promise(resolve => setTimeout(resolve, 75)));
+          const pausedFrames = await previewBody.evaluate(() => window.frameCallbacksForTest);
+          await previewBody.evaluate(() => new Promise(resolve => setTimeout(resolve, 150)));
+          assert.equal(await previewBody.evaluate(() => window.frameCallbacksForTest), pausedFrames);
+          await page.getByRole("button", { name: "Play", exact: true }).click();
+          await previewBody.evaluate(() => new Promise(resolve => setTimeout(resolve, 150)));
+          assert.ok(await previewBody.evaluate(() => window.frameCallbacksForTest) > pausedFrames);
+          assert.deepEqual(external, []);
+
           await page.locator("#promptInput").fill("/script Browser hook | Browser caption | Browser CTA");
           await page.locator("#promptInput").press("Enter");
           await page.getByText(/Created an editable 3-beat script/).waitFor();

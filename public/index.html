@@ -4,9 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Motion Web</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,400&family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="modulepreload" href="/layout-geometry.mjs" />
+  <script>
+    // Start the local project request while the editor UI is still being parsed.
+    const initialStateRequest = fetch("/api/state").then(
+      response => response.ok ? response.json() : null,
+      () => null
+    ).catch(() => null);
+  </script>
   <style>
     :root {
       --bg: #000000;
@@ -22,7 +27,7 @@
       --radius-lg: 18px;
       --radius-md: 14px;
       --radius-pill: 999px;
-      --font: "Google Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     * { box-sizing: border-box; }
@@ -85,6 +90,13 @@
       box-shadow:
         0 24px 70px rgba(0, 0, 0, 0.72),
         inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    /* Large workbench panes keep their translucent fill and rim without resampling
+       the moving preview. Smaller overlays and user-authored scenes are unaffected. */
+    .app > .glass-panel {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
     }
 
     .sidebar {
@@ -730,6 +742,16 @@
     }
 
     .code-pane.active { display: flex; }
+    .quick-starter:not([hidden]) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 0 16px 10px;
+    }
+    .quick-starter label, .quick-starter small { color: var(--muted); font-size: 12px; }
+    .quick-starter input { flex: 1 1 150px; min-width: 0; font: inherit; }
+    .quick-starter small { flex: 1 0 100%; }
     .work-area { display: flex; flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
     .code-pane { min-width: 0; }
     .work-area.is-split .code-pane { border-left: 1px solid var(--border); flex: 0 1 44%; }
@@ -1115,6 +1137,14 @@
         </div>
         <p class="provider-note" id="exportFormatHint" aria-live="polite">MP4 and WebM support offline voice and sound effects.</p>
       </div>
+
+      <form class="quick-starter" id="quickStarter" hidden>
+        <label for="quickTitle">Starter title</label>
+        <input class="btn compact" id="quickTitle" autocomplete="off" maxlength="42" required value="Precision in Motion." />
+        <button class="btn compact" type="submit" id="quickTitleApply">Apply title</button>
+        <small id="quickTitleStatus" aria-live="polite">Edit this scene without HTML or an AI key.</small>
+      </form>
+      <p class="provider-note" id="initialStateError" role="status" hidden></p>
 
       <div class="work-area" id="workArea">
       <div class="preview-shell" id="previewPane">
@@ -1525,6 +1555,15 @@
     const voiceoverInput = document.getElementById("voiceoverInput");
     const previewVoiceBtn = document.getElementById("previewVoiceBtn");
     const voiceAudioEl = document.getElementById("voiceAudioEl");
+    window.addEventListener("pagehide", () => {
+      const url = voiceAudioEl.getAttribute("src");
+      if (url?.startsWith("blob:")) {
+        voiceAudioEl.pause();
+        voiceAudioEl.removeAttribute("src");
+        voiceAudioEl.load();
+        URL.revokeObjectURL(url);
+      }
+    });
 
     const refFileInput = document.getElementById("refFileInput");
     const attachRefBtn = document.getElementById("attachRefBtn");
@@ -1713,6 +1752,14 @@
         var lastTick = performance.now();
         var tracked = new Set();
         var lastHudTick = -Infinity;
+        var frameRequest = 0;
+        function stopFrame() {
+          if (frameRequest) cancelAnimationFrame(frameRequest);
+          frameRequest = 0;
+        }
+        function scheduleFrame() {
+          if (playing && !frameRequest) frameRequest = requestAnimationFrame(tick);
+        }
 
         function syncAnims(ms, pause) {
           var list = document.getAnimations({ subtree: true });
@@ -1727,6 +1774,7 @@
         }
 
         function tick(now) {
+          frameRequest = 0;
           if (playing) {
             var next = currentMs + (now - lastTick);
             if (next >= TOTAL_MS) {
@@ -1742,7 +1790,7 @@
             }
           }
           lastTick = now;
-          requestAnimationFrame(tick);
+          scheduleFrame();
         }
 
         window.addEventListener("message", function(e) {
@@ -1750,6 +1798,7 @@
           var msg = e.data || {};
           if (msg.type === "mw_seek") {
             playing = false;
+            stopFrame();
             currentMs = Math.max(0, Math.min(TOTAL_MS, Number(msg.ms) || 0));
             syncAnims(currentMs, true);
             window.parent.postMessage({ type: "mw_time", ms: currentMs }, "*");
@@ -1760,13 +1809,22 @@
             playing = Boolean(msg.playing);
             lastTick = performance.now();
             syncAnims(currentMs, !playing);
+            if (playing) scheduleFrame();
+            else stopFrame();
           }
         });
+        window.addEventListener("pagehide", stopFrame);
+        window.addEventListener("pageshow", function(e) {
+          if (!e.persisted) return;
+          lastTick = performance.now();
+          scheduleFrame();
+        });
 
-        requestAnimationFrame(function() {
+        frameRequest = requestAnimationFrame(function() {
+          frameRequest = 0;
           syncAnims(currentMs, !playing);
           lastTick = performance.now();
-          requestAnimationFrame(tick);
+          scheduleFrame();
         });
       })();`;
 
@@ -1856,6 +1914,59 @@ ${css}
       }
     }
 
+    const quickStarter = document.getElementById("quickStarter");
+    const quickTitle = document.getElementById("quickTitle");
+    const quickTitleApply = document.getElementById("quickTitleApply");
+    const quickTitleStatus = document.getElementById("quickTitleStatus");
+    const starterTitleOpen = '<h1 class="hero-title" data-mw-starter-title>';
+    const starterTitleClose = "</h1>";
+
+    function starterTitleBounds(source) {
+      const start = source.indexOf(starterTitleOpen);
+      if (start < 0 || source.indexOf(starterTitleOpen, start + starterTitleOpen.length) >= 0) return null;
+      const from = start + starterTitleOpen.length;
+      const to = source.indexOf(starterTitleClose, from);
+      return to < 0 ? null : { from, to };
+    }
+
+    function syncQuickStarter(project) {
+      const bounds = starterTitleBounds(project.html || "");
+      quickStarter.hidden = !bounds;
+      if (!bounds) return;
+      // The title field is only for the authored starter, not arbitrary imported HTML.
+      const source = project.html.slice(bounds.from, bounds.to);
+      const prefix = '<span class="word word-1">';
+      const suffix = "</span>";
+      const value = source.startsWith(prefix) && source.endsWith(suffix)
+        ? source.slice(prefix.length, -suffix.length) : "";
+      const title = value.includes("<") || value.includes(">") ? ""
+        : value.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&");
+      quickTitle.value = title || "Precision in Motion.";
+    }
+
+    quickStarter.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (savingDraft || appState.busy || appState.exportAbort) return;
+      const title = [...quickTitle.value.trim()].slice(0, 42).join("");
+      const source = htmlEditor.value;
+      const bounds = starterTitleBounds(source);
+      if (!title || !bounds) return;
+      const escaped = title.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+      const edited = source.slice(0, bounds.from) + '<span class="word word-1">' + escaped + "</span>" + source.slice(bounds.to);
+      if (edited === source) return;
+      quickTitleApply.disabled = true;
+      htmlEditor.value = edited;
+      try {
+        if (await syncManualCode({ openPreview: true })) {
+          quickTitleStatus.textContent = "Title saved. Undo restores the previous title.";
+        } else if (htmlEditor.value === edited) {
+          htmlEditor.value = source;
+        }
+      } finally {
+        quickTitleApply.disabled = false;
+      }
+    });
+
     function hydrateProject(project) {
       if (appState.projectId !== project.id) strictLayoutOverride = null;
       appState.projectId = project.id;
@@ -1874,6 +1985,7 @@ ${css}
       undoBtn.disabled = !project.canUndo;
       redoBtn.disabled = !project.canRedo;
       renderChatHistory(project.history);
+      syncQuickStarter(project);
       renderPreview({ hydrateEditors: true });
     }
 
@@ -2163,6 +2275,7 @@ ${css}
         Object.assign(appState, { html: data.project.html, css: data.project.css, voiceover: data.project.voiceover });
         undoBtn.disabled = !data.project.canUndo;
         redoBtn.disabled = !data.project.canRedo;
+        syncQuickStarter(data.project);
         if (openPreview) setActiveTab("preview");
         renderPreview();
         return true;
@@ -3001,9 +3114,14 @@ ${css}
       }
     }
 
-    async function loadInitialState() {
-      const res = await fetch("/api/state");
-      const data = await res.json();
+    async function loadInitialState(geometryReady) {
+      const data = await initialStateRequest;
+      if (!data?.project) {
+        const message = document.getElementById("initialStateError");
+        message.textContent = "Could not load the local project. Check the MotionWeb server and reload.";
+        message.hidden = false;
+        return;
+      }
 
       voiceSelect.innerHTML = "";
       for (const v of data.voices || []) {
@@ -3020,7 +3138,8 @@ ${css}
         fpsSelect.value = String(data.settings.defaultFps || 30);
         if (data.settings.ai) updateAiHeaderBadge(data.settings.ai);
       }
-      if (data.project) hydrateProject(data.project);
+      await geometryReady;
+      hydrateProject(data.project);
     }
 
     window.addEventListener("message", (e) => {
@@ -3428,10 +3547,11 @@ ${css}
     new ResizeObserver(updateStageScale).observe(stageContainer);
     window.addEventListener("resize", updateStageScale);
     refreshProviderForm();
-    import("/layout-geometry.mjs")
+    const geometryReady = import("/layout-geometry.mjs")
       .then(module => { measureMotionGeometry = module.measureMotionGeometry; })
       .catch(() => { /* Keep the editor usable if measurement is unavailable. */ })
-      .finally(() => { syncLayoutControls(); return loadInitialState(); });
+      .finally(syncLayoutControls);
+    void loadInitialState(geometryReady);
   </script>
 </body>
 </html>
