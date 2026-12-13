@@ -2091,12 +2091,6 @@ ${css}
               hudAnalysisBox.textContent = payload.content;
               hudAnalysisBox.classList.add("has-text");
               hudAnalysisBox.scrollTop = hudAnalysisBox.scrollHeight;
-            } else if (payload.type === "html") {
-              appState.html = payload.content;
-              htmlEditor.value = payload.content;
-            } else if (payload.type === "css") {
-              appState.css = payload.content;
-              cssEditor.value = payload.content;
             } else if (payload.type === "reply_delta") {
               bubble.appendReplyDelta(payload.delta);
             } else if (payload.type === "done") {
