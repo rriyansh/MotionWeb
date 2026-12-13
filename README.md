@@ -40,6 +40,14 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
+For longer generated scenes, the cloud output budget is 16,384 tokens by default
+(8,192 on Kilo Free), and Ollama requests 8,192. Set
+`MOTIONWEB_CLOUD_OUTPUT_TOKENS` (2,048–32,768) or
+`MOTIONWEB_LOCAL_OUTPUT_TOKENS` (2,048–16,384) in `.env` and restart.
+Provider and model limits still apply. If a draft's CSS is cut off or has no
+changing animation for an explicit motion brief, MotionWeb attempts one repair.
+If the repair also fails, it keeps the previous scene instead of saving partial code.
+
 Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The workbench binds to loopback; it is not a public hosting service. The preview works without Chromium setup. **All exports use Playwright's Chromium**, including source exports for validation. Run this once before exporting, or again after updating Playwright:
 
 ```sh
