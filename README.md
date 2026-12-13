@@ -59,7 +59,10 @@ Set the duration and aspect ratio first. Turn on **Studio Auto-Enhance**, enter 
 
 Use quotes for the visible title, up to 64 characters. The offline composer supports a sync demo, a type study and a brand deck. Change a control and compose again to compare versions. Undo restores the previous source. For a custom story, review the direction and choose **Send** with a configured model. See [motion controls and verification](docs/motion-kit.md).
 
-## Quickstart: editor without an API key
+## Quickstart & Run Commands
+
+<a id="quickstart-editor-without-an-api-key"></a>
+<a id="run-locally"></a>
 
 Requires Node.js 24 and npm. On a fresh workspace, edit **Starter title** and choose **Apply title** to make your first saved change. **Undo** restores the original. Use **HTML** or **CSS** for further edits; no provider setup is needed.
 
@@ -69,6 +72,8 @@ cd MotionWeb
 npm ci --ignore-scripts
 npm run dev
 ```
+
+The single Node process serves the editor and local API together. No `.env` file is required for this quickstart. To customize it, copy `.env.example` to `.env` and set only the options you need: `MOTIONWEB_HOST`, `PORT`, `LOCAL_OLLAMA_URL`, or `LOCAL_DEFAULT_MODEL`. Keep the default loopback host for personal use.
 
 For longer generated scenes, the cloud output budget is 16,384 tokens by default
 (8,192 on Kilo Free), and Ollama requests 8,192. Set
