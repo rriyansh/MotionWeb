@@ -1,5 +1,6 @@
 import "dotenv/config";
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { gzip, gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
@@ -67,9 +68,18 @@ app.get(["/", "/index.html"], (req, res) => {
 });
 app.use(express.static(path.join(__dirname, "public")));
 
+function projectRevision(project) {
+  // Compare editable state; chat-only history and selection do not stale a draft.
+  return createHash("sha256").update(JSON.stringify([
+    project.id, project.html, project.css, project.voiceover || "",
+    project.aspectRatio || "16:9", project.duration || 12,
+  ])).digest("hex");
+}
+
 function serializeProject(project) {
   return {
     id: project.id,
+    revision: projectRevision(project),
     name: project.name,
     aspectRatio: project.aspectRatio || "16:9",
     duration: project.duration || 12,
@@ -105,7 +115,16 @@ app.get("/api/state", (req, res, next) => {
 });
 
 app.post("/api/code", (req, res) => {
-  const { html, css, voiceover, aspectRatio, duration } = req.body || {};
+  const { projectId, revision, html, css, voiceover, aspectRatio, duration } = req.body || {};
+  if (typeof projectId !== "string" || typeof revision !== "string" || !/^[a-f0-9]{64}$/.test(revision)) {
+    return res.status(400).json({ error: "A project ID and revision are required. Copy any unsaved edits before reloading." });
+  }
+  const current = getActiveProject();
+  if (projectId !== current.id || revision !== projectRevision(current)) {
+    return res.status(409).json({
+      error: "The active project changed or was edited elsewhere. Your draft was not saved. Copy your edits before reopening the project.",
+    });
+  }
   const updated = updateActiveProject((p) => {
     if (typeof html === "string") p.html = html;
     if (typeof css === "string") p.css = css;

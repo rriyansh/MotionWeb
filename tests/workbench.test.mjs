@@ -80,6 +80,31 @@ test("editor starts on loopback and serves a template without API keys", { timeo
       assert.equal(generated.aspectRatio, "9:16");
       assert.equal(generated.canUndo, true);
 
+      const post = (url, body) => fetch(new URL(url, address), {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      const save = (project, html) => post("/api/code", {
+        projectId: project.id, revision: project.revision, html,
+      });
+      const latest = async () => (await (await fetch(new URL("/api/state", address))).json()).project;
+      assert.equal((await post("/api/code", { html: "legacy unbound draft" })).status, 400);
+      assert.match(generated.revision, /^[a-f0-9]{64}$/);
+      const saved = await save(generated, "<h1>Tab one saved</h1>");
+      assert.equal(saved.status, 200);
+      const updated = (await saved.json()).project;
+      assert.notEqual(updated.revision, generated.revision);
+      const secondTab = await save(generated, "<h1>Stale edit</h1>");
+      assert.equal(secondTab.status, 409);
+      assert.match((await secondTab.json()).error, /Your draft was not saved/);
+      assert.equal((await latest()).html, updated.html);
+      const other = (await (await post("/api/projects", { name: "Second project" })).json()).project;
+      assert.notEqual(other.id, generated.id);
+      assert.equal((await save(updated, "<h1>Wrong project</h1>")).status, 409);
+      assert.equal((await latest()).html, other.html);
+      assert.equal((await post(`/api/projects/${generated.id}/select`, {})).status, 200);
+      assert.equal((await save(updated, "<h1>Fresh retry</h1>")).status, 200);
+      assert.equal((await latest()).html, "<h1>Fresh retry</h1>");
+
       // A normal browser gets a compressed shell; direct identity clients still work.
       const compressed = await fetch(address, { headers: { "Accept-Encoding": "gzip" } });
       const identity = await fetch(address, { headers: { "Accept-Encoding": "identity" } });
@@ -154,6 +179,20 @@ test("editor starts on loopback and serves a template without API keys", { timeo
             nodes.map(el => [getComputedStyle(el).animationName, getComputedStyle(el).opacity])),
             [["none", "1"], ["none", "1"]]);
           assert.deepEqual(await frame.locator(".kinetic-beat").allTextContents(), ["Café launch", "Open tomorrow"]);
+          await page.getByRole("button", { name: "HTML", exact: true }).click();
+          const draft = page.getByLabel("Edit HTML source");
+          await draft.fill("<h1>Keep these unsaved changes</h1>");
+          const browserRevision = await latest();
+          assert.equal((await save(browserRevision, "<h1>Saved elsewhere</h1>")).status, 200);
+          const conflict = page.waitForEvent("dialog").then(async (dialog) => {
+            const message = dialog.message();
+            await dialog.accept();
+            return message;
+          });
+          await page.locator("#applyHtmlBtn").click();
+          assert.match(await conflict, /Your draft was not saved/);
+          assert.equal(await draft.inputValue(), "<h1>Keep these unsaved changes</h1>");
+          assert.equal((await latest()).html, "<h1>Saved elsewhere</h1>");
         } finally {
           await browser.close();
         }

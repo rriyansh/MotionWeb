@@ -128,6 +128,13 @@ Open **Audio** to preview a script with an installed offline browser voice or to
 
 Seek to a keyframe or scene to add a beat, click, or whoosh. Cue time and volume are editable; add a 120 BPM beat with one click. Toggle **Hear timeline effects** to play them with the timeline, or download a standalone PCM WAV. Cue edits are retained for that project in the current browser. MP4 and WebM carry the procedural track; GIF, PNG sequence, HTML, React, and SVG do not. No audio service key or network call is used for either effects or rendered narration.
 
+### Editing in multiple tabs
+
+When the active project changes or another tab updates the project, MotionWeb
+rejects stale manual edits instead of writing them over the other tab's work.
+The rejected draft stays in the editor. Copy it before reopening the project,
+then apply the parts you want to keep.
+
 ## Export behavior
 
 MotionWeb runs one export at a time per local server. If another tab is exporting,

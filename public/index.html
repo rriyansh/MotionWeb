@@ -1400,6 +1400,7 @@
     const timelineModule = import("/timeline.mjs");
     const appState = {
       projectId: "",
+      projectRevision: "",
       aspectRatio: "16:9",
       resolution: "720p",
       html: "",
@@ -1970,6 +1971,7 @@ ${css}
     function hydrateProject(project) {
       if (appState.projectId !== project.id) strictLayoutOverride = null;
       appState.projectId = project.id;
+      appState.projectRevision = project.revision;
       audioProjectChanged();
       appState.aspectRatio = project.aspectRatio || "16:9";
       appState.html = project.html || "";
@@ -2261,6 +2263,7 @@ ${css}
       const buttons = ["applyHtmlBtn", "applyCssBtn", "applyReferenceBtn"].map(id => document.getElementById(id));
       buttons.forEach(b => { b.disabled = true; });
       const payload = {
+        projectId: appState.projectId, revision: appState.projectRevision,
         html: htmlEditor.value, css: cssEditor.value, voiceover: voiceoverInput.value,
         aspectRatio: appState.aspectRatio, duration: Number(durationInput.value) || 12,
       };
@@ -2271,8 +2274,12 @@ ${css}
           body: JSON.stringify(payload),
         });
         const data = await res.json();
+        if (appState.projectId !== payload.projectId || appState.projectRevision !== payload.revision) return false;
         if (!res.ok || !data.project) throw new Error(data.error || "Could not save draft.");
-        Object.assign(appState, { html: data.project.html, css: data.project.css, voiceover: data.project.voiceover });
+        Object.assign(appState, {
+          projectRevision: data.project.revision,
+          html: data.project.html, css: data.project.css, voiceover: data.project.voiceover,
+        });
         undoBtn.disabled = !data.project.canUndo;
         redoBtn.disabled = !data.project.canRedo;
         syncQuickStarter(data.project);
