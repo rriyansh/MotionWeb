@@ -149,3 +149,26 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSE](LICENSE).
 MotionWeb is a single-user editor with shared local projects and settings, not a multi-tenant hosted service. Keep the default loopback bind for personal use. The editor serves its API on the same origin without enabling cross-origin access. It blocks unrecognized hosts and cross-origin browser API requests, and prevents other sites from embedding the editor.
 
 If you intentionally run it behind a reverse proxy, keep the Node process on loopback or a private service network, set `MOTIONWEB_PUBLIC_ORIGIN=https://studio.example` to your exact external HTTPS origin, preserve the public `Host` header, and enforce authentication at the proxy for **all** paths. Do not publish the Node port. These browser boundaries are not user authentication or a substitute for HTTPS and access control.
+
+### Timeline internals
+
+The preview's frame stepper and the export clock share a TypeScript module in
+`src/timeline.mts`. The render server can generate its frame timestamps in one
+call to a small, first-party Rust/WASM kernel. If the module cannot load, the
+TypeScript fallback uses the same timestamps. The preview gives CSS animations
+the full display refresh rate while sending fewer timeline HUD updates.
+
+The generated JS and WASM are checked in, so running MotionWeb doesn't require
+Rust or a separate TypeScript build. To rebuild after editing the sources:
+
+```sh
+npm ci --ignore-scripts
+npm run build:timeline
+rustup target add wasm32-unknown-unknown
+npm run build:timeline-wasm
+node --test tests/timeline.test.mjs
+```
+
+The kernel only prepares timestamps; Chromium still renders the frames, and
+FFmpeg still encodes them. This is not a claim of faster MP4 exports or a fixed
+frame rate on all devices.
