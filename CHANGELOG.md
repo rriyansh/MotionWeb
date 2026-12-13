@@ -1,4 +1,11 @@
 # Changelog
+
+## Unreleased
+
+- Start the local project request early, serve a compressed workbench shell, and avoid third-party fonts on startup.
+- Edit and undo the starter title directly in the workbench without opening a code editor or configuring AI.
+- Stop polling preview animation frames while paused and release the voice preview URL when leaving the page.
+
 ## 1.0.1-rc.1
 
 - Request a larger configurable output budget for custom motion scenes, within each provider's own limits.
