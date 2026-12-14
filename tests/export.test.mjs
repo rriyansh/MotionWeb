@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { test } from "node:test";
 import { chromium } from "playwright";
-import { getDimensions } from "../lib/exporter.mjs";
+import { exportVideo, getDimensions } from "../lib/exporter.mjs";
 
 const exec = promisify(execFile);
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -82,6 +82,32 @@ async function request(address, options) {
     .map((line) => JSON.parse(line.slice(6)));
 }
 
+test("GIF defaults fit the renderer cap without accepting explicit 120 fps", { timeout: 15_000 }, async () => {
+  // Validation should reach the cancellation guard, not reject an omitted FPS.
+  await assert.rejects(exportVideo({
+    ...fixture, format: "gif", fps: undefined, signal: AbortSignal.abort(),
+  }), /Export cancelled/);
+
+  const emptyCache = await mkdtemp(join(tmpdir(), "motionweb-gif-default-"));
+  try {
+    await workbench(async (address) => {
+      const updated = await fetch(new URL("/api/settings", address), {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ defaultFps: 120 }),
+      });
+      assert.equal(updated.status, 200);
+      const omitted = await request(address, { format: "gif", fps: undefined });
+      assert.match(omitted.at(-1).error, /Chromium is missing/);
+      const explicit = await request(address, { format: "gif", fps: 120 });
+      assert.match(explicit.at(-1).error, /Frame rate must be an integer between 15 and 60/);
+      const settings = await (await fetch(new URL("/api/settings", address))).json();
+      assert.equal(settings.settings.defaultFps, 120);
+    }, { MOTIONWEB_CHROMIUM_EXECUTABLE: join(emptyCache, "missing-chromium") });
+  } finally {
+    await rm(emptyCache, { recursive: true, force: true });
+  }
+});
+
 test("missing explicit Chromium path gives setup help and leaves the server running", { timeout: 15_000 }, async () => {
   const emptyCache = await mkdtemp(join(tmpdir(), "motionweb-empty-playwright-cache-"));
   try {
@@ -146,6 +172,7 @@ test("one export owns the renderer until it fails or disconnects", { timeout: 15
       import { writeFile } from "node:fs/promises";
       import { once } from "node:events";
       export const VOICE_OPTIONS = [];
+      export const maxExportFps = () => 120;
       export const getDimensions = () => ({ width: 1, height: 1 });
       export const synthesizeVoiceoverPreview = () => {};
       export async function exportVideo({ format, signal, onProgress }) {

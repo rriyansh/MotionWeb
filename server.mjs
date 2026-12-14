@@ -10,6 +10,7 @@ import { loadTasteRules, saveTasteRules, streamChat } from "./lib/ai.mjs";
 import {
   exportVideo,
   getDimensions,
+  maxExportFps,
   synthesizeVoiceoverPreview,
   VOICE_OPTIONS,
 } from "./lib/exporter.mjs";
@@ -425,8 +426,8 @@ app.post("/api/export/stream", async (req, res) => {
     css,
     aspectRatio = project.aspectRatio || "16:9",
     duration = project.duration || 12,
-    fps = settings.defaultFps,
     format = "mp4",
+    fps = Math.min(settings.defaultFps, maxExportFps(format)),
     resolution = settings.resolution,
     voiceover = "",
     voice = "slt",
