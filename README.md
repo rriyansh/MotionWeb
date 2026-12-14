@@ -1,4 +1,7 @@
 # MotionWeb Studio
+
+<img src="docs/brand/project-icon.svg" width="88" height="88" alt="MotionWeb project icon">
+
 [Release candidate: v1.0.1-rc.1](https://github.com/rriyansh/MotionWeb/releases/tag/v1.0.1-rc.1) · [Stable release v1.0.0](https://github.com/rriyansh/MotionWeb/releases/tag/v1.0.0) · [Changelog](CHANGELOG.md) · [Workbench CI](https://github.com/rriyansh/MotionWeb/actions/workflows/ci.yml) · [Render CI](https://github.com/rriyansh/MotionWeb/actions/workflows/render.yml)
 
 Turn an HTML/CSS animation or a reference clip into an editable short, then render it frame by frame. **No account or API key is needed for templates, manual editing, reference analysis, or export.** Optional AI is local-first; hosted generation uses the key and limits of the provider you choose.

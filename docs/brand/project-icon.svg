@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+<title id="title">MotionWeb</title>
+<defs><linearGradient id="tile" x2=".88" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#F27B66"/><stop offset="1" stop-color="#992A59"/></linearGradient><linearGradient id="rim" x2=".82" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#FFD9C7" stop-opacity=".72"/><stop offset="1" stop-color="#FFD9C7" stop-opacity=".16"/></linearGradient></defs>
+<rect x="15" y="17" width="226" height="226" rx="56" fill="#992A59"/>
+<rect x="15" y="13" width="226" height="226" rx="56" fill="url(#tile)"/>
+<rect x="17" y="15" width="222" height="222" rx="54" fill="none" stroke="url(#rim)" stroke-width="2"/>
+<g fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><rect x="68" y="74" width="120" height="85" rx="14"/><path d="M116 94L143 111L116 128Z M80 145H176 M101 139V151 M152 139V151 M128 159V176"/></g>
+</svg>
