@@ -118,6 +118,16 @@ test("editor starts on loopback and serves a template without API keys", { timeo
       assert.equal((await save(updated, "<h1>Fresh retry</h1>")).status, 200);
       assert.equal((await latest()).html, "<h1>Fresh retry</h1>");
 
+      // Simulate the file being unlinked before deletion can update the index.
+      assert.equal((await post(`/api/projects/${other.id}/select`, {})).status, 200);
+      await rm(otherPath);
+      const afterDeletion = await fetch(new URL("/api/projects", address));
+      assert.equal(afterDeletion.status, 200);
+      const remaining = await afterDeletion.json();
+      assert.equal(remaining.activeId, generated.id);
+      assert.deepEqual(remaining.projects.map(p => p.id), [generated.id]);
+      assert.equal((await latest()).html, "<h1>Fresh retry</h1>");
+
       // A normal browser gets a compressed shell; direct identity clients still work.
       const compressed = await fetch(address, { headers: { "Accept-Encoding": "gzip" } });
       const identity = await fetch(address, { headers: { "Accept-Encoding": "identity" } });

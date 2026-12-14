@@ -74,3 +74,28 @@ test("a structurally damaged active project does not prevent startup or selectio
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+test("interrupted deletion leaves a usable project selection without creating a draft", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "motionweb-projects-"));
+  try {
+    const lib = join(directory, "lib");
+    await cp(new URL("../lib/", import.meta.url), lib, { recursive: true });
+    await cp(new URL("../public/", import.meta.url), join(directory, "public"), { recursive: true });
+    const store = await import(pathToFileURL(join(lib, "projects.mjs")).href);
+    const survivor = store.createProject({ name: "Keep this design" });
+    const deleted = store.createProject({ name: "Delete this design" });
+    const data = join(directory, "projects");
+    // Simulate a process stop after unlink but before the project index is written.
+    await rm(join(data, deleted.id + ".json"));
+    const recovered = store.listProjects();
+    assert.deepEqual(recovered.projects.map(p => p.id), [survivor.id]);
+    assert.equal(recovered.activeId, survivor.id);
+    assert.equal(store.getActiveProject().id, survivor.id);
+
+    await rm(join(data, survivor.id + ".json"));
+    assert.deepEqual(store.listProjects(), { activeId: null, projects: [] });
+    assert.deepEqual(await readdir(data), ["index.json"]);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});

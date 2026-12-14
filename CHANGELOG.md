@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Recover the Projects list selection after an interrupted deletion, without creating an untitled replacement.
 - Restore saved projects missing from an otherwise valid project index after an interrupted write.
 - Run CodeQL weekly on the default branch and include GitHub Actions workflow analysis alongside existing language scans.
 - Add an offline interactive preview and run its real browser checks in render CI, including the script-free HTML download.

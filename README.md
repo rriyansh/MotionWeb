@@ -101,6 +101,7 @@ The check does not download anything. You can install the browser in a second te
 4. Choose format and resolution, then **Export**. Larger renders take longer. MP4 and WebM can include offline sound effects and optional offline narration.
 
 If MotionWeb stops after saving a project file but before adding it to the Projects list, the next load restores that entry. The saved scene and your current project are left unchanged.
+If a deletion is interrupted, the Projects list selects an available project instead of pointing at the deleted one.
 
 ### Analyze a reference video without uploading it
 
