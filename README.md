@@ -62,6 +62,8 @@ Set the duration and aspect ratio first. Turn on **Studio Auto-Enhance**, enter 
 
 Use quotes for the visible title, up to 64 characters. The offline composer supports a sync demo, a type study and a brand deck. Change a control and compose again to compare versions. Undo restores the previous source. For a custom story, review the direction and choose **Send** with a configured model. See [motion controls and verification](docs/motion-kit.md).
 
+See the [MotionWeb case study](https://iamreyansh.online/projects/motionweb) for a walkthrough of the editable scene and export pipeline. More tools by [Reyansh Dixit](https://github.com/rriyansh).
+
 ## Quickstart & Run Commands
 
 <a id="quickstart-editor-without-an-api-key"></a>
