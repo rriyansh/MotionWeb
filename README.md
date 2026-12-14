@@ -108,6 +108,16 @@ The check does not download anything. You can install the browser in a second te
 If MotionWeb stops after saving a project file but before adding it to the Projects list, the next load restores that entry. The saved scene and your current project are left unchanged.
 If a deletion is interrupted, the Projects list selects an available project instead of pointing at the deleted one.
 
+### Which part of export failed?
+
+| Last visible stage | What to check first |
+| --- | --- |
+| Browser preview renders, but source or PNG export fails | Run `npm run setup:browser:check` in the same checkout. The editor preview is not proof that the local Chromium capture process can start. |
+| PNG export works, but MP4 or WebM fails | Keep the same short scene and export without narration. This separates frame capture from encoding and optional voice generation. Use the [export troubleshooting](#export-troubleshooting) checks rather than changing the scene first. |
+| Export finishes, but pacing differs from the editor | Note the selected aspect ratio, duration and FPS with the result. Compare the same timeline position rather than comparing playback at different speeds. |
+
+Start with a built-in template so a private source file or a provider response isn't needed to reproduce the issue.
+
 ### Analyze a reference video without uploading it
 
 Open **Analyze reference video** and choose an MP4, WebM, or MOV file. Decoding uses the browser's installed codec support; a MOV container or uncommon codec may need conversion to H.264 MP4 or VP8/VP9 WebM. The analyzer samples up to 48 frames from the first 30 seconds, within its 100 MiB and 180-second input limits. It estimates cuts, palette, motion intensity and approximate position from small frame samples.
