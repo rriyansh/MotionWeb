@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { cp, mkdtemp, rm, symlink } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -97,7 +97,20 @@ test("editor starts on loopback and serves a template without API keys", { timeo
       assert.equal(secondTab.status, 409);
       assert.match((await secondTab.json()).error, /Your draft was not saved/);
       assert.equal((await latest()).html, updated.html);
+      // Simulate a stop between the atomic project write and the later index write.
+      const indexPath = join(workbench, "projects", "index.json");
+      const previousIndex = await readFile(indexPath, "utf8");
       const other = (await (await post("/api/projects", { name: "Second project" })).json()).project;
+      const otherPath = join(workbench, "projects", other.id + ".json");
+      const savedBytes = await readFile(otherPath, "utf8");
+      await writeFile(indexPath, previousIndex);
+      const catalogue = await (await fetch(new URL("/api/projects", address))).json();
+      assert.equal(catalogue.activeId, generated.id, "recovery does not switch the open project");
+      assert.deepEqual(catalogue.projects.map(p => p.id).sort(), [generated.id, other.id].sort());
+      assert.equal(await readFile(otherPath, "utf8"), savedBytes, "saved scene remains byte-for-byte intact");
+      const recoveredIndex = JSON.parse(await readFile(indexPath, "utf8"));
+      assert.deepEqual(recoveredIndex.projects, catalogue.projects, "recovery persists to the index");
+      assert.equal((await post(`/api/projects/${other.id}/select`, {})).status, 200);
       assert.notEqual(other.id, generated.id);
       assert.equal((await save(updated, "<h1>Wrong project</h1>")).status, 409);
       assert.equal((await latest()).html, other.html);
