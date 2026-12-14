@@ -154,7 +154,7 @@ before starting another render.
 | --- | --- | --- |
 | MP4 | H.264 video | Optional narration and effects (AAC); flattened background |
 | WebM | VP9 video | Optional narration and effects (Opus) |
-| GIF | Animated GIF | Up to 60 FPS; large files take longer |
+| GIF | Animated GIF | Up to 60 FPS; omitted FPS uses your saved preference capped at 60 |
 | PNG sequence | ZIP of numbered PNG frames | Transparency where the composition leaves pixels empty |
 | Standalone HTML | Single document with embedded CSS | Runs without an AI service or Node.js; active content is removed |
 | React component | JavaScript module | A sandboxed iframe wrapper for the exported composition; React is required in the destination app |

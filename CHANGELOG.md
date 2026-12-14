@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use a supported GIF frame rate when the export request omits FPS.
+
 - Recover the Projects list selection after an interrupted deletion, without creating an untitled replacement.
 - Restore saved projects missing from an otherwise valid project index after an interrupted write.
 - Run CodeQL weekly on the default branch and include GitHub Actions workflow analysis alongside existing language scans.
