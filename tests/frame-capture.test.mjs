@@ -74,3 +74,32 @@ test("does not retry when the renderer is cancelled or the page has closed", asy
   await assert.rejects(closed, /unavailable/);
   assert.deepEqual(closedPage.fallbackOptions, []);
 });
+
+for (const fallback of [false, true]) {
+  test(`cancels an in-flight ${fallback ? "Playwright" : "CDP"} screenshot`, { timeout: 1000 }, async () => {
+    const controller = new AbortController();
+    const reason = new Error("cancelled during screenshot");
+    const { promise: started, resolve: markStarted } = Promise.withResolvers();
+    let fallbackCalls = 0;
+    const stall = () => {
+      markStarted();
+      return new Promise(() => {});
+    };
+    const page = {
+      context: () => ({
+        newCDPSession: async () => {
+          if (fallback) throw new Error("CDP unavailable");
+          return { send: stall };
+        },
+      }),
+      screenshot: () => { fallbackCalls++; return stall(); },
+      isClosed: () => false,
+    };
+    const capture = await createFrameCapture(page, { signal: controller.signal });
+    const result = capture();
+    await started;
+    controller.abort(reason);
+    await assert.rejects(result, (error) => error === reason);
+    assert.equal(fallbackCalls, Number(fallback));
+  });
+}
