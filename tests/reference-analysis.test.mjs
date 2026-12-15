@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildMotionDraft, findScenes, summarizeFrame } from "../public/reference-analysis.mjs";
+import { analyzeVideo, buildMotionDraft, findScenes, summarizeFrame } from "../public/reference-analysis.mjs";
 
 function solid(time, r, g, b) {
   const data = Uint8Array.from({ length: 16 }, (_, i) => [r, g, b, 255][i % 4]);
@@ -38,4 +38,45 @@ test("generated motion draft includes editable HTML/CSS without the original vid
   assert.match(result.html, /Scene 2/);
   assert.match(result.css, /@keyframes ref-motion-2/);
   assert.doesNotMatch(result.html + result.css, /data:|blob:|<video|<script/u);
+});
+
+test("reference sampling reuses a decoded frame already at the target timestamp", { timeout: 1000 }, async (t) => {
+  const video = new EventTarget();
+  video.duration = 1;
+  video.videoWidth = 128;
+  video.videoHeight = 72;
+  video.HAVE_CURRENT_DATA = 2;
+  video.readyState = 2;
+  let position = 0.25 / 6;
+  let seeks = 0;
+  Object.defineProperties(video, {
+    src: { set() { video.dispatchEvent(new Event("loadedmetadata")); } },
+    currentTime: {
+      get() { return position; },
+      set(value) {
+        if (position === value) throw new Error("Redundant seek on an already presented frame");
+        position = value;
+        seeks++;
+        video.dispatchEvent(new Event("seeked"));
+      },
+    },
+  });
+  video.removeAttribute = () => {};
+  video.load = () => {};
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "document");
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, "document", previous);
+    else delete globalThis.document;
+  });
+  const canvas = {
+    getContext: () => ({
+      drawImage() {},
+      getImageData: () => ({ data: new Uint8ClampedArray(64 * 36 * 4) }),
+    }),
+  };
+  globalThis.document = { createElement: (name) => name === "video" ? video : canvas };
+  const file = new File(["fixture"], "reference.mp4");
+  const result = await analyzeVideo(file);
+  assert.equal(result.sampleCount, 6);
+  assert.equal(seeks, 5);
 });

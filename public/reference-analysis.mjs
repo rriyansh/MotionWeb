@@ -126,7 +126,9 @@ export async function analyzeVideo(file, { signal, progress = () => {} } = {}) {
     for (let i = 0; i < count; i++) {
       signal?.throwIfAborted();
       const time = durationUsed * (i + 0.25) / count;
-      await mediaEvent(video, "seeked", signal, () => { video.currentTime = time; });
+      // Reuse a decoded frame at the requested timestamp instead of forcing another seek.
+      const hasFrame = !video.seeking && video.currentTime === time && video.readyState >= video.HAVE_CURRENT_DATA;
+      if (!hasFrame) await mediaEvent(video, "seeked", signal, () => { video.currentTime = time; });
       if (video.readyState < video.HAVE_CURRENT_DATA) await mediaEvent(video, "loadeddata", signal);
       context.drawImage(video, 0, 0, WIDTH, HEIGHT);
       frames.push({ time, ...summarizeFrame(context.getImageData(0, 0, WIDTH, HEIGHT).data, WIDTH, HEIGHT) });
