@@ -136,6 +136,27 @@ test("editor starts on loopback and serves a template without API keys", { timeo
       assert.equal(identity.headers.get("content-encoding"), null);
       assert.equal(await compressed.text(), await identity.text());
 
+      // The initial sandbox needs the same measurement module on cold and cached loads.
+      const geometryUrl = new URL("/layout-geometry.mjs", address);
+      const [gzipModule, rawModule] = await Promise.all([
+        fetch(geometryUrl, { headers: { "Accept-Encoding": "gzip" } }),
+        fetch(geometryUrl, { headers: { "Accept-Encoding": "gzip;q=0, identity" } }),
+      ]);
+      assert.equal(gzipModule.status, 200);
+      assert.equal(rawModule.status, 200);
+      assert.match(gzipModule.headers.get("content-type"), /javascript/i);
+      assert.equal(gzipModule.headers.get("content-encoding"), "gzip");
+      assert.equal(rawModule.headers.get("content-encoding"), null);
+      assert.match(gzipModule.headers.get("vary"), /Accept-Encoding/i);
+      assert.ok(Number(gzipModule.headers.get("content-length")) < Number(rawModule.headers.get("content-length")));
+      assert.equal(await gzipModule.text(), await rawModule.text());
+      const cachedModule = await fetch(geometryUrl, {
+        cache: "force-cache",
+        headers: { "Accept-Encoding": "gzip", "If-None-Match": gzipModule.headers.get("etag") },
+      });
+      assert.equal(cachedModule.status, 304);
+      assert.match(cachedModule.headers.get("vary"), /Accept-Encoding/i);
+
       if (process.env.MOTIONWEB_BROWSER_TEST === "1") {
         const { chromium } = await import("playwright");
         const browser = await chromium.launch({

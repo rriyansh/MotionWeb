@@ -55,18 +55,22 @@ if (!Number.isInteger(PORT) || PORT < 0 || PORT > 65_535) {
 app.disable("x-powered-by");
 app.use(createHttpBoundary(process.env.MOTIONWEB_PUBLIC_ORIGIN));
 app.use(express.json({ limit: "25mb" }));
-// Compress the workbench shell once, not on the first visitor's critical path.
-const workbenchShell = fs.readFileSync(path.join(__dirname, "public", "index.html"));
-const compressedShell = gzipSync(workbenchShell);
-app.get(["/", "/index.html"], (req, res) => {
-  res.vary("Accept-Encoding");
-  res.set("Cache-Control", "no-cache").type("html");
-  if (req.acceptsEncodings("gzip", "identity") === "gzip") {
-    res.set("Content-Encoding", "gzip").send(compressedShell);
-  } else {
-    res.send(workbenchShell);
-  }
-});
+// The shell and its measurement module both travel on the cold startup path.
+function serveStartupAsset(routes, file, type) {
+  const raw = fs.readFileSync(path.join(__dirname, "public", file));
+  const compressed = gzipSync(raw);
+  app.get(routes, (req, res) => {
+    res.vary("Accept-Encoding");
+    res.set("Cache-Control", "no-cache").type(type);
+    if (req.acceptsEncodings("gzip", "identity") === "gzip") {
+      res.set("Content-Encoding", "gzip").send(compressed);
+    } else {
+      res.send(raw);
+    }
+  });
+}
+serveStartupAsset(["/", "/index.html"], "index.html", "html");
+serveStartupAsset("/layout-geometry.mjs", "layout-geometry.mjs", "js");
 app.use(express.static(path.join(__dirname, "public")));
 
 function projectRevision(project) {
