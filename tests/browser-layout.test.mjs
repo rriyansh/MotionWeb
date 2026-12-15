@@ -40,7 +40,11 @@ test("preview can inspect exact frame steps, flag collision, and block a strict 
     const page = await browser.newPage({ viewport:{width:393,height:852} });
     await page.route("**/*", r => r.request().url().startsWith(address) ? r.continue() : r.abort());
     const problems = [];
+    const timelineRequests = [];
     page.on("pageerror", e => problems.push(e.message));
+    page.on("request", request => {
+      if (new URL(request.url()).pathname === "/timeline.mjs") timelineRequests.push(request.url());
+    });
     await page.goto(address);
     await page.waitForFunction(() => document.getElementById("htmlEditor").value.length > 0);
     await page.getByRole("button", { name:"HTML",exact:true }).click();
@@ -50,6 +54,7 @@ test("preview can inspect exact frame steps, flag collision, and block a strict 
     const frame = page.frameLocator("#previewFrame");
     await editor.fill('<main data-motion-layout="studio">' + marked("Title",75) + marked("Subtitle",100) + '</main>');
     await frame.getByText("Subtitle", { exact:true }).waitFor();
+    assert.equal(timelineRequests.length, 0, "loading and editing a scene do not fetch the frame-step module");
     await page.getByRole("button", { name:"Live Preview",exact:true }).click();
     await page.getByText("Layout check & frame steps", { exact:true }).click();
     assert.equal(await page.getByLabel("Check every media export frame").isChecked(), true);
@@ -61,12 +66,14 @@ test("preview can inspect exact frame steps, flag collision, and block a strict 
     await page.waitForFunction(() => /overlaps/.test(document.getElementById("layoutStatus").textContent));
     const time = async () => Number((await status.textContent()).match(/ at (\d+\.\d+)s/)?.[1]);
     const first = await time();
-    await page.getByRole("button", { name:"Next frame",exact:true }).click();
+    await page.getByRole("button", { name:"Next frame",exact:true }).focus();
+    await page.keyboard.press("Enter");
     await page.waitForFunction(previous => {
       const current = Number(document.getElementById("layoutStatus").textContent.match(/ at (\d+\.\d+)s/)?.[1]);
       return current > previous;
     }, first);
     assert.ok(Math.abs(await time() - first - 1/60) <= 0.0015);
+    assert.equal(timelineRequests.length, 1, "both steps reuse the inspector's first module request");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.getByLabel("Export format").selectOption("html");
     assert.equal(await page.getByLabel("Check every media export frame").isDisabled(), true);

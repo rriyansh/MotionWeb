@@ -1397,7 +1397,13 @@
   </div>
 
   <script>
-    const timelineModule = import("/timeline.mjs");
+    let timelineModule;
+    function loadTimeline() {
+      return timelineModule ??= import("/timeline.mjs").catch(error => {
+        timelineModule = undefined;
+        throw error;
+      });
+    }
     const appState = {
       projectId: "",
       projectRevision: "",
@@ -1661,9 +1667,13 @@
     }
 
     async function stepPreviewFrame(delta) {
-      const { stepFrameTime } = await timelineModule;
-      const fps = Number(fpsSelect.value) || 30;
-      seekPreview(stepFrameTime(previewTimeMs, getDurationMs(), fps, delta));
+      try {
+        const { stepFrameTime } = await loadTimeline();
+        const fps = Number(fpsSelect.value) || 30;
+        seekPreview(stepFrameTime(previewTimeMs, getDurationMs(), fps, delta));
+      } catch {
+        layoutText("Frame stepping could not load. Reload MotionWeb and try again.", true);
+      }
     }
 
     function syncLayoutControls() {
@@ -3163,6 +3173,7 @@ ${css}
     });
 
     layoutInspector.addEventListener("toggle", () => {
+      if (layoutInspector.open) void loadTimeline().catch(() => {});
       if (layoutInspector.open && !layoutStatus.textContent) {
         if (appState.playing) layoutText("Pause or step through the scene to check this frame.");
         else scheduleLayoutCheck();
