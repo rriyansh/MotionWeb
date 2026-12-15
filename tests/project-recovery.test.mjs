@@ -65,9 +65,11 @@ test("a structurally damaged active project does not prevent startup or selectio
     const path = join(directory, "projects", damaged.id + ".json");
     const malformed = { ...damaged, versionIndex: damaged.versions.length };
     await writeFile(path, JSON.stringify(malformed));
+    // The project picker can be opened before the editor initializes its active scene.
+    assert.deepEqual(store.listProjects().projects.map(p => p.id), [good.id]);
+    assert.equal(store.listProjects().activeId, good.id);
     const active = store.getActiveProject();
     assert.equal(active.id, good.id);
-    assert.equal(store.listProjects().activeId, good.id);
     assert.throws(() => store.switchProject(damaged.id), /Project not found/);
     assert.equal(await readFile(path, "utf8"), JSON.stringify(malformed));
   } finally {
