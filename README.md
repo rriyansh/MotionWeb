@@ -227,6 +227,21 @@ The React install is a test fixture, not a workbench dependency. Browser Gemma a
 
 The frame-step module loads when you open **Layout check & frame steps**, not when the project first opens. The editor still waits for the real project and geometry support before drawing its first preview.
 
+### Compare cold startup
+
+With Chromium installed, run the production server benchmark against a checkout of
+the baseline revision:
+
+```sh
+node scripts/bench-workbench-startup.mjs /path/to/baseline 5
+```
+
+It alternates baseline and candidate with fresh Chromium contexts, disabled caches,
+and 400 ms latency / 400 kbps. Both workbenches use temporary local data and are
+measured with the starter and a larger saved scene. Each JSON line reports time to
+an editable title and the first sandbox preview tick, plus transfer sizes for key
+resources. This is a controlled comparison, not a device frame-rate measurement.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSE](LICENSE).
 
 ### Running the studio beyond localhost
