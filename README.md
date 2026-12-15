@@ -223,6 +223,21 @@ MOTIONWEB_TEST_RENDER=1 MOTIONWEB_AUDIO_TEST=1 MOTIONWEB_REACT_TEST_ROOT="$react
 
 The React install is a test fixture, not a workbench dependency. Browser Gemma and hosted provider UI tests use deterministic fixtures to verify transport, credential isolation, safe errors, and local fallback. They are not evidence of live GPU inference or a provider's current quota. Use a genuine provider credential only in the local settings panel to test that provider. Use `MOTIONWEB_TEST_CHROMIUM` and `MOTIONWEB_CHROMIUM_EXECUTABLE` to point tests and renderer at an installed browser.
 
+### Compare cold startup
+
+With Chromium installed, run the production server benchmark against a checkout of
+the baseline revision:
+
+```sh
+node scripts/bench-workbench-startup.mjs /path/to/baseline 5
+```
+
+It alternates baseline and candidate with fresh Chromium contexts, disabled caches,
+and 400 ms latency / 400 kbps. Both workbenches use temporary local data and are
+measured with the starter and a larger saved scene. Each JSON line reports time to
+an editable title and the first sandbox preview tick, plus transfer sizes for key
+resources. This is a controlled comparison, not a device frame-rate measurement.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSE](LICENSE).
 
 ### Running the studio beyond localhost
