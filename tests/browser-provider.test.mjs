@@ -43,6 +43,7 @@ test("provider switcher is opt-in, validates free IDs and never reuses a key at 
     });
     const page = await browser.newPage();
     const calls = [];
+    const panelRequests = [];
     const cloudPaths = new Set(["/api/ai/models/cloud", "/api/ai/config", "/api/ai/test", "/api/chat/stream"]);
     const original = { mode: "local", provider: "ollama", model: "gemma3:270m", hasApiKey: false };
     let active = original;
@@ -53,7 +54,12 @@ test("provider switcher is opt-in, validates free IDs and never reuses a key at 
         return;
       }
       const url = new URL(request.url());
-      if (url.pathname === "/api/ai/models/local") {
+      if (url.pathname === "/workbench-settings.mjs") {
+        panelRequests.push(url);
+        // The first click fails locally; a second must not be blocked by a cached import.
+        if (panelRequests.length === 1) await route.abort();
+        else await route.continue();
+      } else if (url.pathname === "/api/ai/models/local") {
         await route.fulfill({ json: { models: [{ id: "gemma3:270m" }] } });
       } else if (url.pathname === "/api/settings") {
         const actual = await route.fetch();
@@ -84,8 +90,20 @@ test("provider switcher is opt-in, validates free IDs and never reuses a key at 
       } else await route.continue();
     });
     await page.goto(address);
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.frameLocator("#previewFrame").getByRole("heading", { name: "Precision in Motion.", exact: true }).waitFor();
+    assert.deepEqual(panelRequests, [], "initial editor must not request the settings module");
+    assert.equal(await page.locator("#settingsModal").count(), 0);
+    const settings = page.getByRole("button", { name: "Settings", exact: true });
+    const firstError = page.waitForEvent("dialog").then(async dialog => {
+      assert.match(dialog.message(), /could not load.*try again/i);
+      await dialog.accept();
+    });
+    await settings.click();
+    await firstError;
+    await settings.click();
     await page.getByText(/1 installed model/).waitFor();
+    assert.equal(panelRequests.length, 2);
+    assert.equal(panelRequests[1].searchParams.get("retry"), "1");
     assert.deepEqual(calls, []);
     const provider = page.getByLabel("Hosted provider");
     const key = page.getByLabel("Your API key");
@@ -120,6 +138,7 @@ test("provider switcher is opt-in, validates free IDs and never reuses a key at 
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByText(/A key is saved for this destination/).waitFor();
     assert.equal(calls.length, pastCalls, "opening settings should not automatically contact a hosted API");
+    assert.equal(panelRequests.length, 2, "reopening should reuse the mounted panel");
     await provider.selectOption("groq");
     assert.equal(await key.inputValue(), "");
     assert.equal(await model.inputValue(), "");
@@ -211,6 +230,28 @@ test("provider switcher is opt-in, validates free IDs and never reuses a key at 
     await page.getByRole("button", { name: "Send", exact: true }).click();
     await page.getByText("Anonymous fixture finished", { exact: true }).nth(2).waitFor();
     assert.equal(Object.hasOwn(calls.at(-1).data, "studioBrief"), false);
+
+    // The other lazily mounted tabs still use the local workbench endpoints.
+    const settingsRead = page.waitForResponse(response =>
+      new URL(response.url()).pathname === "/api/settings" && response.request().method() === "GET");
+    await settings.click();
+    await settingsRead;
+    await page.getByRole("button", { name: "Storage", exact: true }).click();
+    await page.getByLabel("Default FPS", { exact: true }).selectOption("60");
+    await page.locator("#saveStorageBtn").click();
+    await page.getByText("Saved.", { exact: true }).waitFor();
+    assert.equal(await page.getByLabel("Video frame rate").inputValue(), "60");
+    await page.getByRole("button", { name: "Memory", exact: true }).click();
+    const rules = page.getByLabel("Design Rules", { exact: true });
+    await rules.fill("Prefer white captions.");
+    await page.locator("#saveMemoryBtn").click();
+    await page.waitForFunction(() => document.querySelector("#memorySavedMsg").textContent === "Saved.");
+    await page.getByRole("button", { name: "Projects", exact: true }).click();
+    await page.getByLabel("Project Name", { exact: true }).fill("Settings startup fixture");
+    await page.getByRole("button", { name: "New Project", exact: true }).click();
+    await page.locator("#projectList").getByText("Settings startup fixture", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Close", exact: true }).click();
+    assert.equal(panelRequests.length, 2);
   } finally {
     await browser?.close();
     if (child) {
