@@ -146,6 +146,12 @@ Open **Audio** to preview a script with an installed offline browser voice or to
 
 Seek to a keyframe or scene to add a beat, click, or whoosh. Cue time and volume are editable; add a 120 BPM beat with one click. Toggle **Hear timeline effects** to play them with the timeline, or download a standalone PCM WAV. Cue edits are retained for that project in the current browser. MP4 and WebM carry the procedural track; GIF, PNG sequence, HTML, React, and SVG do not. No audio service key or network call is used for either effects or rendered narration.
 
+### Back up and recover local projects
+
+Before moving the checkout or troubleshooting a damaged scene, stop the local server and copy the entire `projects/` directory to a separate location. The per-project JSON files hold editable scenes and version history; `index.json` only records which projects are listed and selected. A rendered video is not a backup of an editable scene.
+
+The project picker only lists readable scenes. If the selected scene is damaged, the picker selects a usable scene when one is available. It does not delete or repair the damaged file; keep that file if you plan to recover it from a backup. The next startup can reconstruct a missing index from intact scene files.
+
 ### Editing in multiple tabs
 
 When the active project changes or another tab updates the project, MotionWeb
