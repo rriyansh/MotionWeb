@@ -223,6 +223,8 @@ MOTIONWEB_TEST_RENDER=1 MOTIONWEB_AUDIO_TEST=1 MOTIONWEB_REACT_TEST_ROOT="$react
 
 The React install is a test fixture, not a workbench dependency. Browser Gemma and hosted provider UI tests use deterministic fixtures to verify transport, credential isolation, safe errors, and local fallback. They are not evidence of live GPU inference or a provider's current quota. Use a genuine provider credential only in the local settings panel to test that provider. Use `MOTIONWEB_TEST_CHROMIUM` and `MOTIONWEB_CHROMIUM_EXECUTABLE` to point tests and renderer at an installed browser.
 
+The frame-step module loads when you open **Layout check & frame steps**, not when the project first opens. The editor still waits for the real project and geometry support before drawing its first preview.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [LICENSE](LICENSE).
 
 ### Running the studio beyond localhost
