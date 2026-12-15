@@ -533,7 +533,28 @@
       font-weight: 600;
     }
 
-    .actions { display: flex; align-items: center; gap: 8px; }
+    .actions {
+      display: flex;
+      flex: 1 1 354px;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      min-width: 0;
+      gap: 8px;
+    }
+    .history-actions, .transport { display: flex; align-items: center; gap: 6px; }
+    .export-actions {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 6px;
+      flex: 1 1 236px;
+      min-width: 0;
+      max-width: 318px;
+    }
+    #exportFormat { display: block; min-width: 0; width: 100%; text-overflow: ellipsis; }
+    #exportFormatHint { flex: 0 0 100%; }
+    .toolbar :focus-visible, .timeline-bar :focus-visible { outline: 2px solid #b9cfff; outline-offset: 2px; }
 
     .preview-shell {
       flex: 1;
@@ -583,11 +604,14 @@
       padding: 10px 20px 14px;
       border-top: 1px solid var(--border);
       background: rgba(0, 0, 0, 0.36);
-      display: flex;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: "transport seek time";
       align-items: center;
-      gap: 12px;
+      gap: 8px 12px;
     }
 
+    .transport { grid-area: transport; }
     .layout-inspector {
       background: #141517;
       border-top: 1px solid var(--border);
@@ -615,30 +639,55 @@
       font-size: 11.5px;
       font-variant-numeric: tabular-nums;
       color: var(--muted);
-      min-width: 80px;
+      grid-area: time;
+      white-space: nowrap;
       text-align: right;
     }
 
     .timeline-slider {
-      flex: 1;
+      grid-area: seek;
       -webkit-appearance: none;
       appearance: none;
+      display: block;
+      width: 100%;
+      min-width: 0;
+      height: 32px;
+      margin: 0;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .timeline-slider::-webkit-slider-runnable-track {
       height: 5px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      outline: none;
-      cursor: pointer;
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .timeline-slider::-moz-range-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.3);
     }
 
     .timeline-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 14px;
-      height: 14px;
+      width: 16px;
+      height: 16px;
+      margin-top: -5.5px;
       border-radius: 50%;
       background: #ffffff;
       box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
-      cursor: pointer;
+    }
+
+    .timeline-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border: 0;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
     }
 
     .center-hud {
@@ -783,6 +832,19 @@
       .sidebar:has(.voice-drawer.open) { max-height: none; }
       .voice-drawer.open { max-height: none; }
       .workspace { min-height: 620px; }
+      .toolbar { padding: 10px 12px; gap: 8px; }
+      .toolbar .tabs { width: 100%; }
+      .toolbar .tab-btn { flex: 1; min-height: 44px; padding: 6px 7px; }
+      .toolbar .actions { flex: 1 1 100%; justify-content: flex-start; }
+      .toolbar .actions .btn, .transport .btn { min-height: 44px; }
+      .export-actions { max-width: none; }
+      .timeline-bar {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "transport time" "seek seek";
+        padding: 8px 12px;
+        row-gap: 0;
+      }
+      .timeline-slider { height: 44px; }
       .work-area.is-split .code-pane { min-height: 230px; }
     }
 
@@ -1116,24 +1178,27 @@
           <button class="tab-btn" data-tab="css">CSS</button>
         </div>
         <div class="actions">
-          <button class="btn compact" id="undoBtn" disabled>Undo</button>
-          <button class="btn compact" id="redoBtn" disabled>Redo</button>
-          <button class="btn" id="replayBtn">Replay</button>
-          <select class="btn compact" id="exportResolution" aria-label="Export resolution">
-            <option value="720p">720p</option>
-            <option value="1080p">1080p</option>
-            <option value="4k">4K</option>
-          </select>
-          <select class="btn compact" id="exportFormat" aria-label="Export format" aria-describedby="exportFormatHint">
-            <option value="mp4">MP4</option>
-            <option value="webm">WebM</option>
-            <option value="gif">GIF</option>
-            <option value="png-sequence">PNG sequence ZIP</option>
-            <option value="html">Standalone HTML + CSS</option>
-            <option value="react">Sandboxed React component</option>
-            <option value="svg">Inline SVG source</option>
-          </select>
-          <button class="btn primary" id="exportBtn" type="button">Export</button>
+          <div class="history-actions" role="group" aria-label="Edit history">
+            <button class="btn compact" id="undoBtn" disabled>Undo</button>
+            <button class="btn compact" id="redoBtn" disabled>Redo</button>
+          </div>
+          <div class="export-actions" role="group" aria-label="Export settings">
+            <select class="btn compact" id="exportResolution" aria-label="Export resolution">
+              <option value="720p">720p</option>
+              <option value="1080p">1080p</option>
+              <option value="4k">4K</option>
+            </select>
+            <select class="btn compact" id="exportFormat" aria-label="Export format" aria-describedby="exportFormatHint">
+              <option value="mp4">MP4</option>
+              <option value="webm">WebM</option>
+              <option value="gif">GIF</option>
+              <option value="png-sequence">PNG sequence ZIP</option>
+              <option value="html">Standalone HTML + CSS</option>
+              <option value="react">Sandboxed React component</option>
+              <option value="svg">Inline SVG source</option>
+            </select>
+            <button class="btn primary" id="exportBtn" type="button">Export</button>
+          </div>
         </div>
         <p class="provider-note" id="exportFormatHint" aria-live="polite">MP4 and WebM support offline voice and sound effects.</p>
       </div>
@@ -1157,7 +1222,10 @@
 
         <div class="scene-track" id="sceneTrack" aria-label="Estimated reference scenes" hidden></div>
         <div class="timeline-bar">
-          <button class="btn compact" id="playPauseBtn">Pause</button>
+          <div class="transport" role="group" aria-label="Playback controls">
+            <button class="btn compact" id="playPauseBtn" type="button">Pause</button>
+            <button class="btn compact" id="replayBtn" type="button">Replay</button>
+          </div>
           <input type="range" class="timeline-slider" id="timelineSlider" aria-label="Seek animation timeline" min="0" max="12000" value="0" step="10" />
           <span class="timeline-time" id="timelineTime">0.00s / 12.0s</span>
         </div>
