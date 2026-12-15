@@ -91,6 +91,8 @@ keeps the previous scene rather than saving partial code.
 
 Open [http://127.0.0.1:3000](http://127.0.0.1:3000). The workbench binds to loopback; it is not a public hosting service. The preview works without Chromium setup. **All exports use a local Chromium browser through Playwright**, including source exports for validation. MotionWeb tries Playwright Chromium first, then Chrome or Edge and common system browser paths. To check what is available or explicitly install the Playwright browser:
 
+On narrow screens, the workbench keeps export settings together and gives the timeline its own full-width touch area. Play/Pause and Replay stay together; focus the seek slider and use arrow keys for precise adjustments.
+
 ```sh
 npm run setup:browser:check
 npm run setup:browser

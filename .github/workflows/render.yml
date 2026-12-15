@@ -45,6 +45,7 @@ jobs:
           tests/browser-reference.test.mjs
           tests/browser-provider.test.mjs
           tests/browser-layout.test.mjs
+          tests/browser-responsive-toolbar.test.mjs
           tests/workbench.test.mjs
           tests/try-demo.test.mjs
       - name: Verify offline browser audio and mixed exports
