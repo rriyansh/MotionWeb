@@ -41,6 +41,15 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
+## Technology stack
+
+| Layer | Technology and role |
+| --- | --- |
+| Workbench | Browser-native HTML, CSS and JavaScript power the [split editor and preview](public/index.html). The timeline uses [TypeScript build commands](package.json). |
+| Local server | [Node.js and Express](server.mjs) serve the workbench, project state and local API. |
+| Rendering | [Playwright/Chromium and FFmpeg](lib/exporter.mjs) handle browser capture and media encoding respectively. See [export behavior](#export-behavior) for format-specific requirements. |
+| Model generation | [Provider adapters](lib/providers.mjs) are optional; built-in scenes, manual edits and reference analysis do not require an API key. |
+
 ## Pick a starting point
 
 | I want to… | Start here |
