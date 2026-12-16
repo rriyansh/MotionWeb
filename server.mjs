@@ -98,14 +98,18 @@ function serializeProject(project) {
 
 app.get("/api/state", (req, res, next) => {
   const project = getActiveProject();
+  const settings = getPublicSettings();
+  const startupOnly = req.query.view === "workbench";
   const state = {
     project: serializeProject(project),
-    projects: listProjects(),
-    templates: TEMPLATES.map((t) => ({ id: t.id, name: t.name, duration: t.duration })),
-    settings: getPublicSettings(),
-    providers: PROVIDER_PRESETS,
+    settings: startupOnly ? { resolution: settings.resolution, defaultFps: settings.defaultFps, ai: settings.ai } : settings,
     voices: VOICE_OPTIONS,
-    tasteRules: loadTasteRules(),
+    ...(startupOnly ? {} : {
+      projects: listProjects(),
+      templates: TEMPLATES.map((t) => ({ id: t.id, name: t.name, duration: t.duration })),
+      providers: PROVIDER_PRESETS,
+      tasteRules: loadTasteRules(),
+    }),
   };
   res.vary("Accept-Encoding");
   if (req.acceptsEncodings("gzip", "identity") !== "gzip") {

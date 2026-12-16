@@ -51,6 +51,18 @@ test("editor starts on loopback and serves a template without API keys", { timeo
       assert.match(stateCompressed.headers.get("vary"), /Accept-Encoding/i);
       assert.equal(stateIdentity.headers.get("content-encoding"), null);
       assert.deepEqual(await stateCompressed.json(), await stateIdentity.json());
+      const startupResponse = await fetch(new URL("/api/state?view=workbench", address), {
+        headers: { "Accept-Encoding": "gzip" },
+      });
+      assert.equal(startupResponse.headers.get("content-encoding"), "gzip");
+      assert.equal(startupResponse.headers.get("cache-control"), "no-store");
+      const startupState = await startupResponse.json();
+      assert.deepEqual(Object.keys(startupState).sort(), ["project", "settings", "voices"]);
+      assert.deepEqual(startupState.project, state.project);
+      assert.deepEqual(startupState.voices, state.voices);
+      const { resolution, defaultFps, ai } = state.settings;
+      assert.deepEqual(startupState.settings, { resolution, defaultFps, ai });
+      assert.ok(Number(startupResponse.headers.get("content-length")) < Number(stateCompressed.headers.get("content-length")));
       assert.match(await (await fetch(address)).text(), /type \/script Hook/);
       const generate = (payload) => fetch(new URL("/api/chat/stream", address), {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),

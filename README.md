@@ -128,6 +128,10 @@ Click **Use as draft** to save editable graphic elements, CSS keyframes, and cli
 
 ### Choose an AI path in Settings → AI Models
 
+The editor can open the saved scene without downloading the Settings panel. The first
+click loads the panel locally; closing and reopening it reuses it. Loading
+Settings does not contact a hosted provider.
+
 | Path | What you need | What MotionWeb sends |
 | --- | --- | --- |
 | Templates and reference analysis | A browser. No model, account, or key. | Reference video stays in the browser; only the editable draft is saved by the local workbench. |
