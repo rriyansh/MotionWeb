@@ -32,6 +32,15 @@ test("reasoning filter is incremental and ignores split and incomplete thinking"
   assert.equal(output.join(""), "Hello world ");
 });
 
+test("ASCII marker matching preserves offsets after mixed-language text", () => {
+  let out = "";
+  const filter = createReasoningFilter(x => out += x);
+  filter.push("İstanbul 🇹🇷 <Th");
+  filter.push("InK>hidden</THINK>Merhaba!");
+  filter.finish();
+  assert.equal(out, "İstanbul 🇹🇷 Merhaba!");
+});
+
 test("think literals in escaped text and fenced or protocol code remain unchanged", () => {
   const source = "Use &lt;think&gt; or \\<think>\n```css\na::before {content:'<think>literal</think>'}\n```\n<css_code>a::after {content:'<think>'}</css_code>";
   let out = "";
