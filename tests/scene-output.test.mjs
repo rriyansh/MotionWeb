@@ -40,3 +40,10 @@ test("reads nested media rules, quoted braces and comments in valid keyframes", 
     }
   `), true);
 });
+
+test("matches mixed-case and prefixed CSS properties without folding keyframe names", () => {
+  const keyframes = "@-webkit-keyframes Rise { from { opacity:0 } to { opacity:1 } }";
+  assert.equal(hasChangingKeyframes(keyframes + ".title { ANIMATION-NAME: Rise }"), true);
+  assert.equal(hasChangingKeyframes(keyframes + ".title { -webkit-animation: Rise 1s }"), true);
+  assert.equal(hasChangingKeyframes(keyframes + ".title { ANIMATION-NAME: rise }"), false);
+});
