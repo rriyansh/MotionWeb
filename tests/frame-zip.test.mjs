@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -44,4 +44,24 @@ test("writes a readable ZIP32 frame directory with matching local entries", asyn
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
+});
+
+test("reserves space for the directory before writing a frame", async (t) => {
+  const temp = await mkdtemp(join(tmpdir(), "motionweb-frame-limit-"));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  const archive = join(temp, "small.zip");
+  // One 2-byte frame exactly fits: two 16-byte names, headers (30 + 46), and a 22-byte footer.
+  const zip = await openFrameZip(archive, { byteLimit: 132 });
+  try {
+    await zip.frame(0, Buffer.from("AB"));
+    const length = (await stat(archive)).size;
+    await assert.rejects(zip.frame(1, Buffer.from("CD")), /size limit/);
+    assert.equal((await stat(archive)).size, length);
+    await zip.finish();
+  } finally {
+    await zip.close();
+  }
+  const bytes = await readFile(archive);
+  assert.equal(bytes.length, 132);
+  assert.equal(bytes.readUInt16LE(bytes.length - 12), 1);
 });

@@ -177,7 +177,7 @@ before starting another render.
 | MP4 | H.264 video | Optional narration and effects (AAC); flattened background |
 | WebM | VP9 video | Optional narration and effects (Opus) |
 | GIF | Animated GIF | Up to 60 FPS; omitted FPS uses your saved preference capped at 60 |
-| PNG sequence | ZIP of numbered PNG frames | Transparency where the composition leaves pixels empty |
+| PNG sequence | ZIP of numbered PNG frames | 1 GiB archive limit; transparency where the composition leaves pixels empty |
 | Standalone HTML | Single document with embedded CSS | Runs without an AI service or Node.js; active content is removed |
 | React component | JavaScript module | A sandboxed iframe wrapper for the exported composition; React is required in the destination app |
 | Inline SVG | SVG document | Requires one inline SVG root with no separate CSS; does not convert arbitrary HTML into SVG |
@@ -204,6 +204,7 @@ The workbench uses [Express routes](server.mjs), [saved project snapshots](lib/p
 | Symptom | What to check |
 | --- | --- |
 | Playwright says its Chromium executable is missing | Run `npm run setup:browser` from this checkout. If `MOTIONWEB_CHROMIUM_EXECUTABLE` is set, confirm it points to a compatible browser or unset it and restart. |
+| PNG sequence stops at the 1 GiB archive limit | Export a shorter clip or reduce resolution or FPS; the limit includes ZIP metadata. Use the same aspect ratio and rerun `npm run setup:browser:check` only if the error is about finding Chromium. |
 | MP4, WebM, or GIF fails before encoding | Run `ffmpeg -version` in the same shell as MotionWeb. Install FFmpeg on PATH or point `MOTIONWEB_FFMPEG` at its executable and restart the server. PNG ZIP and source formats use Chromium but do not require FFmpeg. |
 | Video renders but offline narration is unavailable | Run `ffmpeg -filters` and check for `flite`. Use a build with the filter for narration, or export with the script empty to keep procedural effects only. |
 | Browser preview works but the reference cannot be decoded | Re-encode the reference as H.264 MP4 or VP8/VP9 WebM. A supported file extension does not guarantee the browser can read its codec. |
